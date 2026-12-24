@@ -47,10 +47,17 @@ for (const id of pixels) {
   }
   $('#eyes').append(pixel);
 }
-for (let i = 0; i < 8; i++) {
-  const band = picture('memory-Band1', 372, 44);
+// Each existing opacity track drives two rows of the home-size matrix.
+const bands = $('.bands');
+const waveTracks = 8;
+for (let i = 0; i < waveTracks; i++) {
+  const band = document.createElement('span');
   band.dataset.track = 1798 + i * 2;
-  $('.bands').append(band);
+  band.setAttribute('aria-hidden', 'true');
+  for (let dot = 0; dot < pixels.length / waveTracks; dot++) {
+    band.append(document.createElement('i'));
+  }
+  bands.append(band);
 }
 
 // Orbit layers use independent Figma timing for the ring and artwork.
