@@ -1,0 +1,95 @@
+name: Check weekly calendar
+on:
+  push:
+    branches: [browser-check]
+    paths: ['.github/workflows/check-calendar.yml']
+permissions: {}
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Test the public calendar and morning screens in Chrome
+        run: |
+          npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.0
+          node <<'TEST'
+          const {chromium} = require('playwright-core');
+          const assert = require('node:assert/strict');
+          const url = 'https://merdanchik.github.io/yandex-ya/v2/';
+          async function check(browser,width,height) {
+            const mobile=width<600;
+            const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
+            p.setDefaultTimeout(5600);
+            const errors=[];
+            p.on('pageerror', e=>errors.push(e.message));
+            p.on('response', r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())});
+            const capture=async (label)=>{
+              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:84});
+              for(const part of png.toString('base64').match(/.{1,3500}/g))
+                console.log('PREVIEW:'+label+'='+part);
+            };
+            const on=async id=>{
+              const route=await p.locator('.screen:not([hidden]):not([inert])').getAttribute('id');
+              assert.equal(route,id);
+              assert.deepEqual(errors,[]);
+              console.log('view',width,route);
+            };
+            const click=async (sel,id)=>{
+              const button=p.locator(sel);
+              if(mobile) await button.tap(); else await button.click();
+              await p.waitForTimeout(620);
+              await on(id);
+            };
+            try{
+              const response=await p.goto(url+'#weeks',{waitUntil:'networkidle'});
+              assert.equal(response.status(),200);
+              await on('weeks');
+              const ui=await p.evaluate(async ()=>{
+                await document.fonts.ready;
+                const rect=el=>{const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height].map(Math.round)};
+                return {font:document.fonts.check('23px CalendarInter'), dates:[...document.querySelectorAll('.dates')].map(e=>e.textContent),
+                broken:[...document.images].filter(el=>!el.complete||!el.naturalWidth).map(el=>el.src),
+                cards:[...document.querySelectorAll('.canvas')].map(rect),phone:rect(document.getElementById('phone')),
+                images:[...document.querySelectorAll('.canvas img')].map(el=>[el.className,...rect(el)])};
+              });
+              console.log('Layout',width,JSON.stringify(ui));
+              assert.equal(ui.dates.length,5);
+              assert.equal(ui.font,true);
+              assert.deepEqual(ui.broken,[]);
+              assert.ok(ui.images.every(([name,x,y,w,h])=>w>0 && h>0));
+              if(width===390 || width===1280)await capture('weeks'+width);
+              await click('.today .entry','morning');
+              if(mobile)await capture('morning'+width);
+              await click('.back-to-month','weeks');
+              await click('.hotel .entry','weeks');
+              await click('.pass','ticket');
+              await click('#ticket .dock button','weeks');
+              await click('.hotel .entry','weeks');
+              for(const name of ['recipe','concert','cinema']){
+                const sel='.'+name+' .entry';
+                await click(sel,'weeks');
+                assert.equal(await p.locator(sel).getAttribute('aria-expanded'),'true');
+                await click(sel,'weeks');
+              }
+              await click('#weeks .collapse','home');
+              await click('.calendar','weeks');
+              await p.goBack();await p.waitForTimeout(550);await on('home');
+              await click('.face','memory');
+              await click('.space .dock button','memory');
+              await click('.plan','weeks');
+              await click('.today .entry','morning');
+              await click('.agenda','weeks');
+              await click('#weeks .collapse','memory');
+              assert.ok(p.url().endsWith('#suggestions'));
+              console.log('Passed', width, height);
+            } catch(e) {console.error('Failed',width,e.message,errors);await capture('failed'+width);throw e}
+            finally{await p.close()}
+          }
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',headless:true});
+            try {
+              const results=await Promise.allSettled([[390,844],[1280,800],[360,640]].map(([w,h])=>check(b,w,h)));
+              for(const r of results) if(r.status==='rejected') throw r.reason;
+            } finally {await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          TEST
