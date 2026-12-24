@@ -97,10 +97,8 @@
 #weeks.tight .today.stack-cover .headline {font-size:29px; top:15px}
 #weeks.tight .today .studio-label {top:78px}
 #weeks [data-phase=future] .dates {color:#e7e4ec}
-.daily-cover .canvas.proposed {
-  background:radial-gradient(ellipse 85% 180% at 94% 126%,
-    rgb(73 54 65 / 64%),rgb(44 37 46 / 64%) 56%,rgb(32 29 35 / 64%));
-}
+.daily-cover .canvas.proposed {background:rgb(44 37 46 / 64%)}
+.opening-cover:has(.canvas.proposed) .opening-gradient {background-color:rgb(28 24 29)}
 .daily-cover .canvas.proposed .byline {color:#d0c2ca}
 .kind-open .canvas {background:none; color:#a5a2a8; padding-right:72px}
 .kind-open .canvas .headline {font-weight:470}
