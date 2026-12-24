@@ -49,11 +49,11 @@ jobs:
               assert.equal(await p.locator('#weeks').isVisible(),false);
               await click('.calendar','morning',120);
               await p.evaluate(()=>document.querySelector('#morning .collapse').click());
-              await p.waitForTimeout(620);
+              await p.waitForFunction(()=>document.querySelector('#morning').hidden && !document.querySelector('#home').hidden,null,{timeout:2200});
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
               await click('.calendar','morning',590);
               await p.goBack();
-              await p.waitForTimeout(540);
+              await p.waitForFunction(()=>document.querySelector('#morning').hidden && !document.querySelector('#home').hidden,null,{timeout:2200});
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
               console.log('Return confirmed',width);
               await click('.apps','memory');
