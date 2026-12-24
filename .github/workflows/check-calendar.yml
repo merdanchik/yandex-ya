@@ -28,225 +28,102 @@ jobs:
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
-            let originStatus;
-            const on=async id=>{
-              const bar=await p.locator('#phone > .status').evaluate(el=>[
-                el.querySelector('.time').textContent,
-                ...[...el.querySelectorAll('.time,.signal,.battery,.wifi,.island')].map(e=>{
-                  const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height];
-                })
-              ]);
-              originStatus ||= bar;
-              assert.deepEqual(bar,originStatus,'status '+id);
-              assert.equal(bar[0],'9:41');
-              assert.equal(bar[1][2]>0,!mobile);
-              const route=await p.locator('.screen:not([hidden]):not([inert])').getAttribute('id');
-              assert.equal(route,id);
-              assert.deepEqual(errors,[]);
-              console.log('view',width,route);
+            const click=async(sel,id,ms=560)=>{
+              const el=p.locator(sel);
+              if(mobile) await el.tap(); else await el.click();
+              await p.waitForTimeout(ms);
+              assert.equal(await p.locator('.screen:not([hidden]):not([inert])').getAttribute('id'),id,sel);
             };
-            const click=async (sel,id)=>{
-              const button=p.locator(sel);
-              if(mobile) await button.tap(); else await button.click();
-              await p.waitForTimeout(id==='morning'?700:550);
-              await on(id);
-            };
-            try{
-              const response=await p.goto(url,{waitUntil:'networkidle'});
-              assert.equal(response.status(),200);
+            const count=async()=>p.locator('.this-week .entry').evaluateAll(es=>{
+              const w=document.querySelector('#weeks').getBoundingClientRect();
+              return es.filter(e=>{const b=e.getBoundingClientRect();return b.top>=w.top&&b.bottom<=w.bottom+1}).length;
+            });
+            try {
+              await p.goto(url,{waitUntil:'networkidle'});
+              if(width===390)await capture('home');
               if(errors.length)console.log('Errors',errors);
-              assert.ok(await p.locator('.orbit img[src$="setup-Profile.png"]').evaluate(img=>img.complete && img.naturalWidth>0),'Profile icon loaded');
-              await on('home');
-
-
-              const logo=await p.locator('.home-title').boundingBox();
-              await p.evaluate(()=>{
-                const src=document.querySelector('.home-title').getBoundingClientRect();
-                const time=document.querySelector('.status .time').getBoundingClientRect();
-                window.headerTest={frames:0,delta:0,clock:0};
-                const track=()=>{
-                  const test=window.headerTest;
-                  const t=document.querySelector('.status .time').getBoundingClientRect();
-                  test.clock=Math.max(test.clock,Math.abs(t.x-time.x),Math.abs(t.y-time.y));
-                  const next=document.querySelector('.memory-brand')?.getBoundingClientRect();
-                  if(next?.width) {
-                    test.frames++;
-                    for(const k of ['x','y','width','height']) test.delta=Math.max(test.delta,Math.abs(next[k]-src[k]));
-                  }
-                  test.ticket=requestAnimationFrame(track);
-                };
-                track();
-              });
-              await click('.face','memory');
-
-
-              const after=await p.locator('.memory-brand').boundingBox();
-              await click('.space .collapse','home');
-              const trace=await p.evaluate(()=>{cancelAnimationFrame(headerTest.ticket);return headerTest});
-              console.log('Header test',width,JSON.stringify({logo,after,trace}));
-              assert.ok(trace.frames>1 && trace.delta<.15 && trace.clock===0,'Header movement '+JSON.stringify(trace));
-              assert.equal(await p.locator('.entry').count(),14);
-              assert.equal(await p.locator('.month').count(),3);
-              assert.equal(await p.locator('.apps img').count(),4);
-              assert.equal(await p.locator('.apps strong').textContent(),'Настрой');
-              assert.equal(await p.locator('.apps').getAttribute('aria-label'),'Настрой');
-              await click('.apps','memory');
-              assert.ok(p.url().endsWith('#subscriptions'));
-              assert.equal(await p.locator('.sources img').count(),2);
-              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
-              await p.reload({waitUntil:'networkidle'});
-              await on('memory');
-              assert.equal(await p.title(),'Настрой · Яндекс Я');
-              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
-              assert.equal(await p.locator('.space h1').isVisible(),false);
-
-              await click('.space .collapse','home');
-              await click('.calendar','weeks');
-              const grid=await p.locator('#weeks').evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).backgroundImage]);
-              assert.equal(grid[0],'rgb(0, 0, 0)');
-              assert.ok(grid[1].includes('memory-DotGrid.png'));
-              assert.equal(await p.locator('meta[name=theme-color]').getAttribute('content'),'#000000');
-              const origin=await p.locator('#weeks .collapse img').boundingBox();
-              const checkArrow=async()=>{
-                const current=await p.locator('#morning .collapse img').boundingBox();
-                assert.ok(current&&Math.abs(current.x-origin.x)<1.1&&Math.abs(current.y-origin.y)<1.1,'arrow '+JSON.stringify([origin,current]));
-              };
-
-
-              const entries=await p.locator('.entry').all();
-              const opened=new Set();
-              if(width===390) {
-                for (const i of [2,3,1]) {
-                  await entries[i].evaluate(el=>{
-                    el.scrollIntoView({block:'center',behavior:'instant'});
-                    el.click();
-                    window.paused=document.querySelector('#morning').getAnimations({subtree:true});
-                    for(const a of paused)a.pause();
-                  });
-                  for(const ms of (i===2?[36,115,192,292,625]:[100,200,360])) {
-                    await p.evaluate(t=>{for(const a of paused)a.currentTime=t},ms);
-                    await capture('story'+i+'at'+ms);
-                  }
-                  await p.evaluate(()=>{for(const a of paused)a.finish()});
-                  await p.waitForTimeout(100);
-                  await click('#morning .collapse','weeks');
-                }
-              }
-              await p.evaluate(()=>{
-                window.deltas=[];
-                document.querySelector('#weeks').addEventListener('click',e=>{
-                  if(!e.target.closest('.entry'))return;
-                  const start=performance.now(),screen=document.querySelector('#morning');
-                  const seen=new Set();
-                  function read(){
-                    const clip=getComputedStyle(screen).clipPath;
-                    if(clip!=='none')seen.add(clip);
-                    if(performance.now()-start<655)requestAnimationFrame(read);
-                    else deltas.push(seen.size);
-                  }
-                  requestAnimationFrame(read);
-                });
-              });
-              for(const [i,entry] of entries.entries()){
-                const y=await entry.evaluate(el=>{
-                  el.scrollIntoView({block:'center',behavior:'instant'});
-                  return document.getElementById('weeks').scrollTop;
-                });
-
-                if(mobile)await entry.tap();else await entry.click();
-                await p.waitForTimeout(720);
-                assert.equal(await p.locator('.opening-cover').count(),0,'temporary surfaces removed');
-                await on('morning');
-                await checkArrow();
-                opened.add(p.url());
-                assert.ok(await p.locator('#morning .day').evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')), 'The backdrop should move with the story');
-                const report=await p.locator('#morning').evaluate(el=>{
-                  const box=e=>e.getBoundingClientRect();
-                  const heading=el.querySelector('h1'), notes=[...el.querySelectorAll('.notes > .note')];
-                  const first=notes[0], lower=notes[3];
-                  return [heading.innerText.replace(/\n/g,' '),notes.length,el.querySelectorAll('.journal-card').length,
-                    Math.round(box(first).top-box(heading).bottom),
-                    Math.round(box(el.querySelector('.day-links')).top-box(lower).bottom),
-                    [...el.querySelectorAll('img')].filter(a=>!a.complete||!a.naturalWidth).map(a=>a.src),
-                    el.querySelector('.notes .from-film,.film-item')!=null,
-                    el.querySelector('.notes .from-music,.music-item')!=null];
-                });
-                console.log('Story',width,i,JSON.stringify(report));
-                assert.equal(report[1],4);assert.equal(report[2],4);assert.deepEqual(report[5],[]);assert.ok(report[6]&&report[7]);
-
-
-
-                if(i===5) {
-                  const weekUrl=p.url();
-                  await click('#morning .hotel-note','ticket');
-                  if(width!==360)await capture('ticket'+width);
-                  const icon=await p.locator('#ticket .collapse img').boundingBox();
-                  console.log('Ticket button',width,JSON.stringify([origin,icon]));
-                  assert.ok(Math.abs(icon.x-origin.x)<1.15&&Math.abs(icon.y-origin.y)<1.15);
-                  await click('#ticket .collapse','morning');
-                  assert.equal(p.url(),weekUrl);
-                  await click('#morning .hotel-note','ticket');
-                  await click('#ticket .dock button','morning');
-                }
-                if(i===2 || i===8 || i===13){
-                  await click('.more-notes','morning');
-
-                  await checkArrow();
-                  await click('#morning .collapse','weeks');
-                } else if (i===10) {
-                  await p.goBack();await p.waitForTimeout(560);await on('weeks');
-                } else await click('#morning .collapse','weeks');
-                const now=await p.locator('#weeks').evaluate(el=>el.scrollTop);
-                assert.ok(Math.abs(y-now)<3,'scroll '+i+' '+y+' => '+now);
-              }
-              assert.equal(opened.size,14);
-              const counts=await p.evaluate(()=>deltas);
-              console.log('Samples',width,counts.join(','));
-              assert.ok(counts.length===14&&counts.every(n=>n>4));
-              await p.locator('.today .entry').evaluate(el=>{el.scrollIntoView({block:'center'});el.click()});
-              await p.waitForTimeout(230);
-              const reversed=await p.evaluate(async()=>{
-                const screen=document.querySelector('#morning'), a=screen.getAnimations()[0];
-                const at=a.currentTime;
-                document.querySelector('#morning .collapse').click();
-                await new Promise(resolve=>setTimeout(resolve,85));
-                return [at,a.currentTime,screen.getAnimations()[0]===a,a.playbackRate];
-              });
-              console.log('Reversed',width,reversed);
-              assert.ok(reversed[2] && reversed[3]===-1 && reversed[1]<reversed[0]);
-              await p.waitForTimeout(490);
-              await on('weeks');
-              assert.equal(await p.locator('.opening-cover').count(),0);
-              await p.emulateMedia({reducedMotion:'reduce'});
-              await p.locator('.today .entry').evaluate(el=>el.click());
-              await on('morning');
-              assert.equal(await p.locator('#morning').evaluate(el=>el.getAnimations({subtree:true}).length),0);
-              console.log('Reduced',width);
+              assert.equal(await p.locator('.calendar strong').textContent(),'Сегодня');
+              assert.equal(await p.locator('.entry').count(),98);
+              assert.equal(await p.locator('.month').count(),14);
+              await click('.calendar','morning',680);
+              await capture('today'+width);
+              assert.ok(p.url().endsWith('#morning'));
+              assert.ok((await p.locator('.day').innerText()).includes('15:00'));
+              await click('.all-days','weeks');
+              await capture('week'+width);
+              const n=await count();
+              console.log('Visible',width,n);
+              assert.equal(n,7);
+              const before=await p.locator('#weeks').evaluate(el=>el.scrollTop);
+              await click('.this-week .today .entry','morning',730);
               await click('#morning .collapse','weeks');
-              await p.emulateMedia({reducedMotion:'no-preference'});
+              const after=await p.locator('#weeks').evaluate(el=>el.scrollTop);
+              assert.ok(Math.abs(after-before)<2);
+              await click('.this-week .remix','weeks',350);
+              assert.equal(await p.locator('.this-week .idea .headline').textContent(),'Кино дома');
+              await click('.this-week .idea .entry','morning',750);
+              if(mobile)await capture('idea'+width);
+              await click('.add-plan','morning',360);
+              await click('#morning .collapse','weeks',580);
+              assert.equal(await p.locator('.this-week .idea .byline').textContent(),'В планах');
+              await click('.this-week .idea .entry','morning',730);
+              await click('.add-plan','morning',340);
+              await click('.free-plan','morning',340);
+              await click('.all-days','weeks',580);
+              assert.equal(await p.locator('.this-week .open .headline').textContent(),'Свободный день');
+              if(width===390)await capture('free');
+              await click('.this-week .remix','weeks',350);
+              assert.equal(await p.locator('.this-week .idea .headline').textContent(),'Ярмарка керамики');
+              await click('.this-week .track .entry','morning',730);
+              if(width===390)await capture('track');
+              await click('#morning .collapse','weeks');
+              await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
+              await p.waitForTimeout(150);
+              if(width===390)await capture('next');
+              await click('.jump-today','weeks',850);
+              assert.equal(await count(),7);
               await click('#weeks .collapse','home');
               await click('.face','memory');
-              assert.equal(await p.locator('.space h1').isVisible(),true);
-              await click('.space .dock button','memory');
-              await p.waitForTimeout(200);
-
-
-              const offer=p.locator('.offer').nth(1);
-              assert.ok((await offer.innerText()).includes('Кинопоиском'));
-              assert.equal(await offer.locator('img').getAttribute('src'),'assets/kinopoisk.png');
-              await click('.offer:nth-child(2)','setup');
-              await click('#setup .collapse','memory');
-              await click('.plan','weeks');
-              await click('.today .entry','morning');
-              await click('#morning .agenda','weeks');
+              await click('.space .dock button','memory',700);
+              await click('.plan','morning');
+              await click('#morning .collapse','weeks');
               await click('#weeks .collapse','memory');
               assert.ok(p.url().endsWith('#suggestions'));
               await p.goto('about:blank');
-              await p.goto(url+'#ticket',{waitUntil:'networkidle'});
-              await on('ticket');
-              await click('#ticket .collapse','weeks');
-              assert.ok(p.url().endsWith('#weeks'));
-              console.log('Passed', width, height);
+              await p.goto(url+'#weeks',{waitUntil:'networkidle'});
+              assert.equal(await count(),7);
+              await p.locator('.flight .entry').evaluate(el=>el.scrollIntoView({block:'center'}));
+              await click('.flight .entry','morning',740);
+              await click('.hotel-note','ticket');
+              await click('#ticket .collapse','morning');
+              await click('.all-days','weeks');
+              await p.emulateMedia({reducedMotion:'reduce'});
+              const result=await p.evaluate(async()=>{
+                const bad=[], days=new Set(), group=document.querySelector('#weeks');
+                for(const e of group.querySelectorAll('.entry')){
+                  e.scrollIntoView({block:'center',behavior:'instant'});
+                  const el=e.querySelector('.canvas'), label=e.querySelector('.headline');
+                  if(el.scrollWidth>el.clientWidth+2&&el.classList.contains('tile-plan'))bad.push([e.dataset.go,'width']);
+                  const t=el.querySelector('time');
+                  if(t && !e.closest('.today') && t.getBoundingClientRect().left<label.getBoundingClientRect().right)bad.push([e.dataset.go,'time']);
+                  e.click();
+                  const b=document.querySelector('.day');
+                  if(document.querySelector('#morning').hidden)throw Error('day hidden');
+                  days.add(b.querySelector('time').dateTime);
+                  const end=b.querySelector('.all-days').getBoundingClientRect().top;
+                  for(const note of b.querySelectorAll('.note')){
+                    const r=note.getBoundingClientRect();
+                    if (r.bottom>end+2 || r.right>b.getBoundingClientRect().right+1 ||r.left<b.getBoundingClientRect().left-1)
+                      bad.push([e.dataset.go,note.className,Math.round(r.bottom-end)]);
+                  }
+                  await new Promise(resolve=>{addEventListener('popstate',resolve,{once:true});document.querySelector('#morning .collapse').click()});
+                }
+                return {count:days.size,bad};
+              });
+              console.log('AllDays',width,JSON.stringify(result));
+              assert.equal(result.count,98);
+              assert.deepEqual(errors,[]);
+              console.log('Passed',width,height);
             } catch(e) {console.error('Failed',width,e.message,errors);await capture('failed'+width);throw e}
             finally{await p.close()}
           }
