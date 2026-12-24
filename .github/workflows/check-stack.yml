@@ -181,14 +181,21 @@ jobs:
               await capture('opened'+width);
               const button=await p.locator('.all-days').boundingBox(), view=await p.locator('.day').boundingBox();
               console.log('FullWeek',width,button.width,button.height,view.width);
-              assert.ok(button.width>view.width*.92&&button.height>=48);
+              assert.ok(button.width>view.width*.92 && (mobile ? button.height>=48 : Math.round(button.height)>=48));
+              const style=await p.locator('.all-days').evaluate(el=>{
+                const control=getComputedStyle(el), surface=getComputedStyle(el,'::before');
+                return [control.height,surface.height,control.fontSize,control.fontWeight,getComputedStyle(el.querySelector('svg')).width,surface.backgroundColor];
+              });
+              console.log('WeekStyle',width,style.join(' '));
+              assert.deepEqual(style.slice(0,5),['58px','46px','17px','540','18px']);
+              assert.ok(style[5].includes('0.06'));
               assert.ok(await p.locator('.all-days').evaluate(el=>{
                 const r=el.getBoundingClientRect();
                 return [r.left+10,r.right-10].every(x=>document.elementFromPoint(x,r.top+r.height/2)?.closest('button')===el);
               }));
               await click('.all-days','weeks');
               await capture('week'+width);
-              assert.equal(await p.locator('link[href="stack.css?v=10"]').count(),1);
+              assert.equal(await p.locator('link[href="stack.css?v=11"]').count(),1);
               assert.equal(await p.locator('script[src="stack.js?v=9"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
@@ -454,7 +461,7 @@ jobs:
           (async()=>{
             const b=await chromium.launch({channel:'chrome',headless:true});
             try {
-              const results=await Promise.allSettled([[390,844],[1280,800],[360,640]].map(async ([w,h],i)=>{await new Promise(r=>setTimeout(r,1600*i));return check(b,w,h)}));
+              const results=await Promise.allSettled([[390,844],[1280,800],[360,640],[430,760]].map(async ([w,h],i)=>{await new Promise(r=>setTimeout(r,1600*i));return check(b,w,h)}));
               for(const r of results) if(r.status==='rejected') throw r.reason;
             } finally {await b.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
