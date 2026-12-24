@@ -72,15 +72,19 @@ jobs:
               if(errors.length)console.log('Errors',errors);
               const widget=await p.locator('.calendar').evaluate(el=>{
                 const box=el.getBoundingClientRect();
-                const tile=el.querySelector('.canvas'), title=tile.querySelector('.headline'), time=tile.querySelector('time'), studio=tile.querySelector('.studio-label');
+                const tile=el.querySelector('.canvas'), title=tile.querySelector('.headline');
+                const offsets=[title.firstChild,title.querySelector('.sub').firstChild].map(node=>{
+                  const r=document.createRange();r.selectNodeContents(node);
+                  const t=r.getBoundingClientRect();return Math.abs(t.left+t.width/2-box.left-box.width/2);
+                });
                 const list=document.querySelector('#weeks .today .canvas');
                 const small=[...tile.querySelectorAll('.miniatures .note')].map(n=>n.getBoundingClientRect());
                 return {
-                  same: tile.textContent===list.textContent && getComputedStyle(tile).backgroundImage===getComputedStyle(list).backgroundImage,
+                  same: getComputedStyle(tile).backgroundImage===getComputedStyle(list).backgroundImage,
                   visible: small.filter(n=>n.top<box.bottom-12 && n.right>box.left && n.left<box.right).length,
-                  spacing:time.getBoundingClientRect().left-title.getBoundingClientRect().right,
-                  below:Math.min(...small.map(n=>n.top))-studio.getBoundingClientRect().bottom,
-                  time:time.textContent, studio:studio.textContent,
+                  offsets, below:Math.min(...small.map(n=>n.top))-title.getBoundingClientRect().bottom,
+                  hasAppointment:/15:00|Гончарная студия/i.test(tile.textContent+' '+el.getAttribute('aria-label')),
+                  calendar:list.querySelector('time').textContent+' '+list.querySelector('.studio-label').textContent,
                   label:title.innerText.replace(/\s+/g,' '), width:box.width, height:box.height
                 };
               });
@@ -88,9 +92,9 @@ jobs:
               await capture('home'+width);
               assert.equal(widget.same,true);
               assert.equal(widget.visible,4);
-              assert.ok(widget.spacing>3 && widget.below>2);
-              assert.equal(widget.studio,'Гончарная студия');
-              assert.equal(widget.time,'15:00');
+              assert.ok(Math.max(...widget.offsets)<1 && widget.below>10);
+              assert.equal(widget.hasAppointment,false);
+              assert.equal(widget.calendar,'15:00 Гончарная студия');
               assert.equal(widget.label,'Доброе утро');
               assert.ok(Math.abs(widget.width-widget.height)<0.1);
               assert.equal(await p.locator('.ruler').count(),0);
@@ -99,6 +103,8 @@ jobs:
               await click('.calendar','morning',680);
               assert.ok(p.url().endsWith('#morning'));
               assert.ok((await p.locator('.day').innerText()).includes('15:00'));
+              assert.ok((await p.locator('.day').innerText()).includes('Гончарная студия'));
+              if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               if(width===390)await capture('week'+width);
               assert.equal(await p.locator('#weeks [data-phase=past]').count(),54);
