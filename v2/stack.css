@@ -162,3 +162,32 @@
 #weeks.stacked .period[data-phase=past].daily-cover .canvas:has(time) {padding-right:91px}
 #weeks.stacked .period[data-phase=past] .canvas time {color:#b4b1b8}
 #weeks.stacked .period[data-phase=past] .entry:active .canvas {filter:grayscale(1) brightness(.9)}
+
+/* «Настрой» uses the same side insets for the dots and the three service tiles.
+   On short displays borrow space from below the tiles, keeping the dots round. */
+.space:has(> h1[hidden]) {
+  --tile-shift:clamp(0px,calc(768px - var(--h)),30px);
+  --tile-bottom:calc(115px - var(--tile-shift));
+  --tile-left:5px;
+  --tile-right:4px;
+}
+.space:has(> h1[hidden]) .sources {
+  inset:auto var(--tile-right) var(--tile-bottom) var(--tile-left);
+}
+.space:has(> h1[hidden]) .matrix-area {
+  inset:auto var(--tile-right) calc(var(--tile-bottom) + 128px + 14px) var(--tile-left);
+  height:396px;
+  overflow:hidden;
+}
+.space:has(> h1[hidden]) .bands {
+  /* Center 22 of the 24 animated rows inside the 393px-wide square. */
+  justify-content:center;
+  transform:scale(calc(393 / 372));
+}
+.space:has(> h1[hidden]) .dock {
+  height:var(--tile-bottom);
+  bottom:0;
+}
+.space:has(> h1[hidden]) .dock button {
+  top:calc(50% - 35px);
+}
