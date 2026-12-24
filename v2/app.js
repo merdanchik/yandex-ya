@@ -292,7 +292,8 @@ function changeChoice(day,index,pinned=false) {
     target.animate([{opacity:.18,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'});
   $('[role=status]').textContent=daySource(day)+'. '+day.cover;
 }
-function paperNotes(story, small=false) {
+function paperNotes(story, layout='day') {
+  const small=layout!=='day';
   const fragment = document.createDocumentFragment();
   function note(cls, action) {
     const card = document.createElement(!small && action ? 'button' : small ? 'span' : 'article');
@@ -303,7 +304,9 @@ function paperNotes(story, small=false) {
   }
   const today=story.date===demoToday;
   const thought = note('thought');
-  if (today) {
+  if (today && layout==='home') {
+    thought.append(span('kicker','Из календаря'),span('note-title',dayLabel.format(new Date(story.date))));
+  } else if (today) {
     thought.append(span('kicker','Из календаря'),span('note-title','15:00'),span('caption','Гончарная студия'));
   } else {
     thought.append(span('kicker',story.thought[0]),span('note-title',story.thought[1]));
@@ -323,7 +326,7 @@ function paperNotes(story, small=false) {
   }
   return fragment;
 }
-function cover(s) {
+function cover(s, layout='calendar') {
   const art = span('canvas');
   const label = span('headline');
   const [title,sub] = s.cover.split('\n');
@@ -346,10 +349,10 @@ function cover(s) {
       break;
     }
     case 'stack': {
-      if (s.date===demoToday) art.append(span('studio-label','Гончарная студия'));
+      if (layout!=='home' && s.date===demoToday) art.append(span('studio-label','Гончарная студия'));
       const mini = span('miniatures');
       mini.setAttribute('aria-hidden','true');
-      mini.append(paperNotes(s,true));
+      mini.append(paperNotes(s,layout));
       art.append(mini);
       break;
     }
@@ -378,7 +381,7 @@ function cover(s) {
     case 'service': art.append(artwork('kinopoisk'));break;
   }
   art.append(label);
-  if (s.time && !isSuggestion(s)) {const t = document.createElement('time'); t.textContent=s.time; art.append(t)}
+  if (layout!=='home' && s.time && !isSuggestion(s)) {const t = document.createElement('time'); t.textContent=s.time; art.append(t)}
   return art;
 }
 
@@ -442,9 +445,8 @@ $('.months').append(groups);
 const homeWidget=$('.calendar');
 const morningEntry=storyButtons.get('morning');
 const homePreview=span(morningEntry.parentElement.className+' home-preview');
-homePreview.append(cover(stories.get('morning')));
+homePreview.append(cover(stories.get('morning'),'home'));
 homeWidget.append(homePreview);
-homeWidget.setAttribute('aria-label',morningEntry.getAttribute('aria-label'));
 const jump=$('.jump-today');
 // Measure in screen coordinates, then convert the offset back to scroll pixels.
 function centerOffset(entry) {
