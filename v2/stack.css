@@ -191,3 +191,17 @@
 .space:has(> h1[hidden]) .dock button {
   top:calc(50% - 35px);
 }
+
+/* The whole bar is a tap target on every day, including suggestions. */
+#morning .day-links {left:16px; right:16px; bottom:20px}
+#morning .compact-day .day-links {bottom:14px}
+#morning .all-days {
+  width:100%; height:clamp(62px,calc(var(--day-height) * .08),66px);
+  justify-content:center; gap:9px; border-radius:36px;
+  background:#211d25; color:#fff; font-size:20px; font-weight:620;
+}
+#morning .all-days svg {width:22px; height:22px}
+#morning .all-days:active {background:#433b48}
+#morning .day:not(.compact-day) .notes > .agenda {
+  margin-top:min(0px,calc(var(--day-height) * .5 - 476px));
+}
