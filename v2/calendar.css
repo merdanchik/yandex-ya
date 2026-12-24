@@ -347,7 +347,6 @@
   inset:33% 0 auto; transform:translateY(-50%); text-align:center;
   font-size:35px; font-weight:400; line-height:.93; letter-spacing:-.058em;
 }
-.home-preview .miniatures .thought .note-title {font-size:30px}
 .home-preview .miniatures {inset:64px auto auto 5px; width:350px; transform-origin:top left; transform:scale(.52)}
 .tone-dawn .thought .note-title {font-size:41px; letter-spacing:-.055em; line-height:1.05}
 .tone-dawn .thought .caption {font-size:17px; font-weight:640; line-height:1.1; color:#211b20; letter-spacing:-.02em}
@@ -356,6 +355,9 @@
 .tone-dawn .agenda {top:671px; left:181px; width:201px}
 .tone-dawn .agenda .note-title {font-size:19px; line-height:1.14; letter-spacing:-.03em}
 .tone-dawn .agenda .kicker {font-size:11px}
+.tone-dawn .miniatures .thought .kicker {font-size:12px}
+.tone-dawn .miniatures .hotel-note .caption {margin-top:7px}
+.home-preview.tone-dawn .miniatures .thought {top:138px}
 .tone-dawn .miniatures .thought {left:104px; top:154px; --size:.78; --angle:3deg; z-index:4}
 .tone-dawn .miniatures .gift {left:224px; top:124px; --size:.7}
 .tone-dawn .miniatures .hotel-note {left:50px; top:123px; --size:.67}

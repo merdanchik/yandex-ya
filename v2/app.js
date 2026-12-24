@@ -292,8 +292,7 @@ function changeChoice(day,index,pinned=false) {
     target.animate([{opacity:.18,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'});
   $('[role=status]').textContent=daySource(day)+'. '+day.cover;
 }
-function paperNotes(story, layout='day') {
-  const small=layout!=='day';
+function paperNotes(story, small=false) {
   const fragment = document.createDocumentFragment();
   function note(cls, action) {
     const card = document.createElement(!small && action ? 'button' : small ? 'span' : 'article');
@@ -304,10 +303,8 @@ function paperNotes(story, layout='day') {
   }
   const today=story.date===demoToday;
   const thought = note('thought');
-  if (today && layout==='home') {
-    thought.append(span('kicker','Из календаря'),span('note-title',dayLabel.format(new Date(story.date))));
-  } else if (today) {
-    thought.append(span('kicker','Из календаря'),span('note-title','15:00'),span('caption','Гончарная студия'));
+  if (today) {
+    thought.append(span('kicker','Из календаря'),span('note-title',story.time),span('caption','Гончарная студия'));
   } else {
     thought.append(span('kicker',story.thought[0]),span('note-title',story.thought[1]));
   }
@@ -352,7 +349,7 @@ function cover(s, layout='calendar') {
       if (layout!=='home' && s.date===demoToday) art.append(span('studio-label','Гончарная студия'));
       const mini = span('miniatures');
       mini.setAttribute('aria-hidden','true');
-      mini.append(paperNotes(s,layout));
+      mini.append(paperNotes(s,true));
       art.append(mini);
       break;
     }
