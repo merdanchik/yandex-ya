@@ -110,9 +110,9 @@
   display:flex; flex-direction:column-reverse; justify-content:flex-end;
   gap:5px; padding:17px 18px 0 88px;
 }
-#weeks.stacked .period[data-phase=past].daily-cover .canvas:has(.tile-art) {padding-right:105px}
+#weeks.stacked .period[data-phase=past].daily-cover .canvas:has(.tile-art) {padding-right:119px}
 #weeks.stacked .period[data-phase=past].daily-cover .canvas .headline {
-  position:static; font-size:22px; font-weight:570; color:#f0edf3;
+  position:static; font-size:21.5px; font-weight:570; color:#f0edf3;
 }
 #weeks.stacked .period.filled.daily-cover .byline,.from-stack.daily-cover .byline {
   position:absolute; left:88px; top:46px; font-size:15px; color:#fffc;
@@ -124,7 +124,7 @@
 }
 #weeks.stacked .period[data-phase=past]:is(.kind-book,.kind-photo) .tile-art,
 .from-stack:is(.kind-book,.kind-photo) .tile-art {
-  width:95px; height:87px; top:32px; right:16px; border-radius:15px; transform:rotate(8deg);
+  width:88px; height:81px; top:32px; right:16px; border-radius:15px; transform:rotate(8deg);
 }
 #weeks.stacked .period.today .canvas .headline {font-size:40px; line-height:.94; top:20px}
 #weeks.stacked .period.today .studio-label, .from-stack.today .studio-label {
