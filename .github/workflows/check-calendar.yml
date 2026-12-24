@@ -110,15 +110,18 @@ jobs:
               await capture('april20x'+width);
               const idea=p.locator(wednesday+' .canvas');
               const inspect=el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el).opacity,getComputedStyle(el.querySelector('.headline')).opacity,getComputedStyle(el.parentElement.parentElement.querySelector('.remix')).opacity];
-              const [gradient,...opacity]=await idea.evaluate(inspect);
-              assert.ok(gradient.includes('rgba('));
+              const [image,...opacity]=await idea.evaluate(inspect);
+              assert.equal(image,'none');
+              const fill=await idea.evaluate(el=>getComputedStyle(el).backgroundColor);
+              assert.ok(fill.startsWith('rgba(44, 37, 46, 0.6'));
+              console.log('Flat fill',width,fill);
               assert.deepEqual(opacity,['1','1','1']);
               assert.ok(!await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgba(')));
               await click(wednesday+' .entry','morning',710);
               await click('.add-plan','morning',340);
               await click('#morning .collapse','weeks',570);
               assert.equal(await p.locator(wednesday+' .byline').textContent(),'В планах');
-              assert.ok(!(await idea.evaluate(inspect))[0].includes('rgba('));
+              assert.ok((await idea.evaluate(inspect))[0].includes('gradient'));
               if(width===390)await capture('afterAccept');
               const monday=p.locator('[data-go="day-2026-04-27"]');
               await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
@@ -136,7 +139,10 @@ jobs:
                 if(tile.free) {
                   assert.equal(tile.image,'none');
                   assert.equal(tile.fill,'rgba(0, 0, 0, 0)');
-                } else assert.ok(tile.image.includes('gradient'));
+                } else {
+                  assert.equal(tile.image,'none');
+                  assert.equal(tile.fill,fill);
+                }
               }
               console.log('Checked styles',width,tiles.length);
               await click('.jump-today','weeks',850);
