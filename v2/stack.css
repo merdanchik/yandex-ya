@@ -206,12 +206,17 @@
 #morning .day-links {left:16px; right:16px; bottom:20px}
 #morning .compact-day .day-links {bottom:14px}
 #morning .all-days {
-  width:100%; height:clamp(62px,calc(var(--day-height) * .08),66px);
-  justify-content:center; gap:9px; border-radius:36px;
-  background:#211d25; color:#fff; font-size:20px; font-weight:620;
+  position:relative; isolation:isolate; width:100%; height:58px;
+  justify-content:center; gap:7px;
+  color:#5b505a; font-size:17px; font-weight:540;
 }
-#morning .all-days svg {width:22px; height:22px}
-#morning .all-days:active {background:#433b48}
+/* Keep the full hit area while the visible surface stays low and quiet. */
+#morning .all-days::before {
+  content:""; position:absolute; inset:6px 0; z-index:-1;
+  border-radius:24px; background:rgb(55 35 51 / 6%);
+}
+#morning .all-days svg {width:18px; height:18px}
+#morning .all-days:active::before {background:rgb(55 35 51 / 12%)}
 #morning .day:not(.compact-day) .notes > .agenda {
   margin-top:min(0px,calc(var(--day-height) * .5 - 476px));
 }
