@@ -476,24 +476,25 @@ function updateDeck() {
     if (area.top>screen.top+1 || area.bottom<=screen.top) continue;
     const rects=rows.map(row=>row.getBoundingClientRect());
     const ys=rects.map(rect=>(rect.top-screen.top)/unit);
-    // Once Sunday's top has left the viewport, none of the six rims can show.
-    if (ys[6]<=0) continue;
-    const stop=Math.min(section.firstElementChild.offsetHeight,ys[6]-6*edge);
+    // Keep Sunday in the pile until the new week reaches it from below.
+    const end=(rects[rects.length-1].bottom-screen.top)/unit;
+    if (end<=0) continue;
+    const stop=Math.min(section.firstElementChild.offsetHeight,end-rows.length*edge);
     const tops=ys.map((y,i)=>Math.max(y,stop+i*edge));
+    tops.push(end);
     // Compute depth from the number of folds, independent of card height.
     let depth=0;
-    for (let i=5;i>=0;i--) {
+    for (let i=rows.length-1;i>=0;i--) {
       const dy=tops[i]-ys[i];
       if (dy<1) continue;
       const row=rows[i], height=rects[i].height/unit;
       const visible=Math.min(height, Math.max(edge,tops[i+1]-tops[i]));
       depth+=(height-visible)/(height-edge);
-      const nextFilled=rows[i+1].classList.contains('filled');
+      const nextFilled=rows[i+1]?.classList.contains('filled');
       // Extend the paper under the next opaque cover's corners, but never
       // beyond that cover into a translucent suggestion or an empty day.
-      const following=i+2<rows.length ? tops[i+2]-tops[i+1] : 27;
-      const behind=nextFilled ? Math.min(27,following) : 0;
-      const gap=nextFilled ? 0 : Math.min(8,Math.max(0,visible-edge));
+      const behind=nextFilled ? Math.min(27,tops[i+2]-tops[i+1]) : 0;
+      const gap=nextFilled || !rows[i+1] ? 0 : Math.min(8,Math.max(0,visible-edge));
       const cut=height-visible+gap-behind;
       const radius=nextFilled ? 0 : Math.min(29,(visible-gap-edge)/2);
       const ink=Math.max(0,Math.min(1,(visible-45)/(Math.min(height,143)-45)));
