@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Интерактивный прототип. Яндекс Я, Память, Предложения и Недели.">
+  <meta name="description" content="Интерактивный прототип. Яндекс Я, Память, Предложения и Календарь.">
   <title>Яндекс Я</title>
   <link rel="icon" type="image/png" href="../assets/home-App3.png">
   <link rel="stylesheet" href="../style.css?v=2">
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
-  <link rel="stylesheet" href="calendar.css?v=week-motion2">
+  <link rel="stylesheet" href="calendar.css?v=days1">
   <script defer src="../motion.js"></script>
-  <script defer src="weeks.js?v=weeks14"></script>
-  <script defer src="app.js?v=week-motion2"></script>
+  <script defer src="weeks.js?v=days1"></script>
+  <script defer src="app.js?v=days1"></script>
 </head>
 <body>
   <main id="stage">
@@ -37,11 +37,11 @@
           <span class="eye-area"><span id="eyes"></span></span>
         </button>
         <div class="widgets">
-          <button class="calendar" data-track="2179" data-go="weeks">
-            <strong>Недели</strong>
+          <button class="calendar" data-track="2179" data-go="morning" aria-label="Сегодня, 15:00. Гончарная студия">
+            <strong>Сегодня</strong>
             <img src="../assets/home-Option.png" width="12" height="12" alt="">
-            <small>Концерт</small>
-            <time>19:00</time>
+            <small>Гончарная студия</small>
+            <time datetime="15:00">15:00</time>
             <span class="ruler"></span>
           </button>
           <button class="apps" data-track="2221" data-go="subscriptions" aria-label="Настрой">
@@ -79,10 +79,10 @@
           <div class="suggestions grid-bg">
             <button class="close" data-go="memory" aria-label="Вернуться в память"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
             <div class="offers">
-              <button class="offer plan" data-go="weeks">
-                <strong>Проанализировал новые сигналы<br>в памяти и уже составил планы на неделю</strong>
-                <span>Шакшука на выходные, концерт и кино на вечер уже в календаре</span>
-                <span class="cta">Посмотреть Недели</span>
+              <button class="offer plan" data-go="morning">
+                <strong>Сегодня в 15:00 занятие в гончарной студии</strong>
+                <span>Нашёл адрес в письме, твою заметку о ручке и фото кружки с нужной глазурью.</span>
+                <span class="cta">Открыть сегодня</span>
               </button>
               <button class="offer" data-go="setup">
                 <strong><img src="assets/kinopoisk.png" width="44" height="44" alt="">Ты уже три недели не пользуешься Кинопоиском</strong>
@@ -100,30 +100,31 @@
         </div>
       </section>
 
-      <section id="weeks" class="screen edition grid-bg" aria-label="Недели" hidden>
+      <section id="weeks" class="screen edition grid-bg" aria-label="Календарь по дням" hidden>
         <div class="paper-size">
           <div class="pinned">
+            <button class="jump-today" hidden>Сегодня</button>
             <button class="collapse" data-go="back" aria-label="Свернуть календарь"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
           </div>
           <div class="months"></div>
         </div>
       </section>
 
-      <section id="morning" class="screen edition" hidden aria-label="Обзор недели">
+      <section id="morning" class="screen edition" hidden aria-label="Обзор дня">
         <div class="paper-size">
           <div class="pinned">
-            <button class="collapse" data-go="back" aria-label="Свернуть неделю"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+            <button class="collapse" data-go="back" aria-label="Свернуть день в календарь"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
           </div>
           <div class="day">
             <div class="greeting"><time></time><h1></h1></div>
             <div class="notes"></div>
             <div class="day-links">
-              <button class="more-notes">Ещё за неделю ↓</button>
+              <button class="all-days" data-go="back">
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+                  <rect x="2" y="4" width="16" height="14" rx="3.5"/><path d="M2 8h16M6 2v4m8-4v4"/>
+                </svg>Вся неделя
+              </button>
             </div>
-          </div>
-          <div class="week-journal">
-            <h2 tabindex="-1">За неделю</h2>
-            <div class="journal-items"></div>
           </div>
         </div>
       </section>

@@ -6,7 +6,7 @@ const weeks = $('#weeks');
 const morning = $('#morning');
 const screens = ['home','subscriptions', 'memory', 'suggestions', 'weeks', 'morning', 'setup', 'ticket'];
 const defaultBack = {subscriptions:'home',memory:'home', suggestions:'memory', weeks:'home', morning:'weeks', ticket:'weeks', setup:'suggestions'};
-const title = {subscriptions:'Настрой',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Недели', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
+const title = {subscriptions:'Настрой',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Календарь', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
 const section = name => document.getElementById(isMemory(name) ? 'memory' : stories.has(name) ? 'morning' : name);
 const asset = name => '../assets/' + name + '.png';
 
@@ -95,13 +95,13 @@ function syncStatus(name) {
   statusBar.dataset.panel = panel;
   statusBack.hidden = panel !== 'memory' && panel !== 'ticket';
   statusBack.dataset.go = panel === 'ticket' ? 'back' : 'home';
-  statusBack.setAttribute('aria-label', panel === 'ticket' ? 'Назад к неделе' : 'На главную');
+  statusBack.setAttribute('aria-label', panel === 'ticket' ? 'Закрыть билет' : 'На главную');
 }
 
 for (const dock of document.querySelectorAll('.dock')) {
   const action = dock.dataset.center;
   const [icon, wave, caret, name] = {
-    back: ['ticket-Assistant', 'memory-Wave1', 'ticket-Expand', 'Вернуться в Недели'],
+    back: ['ticket-Assistant', 'memory-Wave1', 'ticket-Expand', 'Закрыть билет'],
     memory: ['memory-Assistant2', 'memory-Wave1', 'memory-Expand', 'К началу'],
     suggestions: ['memory-Assistant1', 'memory-Wave', 'memory-Expand', 'Предложения']
   }[action];
@@ -117,12 +117,56 @@ for (const dock of document.querySelectorAll('.dock')) {
   dock.append(picture(icon, 70, 70), button, speaker);
 }
 
-// Generate all week labels from UTC dates. Keep Monday–Sunday ranges stable across time zones.
-const stories = new Map(weekStories.map(s => [s.key === 'today' ? 'morning' : 'week-' + s.key, s]));
+// Demo days use UTC dates, with a stable Monday-to-Sunday view in every time zone.
+const stories = new Map();
 const storyButtons = new Map();
-const dayLabel = new Intl.DateTimeFormat('ru-RU',{day:'numeric', month:'long', timeZone:'UTC'});
-const shortMonth = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-const monthLabel = new Intl.DateTimeFormat('ru-RU',{month:'long',timeZone:'UTC'});
+const dayLabel = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
+const weekday = new Intl.DateTimeFormat('ru-RU',{weekday:'long',timeZone:'UTC'});
+const shortDays = ['пн','вт','ср','чт','пт','сб','вс'];
+const dayInfo = {
+  track: ['Понравился трек','honey','music'], film: ['Посмотрел фильм','night','kinopoisk'],
+  photo: ['Сохранил фото','terra'], note: ['Из заметок','violet'], chat: ['Из переписки','bay'],
+  mail: ['Из почты','teal'], book: ['Из Яндекс Книг','plum'],
+  plan: ['В планах','bay'], idea: ['Идея Ауры','violet'], open: ['Без планов','lake']
+};
+// Keep only the viewer's choices in this browser. There are no real bookings.
+const planKey = 'ya-v2-flex-april18';
+let choices={};
+try {
+  const saved=JSON.parse(localStorage.getItem(planKey));
+  if (saved && typeof saved==='object' && !Array.isArray(saved)) choices=saved;
+} catch {}
+function applyChoice(day) {
+  const choice=choices[day.date] || {};
+  const index=Number.isInteger(choice.index) && choice.index>=-1 && choice.index<day.options.length
+    ? choice.index : day.initial;
+  day.index=index;
+  day.pinned=index>=0 && !!choice.pinned;
+  day.kind=index<0?'open':'idea';
+  const option=day.options[index] || ['Свободный день','Планов нет. Пусть так и будет.'];
+  [day.cover,day.detail,day.art]=option;
+  day.heading=splitTitle(day.cover);
+  day.skin=index<0?'lake':day.pinned?'teal':['violet','night','honey'][index];
+}
+function isSuggestion(day) {
+  return day.kind==='idea' && !day.pinned;
+}
+function dayTitle(date) {
+  const day = weekday.format(date);
+  return day[0].toUpperCase()+day.slice(1)+', '+dayLabel.format(date);
+}
+function weekTitle(first,last) {
+  const same = first.getUTCMonth() === last.getUTCMonth();
+  return same ? first.getUTCDate()+'–'+dayLabel.format(last) :
+    dayLabel.format(first)+' – '+dayLabel.format(last);
+}
+function splitTitle(title) {
+  if (title.length<12) return title;
+  const gaps = [...title.matchAll(/ /g)].map(m=>m.index);
+  if (!gaps.length) return title;
+  const cut = gaps.sort((a,b)=>Math.abs(a-title.length/2)-Math.abs(b-title.length/2))[0];
+  return title.slice(0,cut)+'\n'+title.slice(cut+1);
+}
 function span(cls, text) {
   const part = document.createElement('span');
   part.className = cls;
@@ -136,23 +180,6 @@ function artwork(name, cls = name) {
   image.className = cls;
   return image;
 }
-function interval(date) {
-  const start = new Date(date);
-  start.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
-  const end = new Date(+start+6*86400000);
-  const split = start.getUTCMonth() !== end.getUTCMonth();
-  const dates = span('dates'+(split?' split':''));
-  if (split) {
-    dates.append(span('', start.getUTCDate()+' '+shortMonth[start.getUTCMonth()]),
-      span('', '– '+end.getUTCDate()+' '+shortMonth[end.getUTCMonth()]));
-  } else {
-    const month = document.createElement('small');
-    month.textContent = dayLabel.format(end).split(' ')[1];
-    dates.append(span('', start.getUTCDate()+'–'+end.getUTCDate()),month);
-  }
-  return {dates,end,spoken: dayLabel.format(start)+' – '+dayLabel.format(end)};
-}
-
 function featureArt(kind) {
   const box = span('feature-art art-'+kind);
   if (kind === 'flight') box.append(span('air-code','NYC'),span('route-line'),span('air-code','SFO'));
@@ -163,55 +190,86 @@ function featureArt(kind) {
   return box;
 }
 
-// The lead card is part of the fan. The remaining items share that week's timeline.
-function memoryFor(s) {
-  const [lead,track,artist,film,quote,source,insight,summary] = memories[s.key];
-  const start = new Date(s.date);
-  start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7);
-  const day = offset => dayLabel.format(new Date(+start+offset*86400000));
-  const parts = {
-    music: ['Понравился трек',track,artist,'music',day(1)],
-    film: ['Посмотрел фильм',film,'Кинопоиск','kinopoisk',day(4)],
-    quote: [source.includes('Оуэнс')?'Цитата из Яндекс Книг':'Из заметок',quote,source,'',day(0)],
-    note: [s.thought[0],s.thought[1],'','',dayLabel.format(new Date(s.date))]
-  };
-  return {lead,parts,insight,summary,start};
-}
 
-function journal(s) {
-  const {lead,parts,insight,summary,start}=memoryFor(s);
-  const feed=$('.journal-items');
-  feed.replaceChildren();
-  $('.week-journal h2').textContent=interval(start).spoken;
-  for (const [type,[label,heading,detail,icon,date]] of Object.entries(parts)) {
-    if(type===lead) continue;
-    const item=document.createElement('article');
-    item.className='journal-card '+type+'-item';
-    if(icon) item.append(artwork(icon));
-    item.append(span('kicker',date+' · '+label),span('note-title',heading));
-    if(detail)item.append(span('caption',detail));
-    feed.append(item);
+function compactDay(fields,date) {
+  const [kind,cover,detail,picture,time] = fields;
+  const [,skin,service] = dayInfo[kind];
+  const day={kind,cover,heading:splitTitle(cover),detail,date,skin,time,art:picture||service,preview:'daily'};
+  if (kind==='idea' || kind==='open') {
+    const i=date==='2026-04-19'?0:Math.floor(Date.parse(date)/86400000)%alternatives.length;
+    day.initial=kind==='open'?-1:0;
+    day.options=[[cover,detail,picture],alternatives[i],alternatives[(i+1)%alternatives.length]];
+    applyChoice(day);
   }
-  const link=document.createElement('article');
-  link.className='journal-card observation';
-  link.append(span('note-title',insight),span('caption',summary));
-  if (s.key==='cinema') link.append(featureArt('cinema'));
-  if (s.key==='sea') link.append(artwork('coast'));
-  feed.append(link);
+  return day;
 }
-const weekCollapse = $('#morning .collapse');
-function updateCollapseContrast() {
-  statusBar.classList.toggle('scrolled', morning.scrollTop > 12);
-  weekCollapse.classList.toggle('on-light', morning.scrollTop > morning.clientHeight * .42);
+function daySource(day) {
+  if (day.kind==='track') return 'Понравился трек · '+day.detail;
+  if (day.pinned) return 'В планах';
+  return dayInfo[day.kind][0];
 }
-morning.addEventListener('scroll', updateCollapseContrast, {passive:true});
-
-$('.more-notes').addEventListener('click',()=>{
-  const header=$('.week-journal h2');
-  header.focus({preventScroll:true});
-  morning.scrollTo({top:morning.scrollHeight,behavior:lessMotion.matches?'instant':'smooth'});
-});
-
+function singleNote(day) {
+  const card = document.createElement('article');
+  card.className='note keepsake'+(day.art?' has-picture':'');
+  if (day.art) card.append(featureArt(day.art));
+  card.append(span('kicker',dayInfo[day.kind][0]));
+  if (day.kind==='track') {
+    card.append(span('note-title',day.detail),span('caption','Яндекс Музыка'));
+  } else {
+    if (day.time) card.append(span('note-title',day.time));
+    card.append(span('caption',day.detail));
+  }
+  if (day.options) {
+    card.querySelector('.kicker').textContent=daySource(day);
+    const addAction=(label,cls,index,pinned=false)=>{
+      const action=document.createElement('button');
+      action.className=cls;
+      action.textContent=label;
+      action.addEventListener('click',()=>changeChoice(day,index,pinned));
+      card.append(action);
+    };
+    if (day.index===-1) addAction('Подкинуть идею','add-plan',0);
+    else if (day.pinned) addAction('Передумал','add-plan',day.index);
+    else {
+      addAction('Хочу','add-plan',day.index,true);
+      addAction('Другая идея','swap-plan',(day.index+1)%day.options.length);
+      addAction('Оставить день свободным','free-plan',-1);
+    }
+  }
+  return card;
+}
+function renderEntry(entry,day) {
+  const parent=entry.parentElement;
+  parent.className=['period',day.date===demoToday?'today':day.key||day.kind,day.preview+'-cover','tone-'+day.skin].join(' ');
+  entry.setAttribute('aria-label',entryLabel(day));
+  entry.querySelector('.canvas')?.remove();
+  entry.append(cover(day));
+  const remix=parent.querySelector('.remix');
+  if (remix) {
+    remix.hidden=day.pinned;
+    remix.setAttribute('aria-label',(day.index<0?'Предложить идею':'Сменить идею')+' на '+dayLabel.format(new Date(day.date)));
+    remix.innerHTML=day.index<0?'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>':
+      '<svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3m-3-3 3 3-3 3M3 17h3c1.8 0 3.1-1.2 4.4-2.8m3.2-4.4C15 8 16.1 7 18 7h3m-3-3 3 3-3 3"/></svg>';
+  }
+}
+function changeChoice(day,index,pinned=false) {
+  const route='day-'+day.date;
+  choices[day.date]={index,pinned};
+  try {localStorage.setItem(planKey,JSON.stringify(choices));} catch {}
+  applyChoice(day);
+  const entry=storyButtons.get(route);
+  renderEntry(entry,day);
+  title[route]=day.cover;
+  const expanded=current===route;
+  if (expanded) {
+    showStory(route);
+    setTitle(route);
+  }
+  const target=expanded?morning.querySelector('.keepsake'):entry.querySelector('.canvas');
+  if (!lessMotion.matches && target.animate)
+    target.animate([{opacity:.18,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'});
+  $('[role=status]').textContent=daySource(day)+'. '+day.cover;
+}
 function paperNotes(story, small=false) {
   const fragment = document.createDocumentFragment();
   function note(cls, action) {
@@ -221,24 +279,28 @@ function paperNotes(story, small=false) {
     fragment.append(card);
     return card;
   }
+  const today=story.date===demoToday;
   const thought = note('thought');
-  const {lead,parts}=memoryFor(story);
-  const [label,heading,detail,icon] = parts[lead];
-  thought.classList.add('from-'+lead);
-  if (icon) thought.append(artwork(icon));
-  thought.append(span('kicker',label),span('note-title',heading));
-  if (icon && detail) thought.append(span('caption',detail));
+  if (today) {
+    thought.append(span('kicker','Из календаря'),span('note-title','15:00'),span('caption','Гончарная студия'));
+  } else {
+    thought.append(span('kicker',story.thought[0]),span('note-title',story.thought[1]));
+  }
   const gift = note('gift');
   gift.append(featureArt(story.feature[0]),span('note-title',story.feature[1]),span('caption',story.feature[2]));
   const memo = note('hotel-note',story.ticket?'ticket':null);
   memo.append(span('note-title',story.memo[1]),span('caption',story.memo[2]),
     span(story.ticket?'note-link':'source',story.ticket?'Посмотреть билет ›':story.memo[0]));
-  const agenda = note('agenda','back');
-  agenda.append(span('kicker',dayLabel.format(new Date(story.date))),span('note-title','Сегодня'),span('caption',story.agenda.join('\n')));
-  if (!small) agenda.setAttribute('aria-label','Сегодня. Вернуться в календарь');
+  const agenda = note('agenda',today?null:'back');
+  if (today) {
+    agenda.append(span('kicker',story.thought[0]),span('note-title',story.thought[1]));
+  } else {
+    const caption=story.date<demoToday?'Как прошёл день':'В планах';
+    agenda.append(span('kicker',dayLabel.format(new Date(story.date))),span('note-title',caption),span('caption',story.agenda.join('\n')));
+    if (!small) agenda.setAttribute('aria-label',caption+'. Вернуться в календарь');
+  }
   return fragment;
 }
-
 function cover(s) {
   const art = span('canvas');
   const label = span('headline');
@@ -246,6 +308,14 @@ function cover(s) {
   label.textContent = title;
   if (sub) label.append(span('sub',sub));
   switch (s.preview) {
+    case 'daily': {
+      art.classList.add('tile-'+s.kind);
+      const idea=isSuggestion(s);
+      if (s.art && !s.time && !s.options && s.art!=='garden' && s.art!=='flight') art.append(artwork(s.art,'tile-art'));
+      if(s.kind!=='open') art.append(span('byline',daySource(s)));
+      if (idea) art.classList.add('proposed');
+      break;
+    }
     case 'recipe': {
       const note = span('recipe-note','Томаты и перец');
       note.append(span('','из сохранённого'));
@@ -253,7 +323,7 @@ function cover(s) {
       break;
     }
     case 'stack': {
-      if (s.key === 'today') art.append(artwork('blush'),artwork('rose'),artwork('peach'));
+      if (s.date===demoToday) art.append(span('studio-label','Гончарная студия'));
       const mini = span('miniatures');
       mini.setAttribute('aria-hidden','true');
       mini.append(paperNotes(s,true));
@@ -280,45 +350,94 @@ function cover(s) {
     case 'service': art.append(artwork('kinopoisk'));break;
   }
   art.append(label);
-  if (s.time) {const t = document.createElement('time'); t.textContent=s.time; art.append(t)}
+  if (s.time && !isSuggestion(s)) {const t = document.createElement('time'); t.textContent=s.time; art.append(t)}
   return art;
 }
 
-let group, lastMonth;
-for (const [route,story] of stories) {
-  const {dates,end,spoken} = interval(new Date(story.date));
-  const month = monthLabel.format(end);
-  if (month !== lastMonth) {
-    group=document.createElement('div'); group.className='month';
-    const header=document.createElement('header'), title=document.createElement('h1');
-    title.textContent=month[0].toUpperCase()+month.slice(1);
-    header.append(title); group.append(header); $('.months').append(group); lastMonth=month;
-  }
-  if (story.key === 'today') dates.setAttribute('aria-current','date');
-  const period = document.createElement('div');
-  period.className='period '+story.key+' '+story.preview+'-cover tone-'+story.skin;
-  const entry = document.createElement('button');
-  entry.className='entry'; entry.dataset.go=route;
-  entry.setAttribute('aria-label',spoken+'. '+story.cover.replace('\n',' '));
-  entry.append(dates,cover(story)); period.append(entry); group.append(period);
-  storyButtons.set(route,entry);
+
+function entryLabel(day) {
+  const description=day.kind ? daySource(day) : day.date===demoToday ? 'Сегодня, гончарная студия' : '';
+  return [dayTitle(new Date(day.date)),day.cover.replace('\n',' '),description,
+    isSuggestion(day) ? '' : day.time].filter(Boolean).join('. ');
 }
+let activeWeek;
+const groups = document.createDocumentFragment();
+for (const highlight of highlights) {
+  const date = new Date(highlight.date);
+  const offset = (date.getUTCDay()+6)%7;
+  const first = new Date(+date-offset*86400000);
+  const group = document.createElement('section');
+  group.className='month';
+  const header=document.createElement('header');
+  const range=document.createElement('h1');
+  range.textContent=weekTitle(first,new Date(+first+6*86400000));
+  header.append(range);
+  group.append(header);
+  groups.append(group);
+
+  for (let i=0;i<7;i++) {
+    const day=new Date(+first+i*86400000);
+    const iso=day.toISOString().slice(0,10);
+    const today=iso===demoToday;
+    const story=i===offset ? highlight : compactDay(dailyEntries[highlight.key][i<offset?i:i-1],iso);
+    const route=today?'morning':story.key?'week-'+story.key:'day-'+iso;
+    const period=document.createElement('div');
+    const dates=span('dates');
+    dates.append(span('number',String(day.getUTCDate())),span('weekday',shortDays[i]));
+    if (today) {
+      activeWeek=group;
+      group.classList.add('this-week');
+      dates.setAttribute('aria-current','date');
+      dates.append(span('day-now','Сегодня'));
+    }
+    const entry=document.createElement('button');
+    entry.className='entry';
+    entry.dataset.go=route;
+    entry.append(dates); period.append(entry); group.append(period);
+    if (story.options) {
+      const remix=document.createElement('button');
+      remix.className='remix';
+      remix.addEventListener('click',()=>changeChoice(story,
+        story.index===story.options.length-1 ? -1 : story.index+1));
+      period.append(remix);
+    }
+    renderEntry(entry,story);
+    stories.set(route,story); storyButtons.set(route,entry);
+  }
+}
+$('.months').append(groups);
+const jump=$('.jump-today');
+function monthTop(group) {
+  const delta=group.getBoundingClientRect().top-weeks.getBoundingClientRect().top;
+  return Math.max(0,weeks.scrollTop+delta*weeks.offsetWidth/weeks.getBoundingClientRect().width);
+}
+function updateJump() {
+  if (weeks.hidden) return;
+  const day=storyButtons.get('morning').getBoundingClientRect();
+  const list=weeks.getBoundingClientRect();
+  jump.hidden=day.bottom>list.top+54 && day.top<list.bottom;
+}
+function openWeek(group, smooth=false) {
+  weeks.scrollTo({top:monthTop(group),behavior:smooth&&!lessMotion.matches?'smooth':'instant'});
+  updateJump();
+}
+weeks.addEventListener('scroll',updateJump,{passive:true});
+jump.addEventListener('click',()=>openWeek(activeWeek,true));
 
 let activeStory;
 function showStory(route) {
   const s = stories.get(route);
   activeStory=route;
-  morning.className='screen edition tone-'+s.skin;
-  morning.setAttribute('aria-label',s.cover.replace('\n',' '));
+  morning.className='screen edition tone-'+s.skin+(s.kind?' single':'');
+  morning.setAttribute('aria-label',entryLabel(s));
   const date=$('.greeting time'), heading=$('.greeting h1');
-  date.dateTime=s.date; date.textContent=dayLabel.format(new Date(s.date));
+  date.dateTime=s.date; date.textContent=dayTitle(new Date(s.date));
   heading.replaceChildren(...s.heading.split('\n').map(line=>span('heading-line',line)));
   heading.setAttribute('aria-label',s.heading.replace('\n',' '));
   const width=Math.max(...s.heading.split('\n').map(l=>l.length));
-  const size=route==='morning'?86:Math.min(83,Math.round(590/width));
+  const size=route==='morning'?86:Math.min(78,Math.round(565/width));
   heading.style.setProperty('--headline-size',size+'px');
-  $('.notes').replaceChildren(paperNotes(s));
-  journal(s);
+  $('.notes').replaceChildren(s.kind ? singleNote(s) : paperNotes(s));
   morning.scrollTop=0;
 }
 
@@ -465,9 +584,14 @@ for(const [route,s] of stories) {
 }
 let spaceMode='memory';
 const isMemory = name => ['memory', 'subscriptions','suggestions'].includes(name);
-const parseRoute = () => screens.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+function parseRoute() {
+  const requested=location.hash.slice(1);
+  if (requested==='week-wheel' || requested==='today') return 'morning';
+  return screens.includes(requested) ? requested : 'home';
+}
 
 function layout() {
+  const weekRatio=weeks.clientHeight ? weeks.scrollTop/weeks.clientHeight : null;
   const width = document.documentElement.clientWidth;
   const style = getComputedStyle($('#stage'));
   const height = $('#stage').clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
@@ -483,6 +607,13 @@ function layout() {
     '--field':Math.min(1, (h - 464) / 410)};
   for (const [key, val] of Object.entries(dimensions)) phone.style.setProperty(key, val);
   const pageHeight = Math.max(696, (h-cut)*430/402);
+  const weekHeight=(h-54)*430/402;
+  weeks.style.setProperty('--week-height',weekHeight+'px');
+  weeks.classList.toggle('tight',weekHeight<820);
+  if (weekRatio!==null) {
+    weeks.scrollTop=weekRatio*weeks.clientHeight;
+    updateJump();
+  }
   const day = $('.day');
   day.style.setProperty('--day-height',pageHeight+'px');
   day.style.setProperty('--note-scale',Math.min(1, pageHeight*.635/556));
@@ -499,7 +630,7 @@ function play(panel, from) {
     // Leave navigation available even during the listening animation.
     running = [...motion($('.eye-area'), 5400), ...motion($('.home-dock'), 5400)];
   } else if (panel.id === 'weeks') {
-    if (!stories.has(from) && from !== 'ticket') weeks.scrollTop = 0;
+    if (!stories.has(from)) openWeek(activeWeek);
   } else if (panel.id === 'morning') {
     morning.scrollTop = 0;
   } else if (panel.id === 'setup') {
@@ -557,7 +688,7 @@ function switchScreen(to, back = false, restore = 0) {
   const previous = from && section(from);
   const next = section(to);
   const weekChange = (previous === weeks && next === morning) || (previous === morning && next === weeks);
-  if (weekChange && transitions[0]?.effect.target === morning &&
+  if (weekChange && !weeks.hidden && transitions[0]?.effect.target === morning &&
       transitions[0].playState === 'running' && !lessMotion.matches &&
       activeStory === (to === 'weeks' ? from : to)) {
     // A fast second tap should unwind from the frame already on the screen.
@@ -585,18 +716,16 @@ function switchScreen(to, back = false, restore = 0) {
     else scrollToPart(to, false);
   }
   play(next, from);
-  if (stories.has(to)) {
-    if (restore) morning.scrollTop=restore;
-    updateCollapseContrast();
-  }
-  if (to==='weeks' && !from && restore) weeks.scrollTop=restore;
+  if (stories.has(to) && restore) morning.scrollTop=restore;
+  if (to==='weeks' && !from && history.state?.viewed) weeks.scrollTop=restore;
   if (to==='weeks' && stories.has(from)) {
-    if (Number.isFinite(restore)) weeks.scrollTop = restore;
     const selected = storyButtons.get(from);
-    const rect = selected?.getBoundingClientRect();
-    const area = weeks.getBoundingClientRect();
-    if (rect && (rect.top >= area.bottom || rect.bottom < area.top+50)) selected.scrollIntoView({block:'center'});
-    selected?.focus({preventScroll:true});
+    if (history.state?.viewed && Number.isFinite(restore)) weeks.scrollTop=restore;
+    else openWeek(selected.closest('.month'));
+    const rect=selected.getBoundingClientRect(), area=weeks.getBoundingClientRect();
+    if (rect.top>=area.bottom || rect.bottom<area.top+48) openWeek(selected.closest('.month'));
+    selected.focus({preventScroll:true});
+    updateJump();
   }
   if (!previous) return;
   if (lessMotion.matches || !next.animate) {
@@ -615,6 +744,15 @@ function switchScreen(to, back = false, restore = 0) {
     timing.easing = opening ? 'cubic-bezier(.3,.06,.24,1)' : 'cubic-bezier(.4,0,.68,.94)';
     timing.fill = 'both';
     animateStory(animate);
+  } else if (to==='morning' && from==='home') {
+    const tile=$('.calendar').getBoundingClientRect(), view=morning.getBoundingClientRect();
+    const zoom=view.width/morning.offsetWidth;
+    const crop=[tile.top-view.top,view.right-tile.right,view.bottom-tile.bottom,tile.left-view.left]
+      .map(n=>n/zoom+'px').join(' ');
+    timing.duration=540;
+    timing.easing='cubic-bezier(.3,.06,.24,1)';
+    animate(morning,[{clipPath:'inset('+crop+' round 20px)'},{clipPath:'inset(0px round 0px)'}]);
+    animate($('.day'),[{opacity:.25,transform:'translate(-18%,23%) scale(.6)'},{opacity:1,transform:'none'}]);
   } else if (moving.id === 'ticket') {
     animate(moving, [{transform:'translateX(100%)'}, {transform:'translateX(0)'}]);
     animate(back ? next : previous, [{transform:'translateX(0)'}, {transform:'translateX(-100%)'}]);
@@ -646,9 +784,13 @@ function visit(name, fromScroll = false) {
   if (name === current || !screens.includes(name)) return;
   const prev = current;
   if (stories.has(prev)) history.replaceState({...history.state, y:morning.scrollTop}, '');
-  if (prev === 'weeks') history.replaceState({...history.state, y:weeks.scrollTop}, '');
+  if (prev === 'weeks') history.replaceState({...history.state, viewed:true, y:weeks.scrollTop}, '');
   if (isMemory(prev) && !fromScroll) history.replaceState({...history.state, y:scrollView.scrollTop}, '');
-  saveRoute(name, prev, false);
+  // Keep the week in history, without displaying it on the way into Today.
+  if (name==='morning' && (prev==='home'||prev==='suggestions')) {
+    saveRoute('weeks',prev,false);
+    saveRoute(name,'weeks',false);
+  } else saveRoute(name,prev,false);
   if (fromScroll) setTitle(name);
   else switchScreen(name);
 }

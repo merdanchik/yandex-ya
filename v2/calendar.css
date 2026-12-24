@@ -25,7 +25,63 @@
 }
 #phone:not(.compact) #weeks {top:54px}
 #phone:not(.compact) #morning .pinned {top:calc(54px * 430 / 402)}
-#weeks .month {padding:0 12px 12px 10px; display:grid; gap:10px}
+#weeks .month {
+  padding:0 12px 16px 10px; height:var(--week-height); display:grid;
+  grid-template-rows:62px; grid-auto-rows:minmax(0,1fr); gap:9px;
+}
+#weeks .period:not(.daily-cover,.plain-cover,.service-cover) {grid-row:span 2}
+#weeks .entry, #weeks .entry .canvas {height:100%}
+#weeks .entry {align-items:center}
+#weeks.tight .month {gap:7px; padding-bottom:12px}
+.jump-today {position:absolute; right:53px; top:14px; height:44px; font-size:16px; color:#f7c4bf; font-weight:550}
+#weeks .month header {height:64px}
+#weeks .month h1 {font-size:29px; font-weight:700; line-height:36px; letter-spacing:-.04em}
+#weeks .month h1.long-range {font-size:23px}
+#weeks .dates {
+  line-height:1; font-size:21px; letter-spacing:-.03em; gap:4px; font-weight:520;
+  padding:0; justify-content:center; color:#fffefaad; font-variant-numeric:tabular-nums;
+}
+.dates .weekday {font-size:15px; opacity:.74; font-weight:450}
+#weeks .today .dates {color:#ffc7be}
+.day-now {font-size:13px; margin-top:3px; letter-spacing:-.02em}
+#weeks .period .canvas {border-radius:26px}
+#weeks .plain-cover .headline, #weeks .service-cover .headline, #weeks .canvas time {
+  top:50%; transform:translateY(-50%);
+}
+#weeks .service-cover .canvas img {top:50%; transform:translateY(-50%)}
+#weeks .period .canvas time {font-size:18px}
+#weeks .today .canvas time {top:32px; right:19px; font-size:20px; font-weight:550; color:white}
+#weeks .period.stack-cover .headline {font-size:30px; line-height:.96; left:20px; top:16px}
+.studio-label {position:absolute; left:20px; top:81px; font-size:16px; font-weight:550; color:#fff; letter-spacing:-.02em}
+#weeks .stack-cover .miniatures {top:calc(100% - 201px); transform:scale(.87); transform-origin:top center}
+#weeks .today .miniatures {top:calc(100% - 184px); transform:scale(.82)}
+#weeks.tight .today .miniatures {top:calc(100% - 145px);transform:scale(.65)}
+#weeks.tight .period.stack-cover .headline {font-size:25px; top:13px}
+#weeks.tight .studio-label {top:65px; font-size:15px}
+#weeks.tight .today .canvas time {top:27px; font-size:17px}
+.daily-cover .canvas {
+  display:flex; flex-direction:column-reverse; justify-content:center; gap:4px;
+  padding:0 18px 0 21px; text-align:left; border-radius:24px;
+  background:radial-gradient(ellipse 98% 210% at 100% 140%,var(--mid),var(--base) 85%);
+}
+.daily-cover .canvas:has(.tile-art,time),.daily-cover .canvas.proposed {padding-right:79px}
+.daily-cover .canvas .headline {position:static; font-size:20px; font-weight:650; letter-spacing:-.032em; line-height:1.08}
+.daily-cover .canvas .byline {color:#fffB; font-size:14px; line-height:1.1; font-weight:450; letter-spacing:-.015em}
+.daily-cover .tile-art {left:auto; top:50%; transform:translateY(-50%); right:18px; width:49px; height:49px; border-radius:50%; object-fit:cover}
+.daily-cover.photo .tile-art,.daily-cover.book .tile-art {border-radius:11px; transform:translateY(-50%) rotate(5deg)}
+#weeks.tight .daily-cover .canvas .headline {font-size:18px}
+#weeks.tight .daily-cover .canvas .byline {font-size:13px}
+.daily-cover .canvas.proposed {background:radial-gradient(ellipse 95% 180% at 90% 100%,var(--mid),#282236)}
+.proposed .byline {color:#e0d1ff}
+.open .canvas {background:#161617; color:#aaa8ad; padding-right:72px}
+.open .canvas .headline {font-weight:470}
+.remix {
+  position:absolute; right:11px; top:50%; transform:translateY(-50%); height:48px; width:48px;
+  display:grid; place-items:center; border-radius:50%; color:#fff; background:#fff1;
+}
+.remix:active {background:#fff3}
+.remix svg {width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.open .remix {background:none; color:#aaa8ad}
 .month header {position:sticky; top:0; z-index:6; height:62px; margin:0 -12px 0 -10px; padding:17px 18px 0; background:#000 url(../assets/memory-DotGrid.png?v=2) 0 0 / 100% 256.72px repeat-y}
 .pinned {position:sticky; top:0; z-index:8; height:0; margin-right:12px}
 #weeks {overflow-anchor:none}
@@ -114,7 +170,7 @@
 }
 .day {height:var(--day-height,932px); position:relative; overflow:hidden; color:white}
 .greeting {position:absolute; left:0; width:100%; top:calc(50% - 381px); text-align:center}
-.greeting time {display:block; text-transform:uppercase; font-weight:650; font-size:18px; letter-spacing:1px; line-height:20px}
+.greeting time {display:block; font-weight:530; font-size:18px; letter-spacing:-.02em; line-height:22px; margin-bottom:4px; color:#fffe}
 .greeting h1 {position:static; font-size:var(--headline-size,86px); white-space:pre-line; line-height:.93; letter-spacing:-.058em; font-weight:400; margin-top:5px}
 .notes {position:absolute; inset:50% 0 auto; transform:translateY(-466px)}
 .note {
@@ -232,20 +288,37 @@
 .petals {width:34px; height:34px; border-radius:50%; background:#ffbe28;box-shadow:0 -28px #fff9e6,20px -20px #fff9e6,28px 0 #fff9e6,20px 20px #fff9e6,0 28px #fff9e6,-20px 20px #fff9e6,-28px 0 #fff9e6,-20px -20px #fff9e6}
 .day-links {position:absolute; left:24px; right:24px; bottom:25px; display:flex; justify-content:center}
 .day-links button {height:46px; color:#513e4d; letter-spacing:-.025em; font-weight:650; font-size:17px}
-.week-journal {position:relative; padding:24px 24px 26px; background:#f6f1f3; color:#211d25; min-height:var(--day-height,0); border-radius:30px 30px 0 0}
-.week-journal h2 {margin:0 42px 20px 0; font-weight:700; font-size:28px; letter-spacing:-.04em; outline:0}
-.journal-items {display:grid; gap:12px}
-.journal-card {position:relative; padding:19px 20px; border-radius:24px; background:#fff; overflow:hidden; box-shadow:0 4px 16px #47334109}
-.journal-card span {display:block; white-space:pre-line}
-.journal-card .kicker {font-size:13px; font-weight:500; color:#766b77; margin-bottom:7px; letter-spacing:-.02em}
-.journal-card .note-title {font-size:22px; line-height:1.14; letter-spacing:-.037em; font-weight:690}
-.journal-card .caption {color:#625868; font-size:15px; line-height:1.35; letter-spacing:-.015em; margin-top:8px}
-.journal-card > img {float:right; margin:3px 0 0 8px; width:58px; border-radius:14px}
-.journal-card.observation {background:var(--mist,#ead6dc)}
-.observation .feature-art {margin-top:16px; display:flex; height:96px; border-radius:12px}
-.observation .feature-art img {width:34%; position:static}
-.observation img.coast {float:none; width:100px; margin-top:12px}
-
+.all-days {display:flex; align-items:center; gap:8px; padding-inline:16px}
+.calendar small {font-size:13px; color:#fffb}
+.tone-dawn .thought .note-title {font-size:41px; letter-spacing:-.055em; line-height:1.05}
+.tone-dawn .thought .caption {font-size:17px; font-weight:640; line-height:1.1; color:#211b20; letter-spacing:-.02em}
+.tone-dawn .thought {left:35px; top:306px; width:193px}
+.tone-dawn .hotel-note {top:515px}
+.tone-dawn .agenda {top:671px; left:181px; width:201px}
+.tone-dawn .agenda .note-title {font-size:19px; line-height:1.14; letter-spacing:-.03em}
+.tone-dawn .agenda .kicker {font-size:11px}
+.tone-dawn .miniatures .thought {left:104px; top:154px; --size:.78; --angle:3deg; z-index:4}
+.tone-dawn .miniatures .gift {left:224px; top:124px; --size:.7}
+.tone-dawn .miniatures .hotel-note {left:50px; top:123px; --size:.67}
+.tone-dawn .miniatures .agenda {left:0; top:163px; --size:.57; --angle:-6deg; z-index:2}
+.agenda .note-title {font-size:21px; letter-spacing:-.04em; line-height:1.08}
+.note.keepsake {
+  top:360px; left:52px; width:316px; padding:22px 24px; border-radius:28px;
+  --angle:-2.2deg; box-shadow:inset 0 0 0 1px #0000000a,0 10px 30px #22123315;
+}
+.keepsake.has-picture {top:307px}
+.keepsake .feature-art {height:166px; margin:-22px -24px 20px}
+.keepsake .kicker {font-size:15px; line-height:20px; margin-bottom:9px}
+.keepsake .note-title {font-size:29px; line-height:1.05}
+.keepsake .caption {font-size:19px; line-height:1.24; color:#2e2730; letter-spacing:-.025em}
+.keepsake:has(.add-plan) {--angle:0deg; left:57px}
+.keepsake:has(.add-plan) .caption {font-size:17px; margin-bottom:14px}
+.keepsake button {text-align:center; font-size:16px; font-weight:600; height:44px; border-radius:24px; letter-spacing:-.025em}
+.keepsake .add-plan {width:100%; color:white; background:#211d25}
+.keepsake .add-plan:has(+.swap-plan) {width:39%}
+.keepsake .swap-plan {width:58%; margin-left:3%; background:#f1eef2}
+.keepsake .free-plan {width:100%; font-size:14px; font-weight:500; color:#716776; margin:3px 0 -10px}
+.keepsake button:active {opacity:.7}
 .greeting .heading-line {display:block; width:max-content; margin-inline:auto}
 
 /* This layer lives only during a week transition. The real cards sit above it. */
