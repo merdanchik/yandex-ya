@@ -42,8 +42,7 @@
   padding:0; justify-content:center; color:#fffefaad; font-variant-numeric:tabular-nums;
 }
 .dates .weekday {font-size:15px; opacity:.74; font-weight:450}
-#weeks .today .dates {color:#ffc7be}
-.day-now {font-size:13px; margin-top:3px; letter-spacing:-.02em}
+.dates .relative-day {font-size:14px; letter-spacing:-.02em; line-height:17px}
 #weeks .period .canvas {border-radius:26px}
 #weeks .plain-cover .headline, #weeks .service-cover .headline, #weeks .canvas time {
   top:50%; transform:translateY(-50%);
@@ -54,8 +53,8 @@
 #weeks .period.stack-cover .headline {font-size:30px; line-height:.96; left:20px; top:16px}
 .studio-label {position:absolute; left:20px; top:81px; font-size:16px; font-weight:550; color:#fff; letter-spacing:-.02em}
 #weeks .stack-cover .miniatures {top:calc(100% - 201px); transform:scale(.87); transform-origin:top center}
-#weeks .today .miniatures {top:calc(100% - 184px); transform:scale(.82)}
-#weeks.tight .today .miniatures {top:calc(100% - 145px);transform:scale(.65)}
+#weeks .today .miniatures {top:calc(100% - 212px); transform:scale(.88)}
+#weeks.tight .today .miniatures {top:calc(100% - 184px);transform:scale(.8)}
 #weeks.tight .period.stack-cover .headline {font-size:25px; top:13px}
 #weeks.tight .studio-label {top:65px; font-size:15px}
 #weeks.tight .today .canvas time {top:27px; font-size:17px}
@@ -71,9 +70,40 @@
 .daily-cover.kind-photo .tile-art,.daily-cover.kind-book .tile-art {border-radius:11px; transform:translateY(-50%) rotate(5deg)}
 #weeks.tight .daily-cover .canvas .headline {font-size:18px}
 #weeks.tight .daily-cover .canvas .byline {font-size:13px}
-.daily-cover .canvas.proposed {background:radial-gradient(ellipse 95% 180% at 90% 100%,var(--mid),#282236)}
-.proposed .byline {color:#e0d1ff}
-.kind-open .canvas {background:#161617; color:#aaa8ad; padding-right:72px}
+/* Time is a property of the date. Changing an idea only changes its status. */
+#weeks [data-phase=past] .dates {color:#a7a4aa}
+#weeks [data-phase=past] .weekday {opacity:.85}
+#weeks [data-phase=past] .canvas {filter:saturate(.48); color:#dddbe1}
+#weeks [data-phase=past].daily-cover .canvas {
+  background:linear-gradient(112deg,#19191c 20%,#202024);
+  border-radius:20px;
+}
+#weeks [data-phase=past].daily-cover .headline {font-weight:550}
+#weeks [data-phase=past] .byline {color:#a39fa9}
+#weeks [data-phase=past] .tile-art {opacity:.85}
+#weeks [data-phase=past].daily-cover:has(+ .daily-cover) .canvas {border-bottom-left-radius:7px; border-bottom-right-radius:7px}
+#weeks [data-phase=past].daily-cover + [data-phase=past].daily-cover {margin-top:-4px}
+#weeks [data-phase=past].daily-cover + [data-phase=past].daily-cover .canvas {border-top-left-radius:7px; border-top-right-radius:7px}
+#weeks .month.this-week .today {grid-row:span 3; margin-block:11px}
+#weeks.tight .this-week .today {margin-block:7px}
+#weeks .today .dates {color:#ffbcb3; gap:7px}
+#weeks .today .number {
+  align-self:center; display:grid; place-items:center; width:39px; height:39px;
+  border-radius:50%; font-weight:620; color:#35181f; background:#ffbeb6;
+}
+#weeks .today .canvas {border-radius:30px}
+#weeks .today.stack-cover .headline {font-size:36px; top:19px}
+#weeks .today .studio-label {top:98px}
+#weeks.tight .today.stack-cover .headline {font-size:29px; top:15px}
+#weeks.tight .today .studio-label {top:78px}
+#weeks [data-phase=future] .dates {color:#e7e4ec}
+.daily-cover .canvas.proposed {
+  background:radial-gradient(ellipse 98% 210% at 100% 140%,#261f3c,#100e18 88%);
+  box-shadow:inset 0 0 0 1.4px #a590e59e;
+}
+.daily-cover .canvas.proposed .byline {color:#c1afea}
+.kind-idea .remix {color:#dfd1ff; background:#ad91ff26}
+.kind-open .canvas {background:#0b0b0c; color:#aaa8ad; padding-right:72px; outline:1.5px dashed #504d57; outline-offset:-2px}
 .kind-open .canvas .headline {font-weight:470}
 .remix {
   position:absolute; right:11px; top:50%; transform:translateY(-50%); height:48px; width:48px;
@@ -156,6 +186,7 @@
 .cinema .coast {left:93.34px; top:66.51px; width:130.07px; height:94.38px}
 @media (hover:hover) {
   .entry:hover .canvas {filter:brightness(1.075)}
+  #weeks [data-phase=past] .entry:hover .canvas {filter:saturate(.8) brightness(1.18)}
   .edition .collapse:hover {opacity:1}
 }
 @media (prefers-reduced-motion: reduce) {

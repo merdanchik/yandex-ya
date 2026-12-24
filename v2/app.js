@@ -355,6 +355,8 @@ function entryLabel(day) {
   return [dayTitle(new Date(day.date)),day.cover.replace('\n',' '),description,
     isSuggestion(day) ? '' : day.time].filter(Boolean).join('. ');
 }
+const todayUTC=Date.parse(demoToday);
+const relativeDays=['Вчера','Сегодня','Завтра'];
 let activeWeek;
 const groups = document.createDocumentFragment();
 for (const highlight of highlights) {
@@ -374,17 +376,19 @@ for (const highlight of highlights) {
   for (let i=0;i<7;i++) {
     const day=new Date(+first+i*86400000);
     const iso=day.toISOString().slice(0,10);
-    const today=iso===demoToday;
+    const offsetDays=(+day-todayUTC)/86400000;
+    const today=offsetDays===0;
     const story=i===offset ? highlight : compactDay(dailyEntries[highlight.key][i<offset?i:i-1],iso);
     const route=today?'morning':story.key?'week-'+story.key:'day-'+iso;
     const period=document.createElement('div');
+    period.dataset.phase=today?'today':offsetDays<0?'past':'future';
     const dates=span('dates');
-    dates.append(span('number',String(day.getUTCDate())),span('weekday',shortDays[i]));
+    const relative=relativeDays[offsetDays+1];
+    dates.append(span('number',String(day.getUTCDate())),span(relative?'relative-day':'weekday',relative||shortDays[i]));
     if (today) {
       activeWeek=group;
       group.classList.add('this-week');
       dates.setAttribute('aria-current','date');
-      dates.append(span('day-now','Сегодня'));
     }
     const entry=document.createElement('button');
     entry.className='entry';
