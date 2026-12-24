@@ -104,11 +104,26 @@ jobs:
               await click('#morning .collapse','weeks');
               await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
               await p.waitForTimeout(150);
-              if(width===390) await capture('future');
+              const wednesday='.period:has(> [data-go="day-2026-04-22"])';
+              await click(wednesday+' .remix','weeks',350);
+              assert.equal(await p.locator(wednesday+' .headline').textContent(),'Заехать за рюкзаком');
+              await capture('april20x'+width);
+              const idea=p.locator(wednesday+' .canvas');
+              const inspect=el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el).opacity,getComputedStyle(el.querySelector('.headline')).opacity,getComputedStyle(el.parentElement.parentElement.querySelector('.remix')).opacity];
+              const [gradient,...opacity]=await idea.evaluate(inspect);
+              assert.ok(gradient.includes('rgba('));
+              assert.deepEqual(opacity,['1','1','1']);
+              assert.ok(!await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgba(')));
+              await click(wednesday+' .entry','morning',710);
+              await click('.add-plan','morning',340);
+              await click('#morning .collapse','weeks',570);
+              assert.equal(await p.locator(wednesday+' .byline').textContent(),'В планах');
+              assert.ok(!(await idea.evaluate(inspect))[0].includes('rgba('));
+              if(width===390)await capture('afterAccept');
               const monday=p.locator('[data-go="day-2026-04-27"]');
               await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
               await p.waitForTimeout(200);
-              await capture('april27x'+width);
+              if(width===390)await capture('april27x'+width);
               const tiles=await p.locator('#weeks .kind-open .canvas, #weeks .canvas.proposed').evaluateAll(nodes=>nodes.map(el=>{
                 const css=getComputedStyle(el);
                 return {free:el.classList.contains('tile-open'),shadow:css.boxShadow,outline:css.outlineStyle,border:css.borderWidth,fill:css.backgroundColor,image:css.backgroundImage};
