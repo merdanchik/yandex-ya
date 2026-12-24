@@ -6,7 +6,7 @@ const weeks = $('#weeks');
 const morning = $('#morning');
 const screens = ['home','subscriptions', 'memory', 'suggestions', 'weeks', 'morning', 'setup', 'ticket'];
 const defaultBack = {subscriptions:'home',memory:'home', suggestions:'memory', weeks:'home', morning:'weeks', ticket:'weeks', setup:'suggestions'};
-const title = {subscriptions:'Подписки',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Недели', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
+const title = {subscriptions:'Настрой',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Недели', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
 const section = name => document.getElementById(isMemory(name) ? 'memory' : stories.has(name) ? 'morning' : name);
 const asset = name => '../assets/' + name + '.png';
 
@@ -444,9 +444,9 @@ function setTitle(name) {
     spaceMode=name;
     const subs = name==='subscriptions';
     const spaceTitle=$('.space-title');
-    if(subs)spaceTitle.textContent='Подписки';
+    if(subs)spaceTitle.textContent=title[name];
     else spaceTitle.replaceChildren(artwork('yandex-ya','memory-brand'));
-    $('.space-title').setAttribute('aria-label',(subs?'Подписки':'Яндекс Я')+'. На главную');
+    spaceTitle.setAttribute('aria-label',(subs?title[name]:'Яндекс Я')+'. На главную');
     $('.space h1').innerHTML=subs?'Музыка и<br>Кинопоиск':'Твоё личное<br>пространство';
     $('#memory').setAttribute('aria-label',title[name]);
   }
