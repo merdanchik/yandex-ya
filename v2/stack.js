@@ -577,7 +577,23 @@ function animateStory(animate, homeChange) {
     // Match the visible part of the fan instead of sliding it up by the overlap.
     art.style.setProperty('--tuck',getComputedStyle(tile).getPropertyValue('--tuck'));
     storyCover.classList.add('from-stack');
-    art.append(source.querySelector('.dates').cloneNode(true));
+    // Keep each caption, date and piece of artwork in place when the title
+    // leaves the layout. Works for one- and two-line titles alike.
+    const stamp = source.querySelector('.dates');
+    const parts = [...tile.children, stamp];
+    art.append(stamp.cloneNode(true));
+    for (const [i, copy] of Array.from(art.children).entries()) {
+      if (copy.matches('.miniatures,.headline')) continue;
+      const part = parts[i], look = getComputedStyle(part);
+      const boxStyle = copy.style;
+      boxStyle.position = 'absolute';
+      boxStyle.inset = part.offsetTop+'px auto auto '+part.offsetLeft+'px';
+      boxStyle.width = part.offsetWidth+'px';
+      boxStyle.height = part.offsetHeight+'px';
+      for (const key of ['transform','transformOrigin','fontSize','lineHeight','fontWeight','color','opacity']) {
+        boxStyle[key] = look[key];
+      }
+    }
   }
   art.querySelector('.miniatures')?.remove();
   art.querySelector('.headline').remove();
