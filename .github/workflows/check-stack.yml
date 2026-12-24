@@ -24,7 +24,7 @@ jobs:
             p.on('pageerror', e=>errors.push(e.message));
             p.on('response', r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())});
             const capture=async (label)=>{
-              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:73});
+              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:77});
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
@@ -120,6 +120,25 @@ jobs:
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               await capture('week'+width);
+              const edgeCheck=await p.evaluate(()=>{
+                const failures=[];
+                for(const card of document.querySelectorAll('#weeks .period')) {
+                  const link=card.querySelector('.entry'), r=link.getBoundingClientRect();
+                  const head=card.querySelector('.headline').getBoundingClientRect();
+                  const sub=card.querySelector('.byline')?.getBoundingClientRect();
+                  const fold=card.querySelector('.canvas').getBoundingClientRect();
+                  const art=card.querySelector('.tile-art')?.getBoundingClientRect();
+                  if(head.top<r.top-1 || head.bottom>r.bottom+1 || head.right>r.right+1 || (sub&&(head.bottom>sub.top+1 || sub.bottom>r.bottom+1)))failures.push([link.dataset.go,'bounds']);
+                  if(art&&head.right>art.left+10&&head.bottom>art.top+1)failures.push([link.dataset.go,'art']);
+                  const next=card.nextElementSibling;
+                  if(next){
+                    const delta=next.getBoundingClientRect().top-r.bottom;
+                    if(delta<-.5 || (card.matches('.filled') && next.matches('.filled') && (delta>.5||fold.bottom-r.bottom<24))) failures.push([link.dataset.go,'tuck',delta]);
+                  }
+                }
+                return failures;
+              });
+              console.log('EdgeCheck',width,JSON.stringify(edgeCheck));
               assert.equal(await p.locator('#weeks [data-phase=past]').count(),54);
               assert.equal(await p.locator('#weeks [data-phase=today]').count(),1);
               assert.equal(await p.locator('#weeks [data-phase=future]').count(),43);
@@ -305,6 +324,7 @@ jobs:
               await click('.this-week .remix','weeks',330);
               assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
               assert.deepEqual(errors,[]);
+              assert.deepEqual(edgeCheck,[]);
               console.log('Passed',width,height);
             } catch(e) {console.error('Failed',width,e.message,errors);await capture('failed'+width);throw e}
             finally{await p.close()}
