@@ -118,13 +118,14 @@ const dayLabel = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',tim
 const weekday = new Intl.DateTimeFormat('ru-RU',{weekday:'long',timeZone:'UTC'});
 const shortDays = ['пн','вт','ср','чт','пт','сб','вс'];
 const dayInfo = {
+  screening:['Москино Марс','night'], snow:['Москва · 0° · Сильный снег','bay'],
   track: ['Понравился трек','honey','music'], film: ['Посмотрел фильм','night','kinopoisk'],
   photo: ['Сохранил фото','terra'], note: ['Из заметок','violet'], chat: ['Из переписки','bay'],
   mail: ['Из почты','teal'], book: ['Из Яндекс Книг','plum'],
   plan: ['В планах','bay'], idea: ['Идея Ауры','violet'], open: ['Без планов','lake']
 };
 // Keep only the viewer's choices in this browser. There are no real bookings.
-const planKey = 'ya-v2-stack-april18';
+const planKey = 'ya-v2-stack-nov25';
 let choices={};
 try {
   const saved=JSON.parse(localStorage.getItem(planKey));
@@ -188,18 +189,20 @@ function featureArt(kind) {
 
 
 function compactDay(fields,date) {
-  const [kind,cover,detail,picture,time,colour] = fields;
+  const [kind,cover,detail,picture,time,colour,source] = fields;
   const [,skin,service] = dayInfo[kind];
-  const day={kind,cover,heading:splitTitle(cover),detail,date,skin:colour||skin,time,art:picture||service,preview:'daily'};
+  const day={kind,cover,heading:splitTitle(cover),detail,date,skin:colour||skin,time,source,art:picture||service,preview:'daily'};
   if (kind==='idea' || kind==='open') {
-    const i=date==='2026-04-19'?0:Math.floor(Date.parse(date)/86400000)%alternatives.length;
+    const i=Math.floor(Date.parse(date)/86400000)%alternatives.length;
     day.initial=kind==='open'?-1:0;
-    day.options=[[cover,detail,picture],alternatives[i],alternatives[(i+1)%alternatives.length]];
+    const more=ideasByDate[date] || [alternatives[i],alternatives[(i+1)%alternatives.length]];
+    day.options=[[cover,detail,picture],...more];
     applyChoice(day);
   }
   return day;
 }
 function daySource(day) {
+  if (day.source) return day.source;
   if (day.kind==='track') return 'Любимое · '+day.detail;
   if (day.pinned) return 'В планах';
   return dayInfo[day.kind][0];
@@ -233,7 +236,7 @@ function singleNote(day) {
   card.className='note keepsake'+(day.art?' has-picture':'');
   if (day.art==='rail') card.append(dateSlip(day));
   else if (day.art) card.append(featureArt(day.art));
-  card.append(span('kicker',dayInfo[day.kind][0]));
+  card.append(span('kicker',day.source||dayInfo[day.kind][0]));
   if (day.kind==='track') {
     card.append(span('note-title',day.detail),span('caption','Яндекс Музыка'));
   } else {
@@ -282,6 +285,7 @@ function changeChoice(day,index,pinned=false) {
   applyChoice(day);
   const entry=storyButtons.get(route);
   renderEntry(entry,day);
+  updateDeck();
   title[route]=day.cover;
   const expanded=current===route;
   if (expanded) {
@@ -290,7 +294,7 @@ function changeChoice(day,index,pinned=false) {
   }
   const target=expanded?morning.querySelector('.keepsake'):entry.querySelector('.canvas');
   if (!lessMotion.matches && target.animate)
-    target.animate([{opacity:.18,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'});
+    target.animate([{opacity:.18,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:185,easing:'ease-out'});
   $('[role=status]').textContent=daySource(day)+'. '+day.cover;
 }
 function paperNotes(story, small=false) {
@@ -305,7 +309,7 @@ function paperNotes(story, small=false) {
   const today=story.date===demoToday;
   const thought = note('thought');
   if (today) {
-    thought.append(span('kicker','Из календаря'),span('note-title',story.time),span('caption','Гончарная студия'));
+    thought.append(span('kicker','Из календаря'),span('note-title',story.time),span('caption',story.event));
   } else {
     thought.append(span('kicker',story.thought[0]),span('note-title',story.thought[1]));
   }
@@ -347,7 +351,7 @@ function cover(s, layout='calendar') {
       break;
     }
     case 'stack': {
-      if (layout!=='home' && s.date===demoToday) art.append(span('studio-label','Гончарная студия'));
+      if (layout!=='home' && s.date===demoToday) art.append(span('studio-label',s.event));
       const mini = span('miniatures');
       mini.setAttribute('aria-hidden','true');
       mini.append(paperNotes(s,true));
@@ -385,7 +389,7 @@ function cover(s, layout='calendar') {
 
 
 function entryLabel(day) {
-  const description=day.kind ? daySource(day) : day.date===demoToday ? 'Сегодня, гончарная студия' : '';
+  const description=day.kind ? daySource(day) : day.date===demoToday ? 'Сегодня, '+day.event : '';
   return [dayTitle(new Date(day.date)),day.cover.replace('\n',' '),description,
     isSuggestion(day) ? '' : day.time].filter(Boolean).join('. ');
 }
@@ -446,24 +450,84 @@ const homePreview=span(morningEntry.parentElement.className+' home-preview');
 homePreview.append(cover(stories.get('morning'),'home'));
 homeWidget.append(homePreview);
 const jump=$('.jump-today');
-// Measure in screen coordinates, then convert the offset back to scroll pixels.
+// The seven rows retain their natural positions for scrolling and history.
+// Move only the face of each row. Once the next one catches it, leave a
+// narrow, tappable edge visible. The next week pushes the whole pile away.
+const piles = [...weeks.querySelectorAll('.month')].map(section=>({
+  section, rows:[...section.querySelectorAll('.period')]
+}));
+const pinnedRows = new Set();
+const edge = 10;
+const todayEntry = storyButtons.get('morning');
+
+function updateDeck() {
+  if (weeks.hidden) return;
+  const screen = weeks.getBoundingClientRect();
+  const unit = screen.width/430;
+  if (!unit) return;
+  const updates = new Map();
+  const todayBox = todayEntry.parentElement.getBoundingClientRect();
+  let tuckedToday = false;
+
+  // Read every relevant box before writing transforms. No layout reads per
+  // off-screen card. All measurements use the same local 430px coordinate space.
+  for (const {section,rows} of piles) {
+    const area=section.getBoundingClientRect();
+    if (area.top>screen.top+1 || area.bottom<=screen.top) continue;
+    const rects=rows.map(row=>row.getBoundingClientRect());
+    const ys=rects.map(rect=>(rect.top-screen.top)/unit);
+    const stop=Math.min(section.firstElementChild.offsetHeight,ys[6]-6*edge);
+    const tops=ys.map((y,i)=>Math.max(y,stop+i*edge));
+    for (let i=0;i<6;i++) {
+      const dy=tops[i]-ys[i];
+      if (dy<.1) continue;
+      const row=rows[i], height=rects[i].height/unit;
+      const visible=Math.min(height, Math.max(edge,tops[i+1]-tops[i]));
+      const nextFilled=rows[i+1].classList.contains('filled');
+      const insideGap=nextFilled ? 0 : Math.min(7,Math.max(0,visible-edge));
+      // Leave enough artwork under rounded corners, without showing through
+      // translucent suggestions or stealing the taps on the row in front.
+      const extra=nextFilled ? 27 : 0;
+      const cut=height-visible+insideGap-extra;
+      const depth=Math.min(5,dy/height);
+      updates.set(row,[dy,cut,visible,depth]);
+      if (row===todayEntry.parentElement && visible<height-1) tuckedToday=true;
+    }
+  }
+  for(const row of pinnedRows) {
+    if(updates.has(row)) continue;
+    row.classList.remove('held','sliver');
+    for(const key of ['--rise','--cutoff','--width-scale','--ink']) row.style.removeProperty(key);
+    pinnedRows.delete(row);
+  }
+  for(const [row,[dy,cut,visible,depth]] of updates) {
+    pinnedRows.add(row);
+    row.classList.add('held');
+    row.classList.toggle('sliver',visible<54);
+    row.style.setProperty('--rise',dy.toFixed(2)+'px');
+    row.style.setProperty('--cutoff',cut.toFixed(2)+'px');
+    row.style.setProperty('--width-scale',(1-.029*depth).toFixed(4));
+    row.style.setProperty('--ink',Math.max(0,Math.min(1,(visible-18)/50)).toFixed(3));
+  }
+  jump.hidden=!tuckedToday && todayBox.top>=screen.top+54 && todayBox.bottom<=screen.bottom+1;
+}
+
 function centerOffset(entry) {
-  const bounds=entry.getBoundingClientRect(), screen=phone.getBoundingClientRect();
+  const bounds=entry.parentElement.getBoundingClientRect(), screen=phone.getBoundingClientRect();
   return (bounds.top+bounds.bottom-screen.top-screen.bottom)*phone.offsetWidth/(2*screen.width);
 }
-function updateJump() {
-  if (weeks.hidden) return;
-  const day=storyButtons.get('morning').getBoundingClientRect();
-  const list=weeks.getBoundingClientRect();
-  jump.hidden=day.top>=list.top+54 && day.bottom<=list.bottom+1;
-}
-function centerDay(entry=storyButtons.get('morning'),smooth=false) {
+function centerDay(entry=todayEntry,smooth=false) {
   const top=weeks.scrollTop+centerOffset(entry);
   weeks.scrollTo({top,behavior:smooth&&!lessMotion.matches?'smooth':'instant'});
-  updateJump();
+  updateDeck();
 }
-weeks.addEventListener('scroll',updateJump,{passive:true});
-jump.addEventListener('click',()=>centerDay(storyButtons.get('morning'),true));
+weeks.addEventListener('scroll',updateDeck,{passive:true});
+jump.addEventListener('click',()=>centerDay(todayEntry,true));
+// Reveal a tucked date before the keyboard moves into it.
+weeks.addEventListener('focusin',event=>{
+  const row=event.target.closest('.period.sliver');
+  if (row && event.target.matches(':focus-visible')) centerDay(row.querySelector('.entry'));
+});
 
 let activeStory;
 function showStory(route) {
@@ -488,7 +552,11 @@ function animateStory(animate, homeChange) {
   const source = homeChange ? homeWidget : storyButtons.get(activeStory);
   const tile = source.querySelector('.canvas');
   // Only the uncovered part of a card is a tap target and an animation origin.
-  const box = (homeChange ? tile : source).getBoundingClientRect();
+  const originBox = (homeChange ? tile : source).getBoundingClientRect();
+  const nextRow = !homeChange && source.parentElement.nextElementSibling;
+  const bottom = nextRow ? Math.min(originBox.bottom,nextRow.querySelector('.entry').getBoundingClientRect().top) : originBox.bottom;
+  const box = {top:originBox.top, left:originBox.left, right:originBox.right, bottom,
+    height:Math.max(1,bottom-originBox.top),width:originBox.width};
   const view = morning.getBoundingClientRect();
   const zoom = view.width / morning.offsetWidth;
   const unit = view.width / 430;
@@ -683,7 +751,7 @@ function layout() {
   if (stayCentered) centerDay();
   else if (weekRatio!==null) {
     weeks.scrollTop=weekRatio*weeks.clientHeight;
-    updateJump();
+    updateDeck();
   }
   const day = $('.day');
   day.style.setProperty('--day-height',pageHeight+'px');
@@ -795,10 +863,11 @@ function switchScreen(to, back = false, restore = 0) {
     const selected = storyButtons.get(from);
     if (history.state?.viewed && Number.isFinite(restore)) weeks.scrollTop=restore;
     else centerDay(selected);
+    updateDeck();
     const rect=selected.getBoundingClientRect(), area=weeks.getBoundingClientRect();
     if (rect.top>=area.bottom || rect.bottom<area.top+48) centerDay(selected);
     selected.focus({preventScroll:true});
-    updateJump();
+    updateDeck();
   }
   if (!previous) return;
   if (lessMotion.matches || !next.animate) {
@@ -807,14 +876,14 @@ function switchScreen(to, back = false, restore = 0) {
   }
   const moving = (weekChange || homeChange) ? morning : back ? previous : next;
   moving.style.zIndex = '2';
-  const timing = {duration: (to === 'home' ? 310 : (to === 'weeks' && from === 'home' ? 360 : 380)),
+  const timing = {duration: (to === 'home' ? 235 : (to === 'weeks' || from === 'weeks' ? 275 : 345)),
     easing:'ease-in-out', direction:back ? 'reverse' : 'normal'};
   function animate(el, frames) {transitions.push(el.animate(frames, timing))}
   if (weekChange || homeChange) {
     const opening = next === morning;
-    timing.duration = homeChange ? (opening ? 540 : 400) : (opening ? 640 : 490);
+    timing.duration = opening ? 350 : 255;
     timing.direction = opening ? 'normal' : 'reverse';
-    timing.easing = opening ? 'cubic-bezier(.3,.06,.24,1)' : 'cubic-bezier(.4,0,.68,.94)';
+    timing.easing = opening ? 'cubic-bezier(.24,.08,.23,1)' : 'cubic-bezier(.42,0,.7,.98)';
     timing.fill = 'both';
     animateStory(animate, homeChange);
   } else if (moving.id === 'ticket') {

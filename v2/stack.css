@@ -56,7 +56,7 @@
   color:#411828; background:#ffd2c9; font-weight:630; font-size:22px;
 }
 #weeks.stacked .period.today .relative-day {opacity:1; color:#ffdfda}
-#weeks.stacked .period[data-phase=past] .dates {color:#e1dfebc9}
+#weeks.stacked .period[data-phase=past] .dates {color:#a7a4aa}
 
 /* In V1 the light is strongest around the top corners, not behind the lettering. */
 #weeks.stacked .filled {
@@ -87,15 +87,13 @@
   background:radial-gradient(ellipse 61% 217px at 50% 166px,
     var(--shade) 3%,var(--heart) 64%,var(--edge) 86%,var(--rim) 100%);
 }
-#weeks.stacked .period[data-phase=past] .canvas {
-  color:#fff; filter:none;
-  --rim:color-mix(in srgb,var(--glow) 68%,#24212d);
-  --edge:color-mix(in srgb,var(--mid) 75%,#17141d);
-  --shade:#13121b;
-  --heart:color-mix(in srgb,var(--mid) 32%,#0b0810);
+/* Past covers keep the gray paper and subdued media of the list view. */
+#weeks.stacked .period.filled[data-phase=past] .entry .canvas {
+  background:linear-gradient(112deg,#19191c 20%,#202024);
+  color:#dddbe1; filter:grayscale(1);
+  box-shadow:0 -7px 19px #0005;
 }
-#weeks.stacked .period.filled.kind-film .canvas {--edge:#6d3447; --rim:#bd765d; --heart:#301a25}
-#weeks.stacked .period.filled.kind-photo .canvas {--edge:#2e6055; --rim:#5b9784; --heart:#112924}
+#weeks.stacked .period.filled[data-phase=past] .tile-art {opacity:.72}
 #weeks.stacked .period.filled .canvas .headline {
   position:absolute; top:17px; left:88px; right:22px; max-width:none;
   font-size:25px; line-height:1.04; font-weight:650; letter-spacing:-.04em;
@@ -112,12 +110,12 @@
 }
 #weeks.stacked .period[data-phase=past].daily-cover .canvas:has(.tile-art) {padding-right:119px}
 #weeks.stacked .period[data-phase=past].daily-cover .canvas .headline {
-  position:static; font-size:21.5px; font-weight:570; color:#f0edf3;
+  position:static; font-size:21.5px; font-weight:570; color:#dddbe1;
 }
 #weeks.stacked .period.filled.daily-cover .byline,.from-stack.daily-cover .byline {
   position:absolute; left:88px; top:46px; font-size:15px; color:#fffc;
 }
-#weeks.stacked .period[data-phase=past].filled.daily-cover .byline {position:static; color:#f6eeffaf}
+#weeks.stacked .period[data-phase=past].filled.daily-cover .byline {position:static; color:#a39fa9}
 #weeks.stacked .period[data-phase=past] .tile-art, .from-stack .tile-art {
   position:absolute; left:auto; right:20px; top:21px; width:68px; height:68px;
   transform:none; opacity:.95;
@@ -160,3 +158,26 @@
 @media(hover:hover) {
   #weeks.stacked .period .entry:hover .canvas {filter:brightness(1.1)}
 }
+
+#weeks.stacked .period[data-phase=past].daily-cover .canvas:has(time) {padding-right:91px}
+#weeks.stacked .period[data-phase=past] .canvas time {color:#b4b1b8}
+#weeks.stacked .period.held .entry {
+  translate:0 var(--rise);
+  scale:var(--width-scale) 1;
+  transform-origin:50% 0;
+  clip-path:inset(0 0 var(--cutoff) 0);
+}
+#weeks.stacked .period.held .remix {
+  translate:0 var(--rise);
+  opacity:var(--ink);
+}
+#weeks.stacked .period.held .entry :is(.dates,.canvas > *) {opacity:var(--ink)}
+#weeks.stacked .period.held .entry .canvas {
+  box-shadow:inset 0 12px 17px -17px #ffffff6b,0 -6px 15px #0007;
+}
+#weeks.stacked .period.held.kind-open .canvas {background:rgb(24 23 25 / 70%)}
+#weeks.stacked .period.sliver .remix {visibility:hidden}
+#weeks.stacked .period.sliver .entry .canvas > * {pointer-events:none}
+#weeks.stacked .period.sliver .entry .canvas {background-position:top center}
+#weeks.stacked .period.held .entry:focus-visible {outline-offset:-3px}
+#weeks.stacked .period[data-phase=past] .entry:active .canvas {filter:grayscale(1) brightness(.9)}
