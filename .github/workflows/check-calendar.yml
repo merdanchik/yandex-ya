@@ -83,7 +83,9 @@ jobs:
                   same: getComputedStyle(tile).backgroundImage===getComputedStyle(list).backgroundImage,
                   visible: small.filter(n=>n.top<box.bottom-12 && n.right>box.left && n.left<box.right).length,
                   offsets, below:Math.min(...small.map(n=>n.top))-title.getBoundingClientRect().bottom,
-                  hasAppointment:/15:00|Гончарная студия/i.test(tile.textContent+' '+el.getAttribute('aria-label')),
+                  hasAppointment:!!tile.querySelector(':scope > time,:scope > .studio-label'),
+                  visibleCaption:tile.querySelector('.thought .caption').getBoundingClientRect().bottom<=box.bottom,
+                  meeting:tile.querySelector('.thought .note-title').textContent+' '+tile.querySelector('.thought .caption').textContent,
                   calendar:list.querySelector('time').textContent+' '+list.querySelector('.studio-label').textContent,
                   label:title.innerText.replace(/\s+/g,' '), width:box.width, height:box.height
                 };
@@ -94,6 +96,14 @@ jobs:
               assert.equal(widget.visible,4);
               assert.ok(Math.max(...widget.offsets)<1 && widget.below>10);
               assert.equal(widget.hasAppointment,false);
+              assert.equal(widget.meeting,'15:00 Гончарная студия');
+              assert.ok(widget.visibleCaption);
+              const notes=sel=>p.locator(sel).evaluateAll(els=>els.map(n=>[
+                n.className,n.textContent,[...n.querySelectorAll('img')].map(img=>img.src)
+              ]));
+              const mini=await notes('.calendar .miniatures .note');
+              assert.equal(mini.length,4);
+              assert.deepEqual(mini,await notes('#weeks .today .miniatures .note'));
               assert.equal(widget.calendar,'15:00 Гончарная студия');
               assert.equal(widget.label,'Доброе утро');
               assert.ok(Math.abs(widget.width-widget.height)<0.1);
@@ -104,6 +114,8 @@ jobs:
               assert.ok(p.url().endsWith('#morning'));
               assert.ok((await p.locator('.day').innerText()).includes('15:00'));
               assert.ok((await p.locator('.day').innerText()).includes('Гончарная студия'));
+              assert.deepEqual(mini,await notes('#morning .day .notes > .note'));
+              console.log('Matching notes',width,mini.length);
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               if(width===390)await capture('week'+width);
