@@ -48,7 +48,7 @@ jobs:
             const click=async (sel,id)=>{
               const button=p.locator(sel);
               if(mobile) await button.tap(); else await button.click();
-              await p.waitForTimeout(520);
+              await p.waitForTimeout(id==='morning'?700:550);
               await on(id);
             };
             try{
@@ -57,8 +57,8 @@ jobs:
               if(errors.length)console.log('Errors',errors);
               assert.ok(await p.locator('.orbit img[src$="setup-Profile.png"]').evaluate(img=>img.complete && img.naturalWidth>0),'Profile icon loaded');
               await on('home');
-              if(!mobile)await capture('desktopHome');
-              if(width===390)await capture('home');
+
+
               const logo=await p.locator('.home-title').boundingBox();
               await p.evaluate(()=>{
                 const src=document.querySelector('.home-title').getBoundingClientRect();
@@ -78,8 +78,8 @@ jobs:
                 track();
               });
               await click('.face','memory');
-              if(!mobile)await capture('desktopMemory');
-              if(width===390)await capture('memory');
+
+
               const after=await p.locator('.memory-brand').boundingBox();
               await click('.space .collapse','home');
               const trace=await p.evaluate(()=>{cancelAnimationFrame(headerTest.ticket);return headerTest});
@@ -99,7 +99,7 @@ jobs:
               assert.equal(await p.title(),'Настрой · Яндекс Я');
               assert.equal(await p.locator('.space-title').textContent(),'Настрой');
               assert.equal(await p.locator('.space h1').isVisible(),false);
-              if(width===390)await capture('subs');
+
               await click('.space .collapse','home');
               await click('.calendar','weeks');
               const grid=await p.locator('#weeks').evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).backgroundImage]);
@@ -111,10 +111,42 @@ jobs:
                 const current=await p.locator('#morning .collapse img').boundingBox();
                 assert.ok(current&&Math.abs(current.x-origin.x)<1.1&&Math.abs(current.y-origin.y)<1.1,'arrow '+JSON.stringify([origin,current]));
               };
-              if(width===390)await capture('weeks');
-              if(!mobile)await capture('desktopWeeks');
+
+
               const entries=await p.locator('.entry').all();
               const opened=new Set();
+              if(width===390) {
+                for (const i of [2,3,1]) {
+                  await entries[i].evaluate(el=>{
+                    el.scrollIntoView({block:'center',behavior:'instant'});
+                    el.click();
+                    window.paused=document.querySelector('#morning').getAnimations({subtree:true});
+                    for(const a of paused)a.pause();
+                  });
+                  for(const ms of (i===2?[36,115,192,292,442,630]:[100,200,360])) {
+                    await p.evaluate(t=>{for(const a of paused)a.currentTime=t},ms);
+                    await capture('story'+i+'at'+ms);
+                  }
+                  await p.evaluate(()=>{for(const a of paused)a.finish()});
+                  await p.waitForTimeout(100);
+                  await click('#morning .collapse','weeks');
+                }
+              }
+              await p.evaluate(()=>{
+                window.deltas=[];
+                document.querySelector('#weeks').addEventListener('click',e=>{
+                  if(!e.target.closest('.entry'))return;
+                  const start=performance.now(),screen=document.querySelector('#morning');
+                  const seen=new Set();
+                  function read(){
+                    const clip=getComputedStyle(screen).clipPath;
+                    if(clip!=='none')seen.add(clip);
+                    if(performance.now()-start<655)requestAnimationFrame(read);
+                    else deltas.push(seen.size);
+                  }
+                  requestAnimationFrame(read);
+                });
+              });
               for(const [i,entry] of entries.entries()){
                 const y=await entry.evaluate(el=>{
                   el.scrollIntoView({block:'center',behavior:'instant'});
@@ -122,7 +154,8 @@ jobs:
                 });
 
                 if(mobile)await entry.tap();else await entry.click();
-                await p.waitForTimeout(545);
+                await p.waitForTimeout(720);
+                assert.equal(await p.locator('.opening-cover').count(),0,'temporary surfaces removed');
                 await on('morning');
                 await checkArrow();
                 opened.add(p.url());
@@ -140,16 +173,16 @@ jobs:
                 });
                 console.log('Story',width,i,JSON.stringify(report));
                 assert.equal(report[1],4);assert.equal(report[2],4);assert.deepEqual(report[5],[]);assert.ok(report[6]&&report[7]);
-                if(!mobile&&i===2)await capture('desktopWeek');
-                if(width===390&&i===2)await capture('week'+i);
-                if(width===360&&[3,5].includes(i))await capture('short'+i);
+
+
+
                 if(i===5) {
                   await click('#morning .hotel-note','ticket');
                   await click('#ticket .dock button','morning');
                 }
                 if(i===2 || i===8 || i===13){
                   await click('.more-notes','morning');
-                  if(!mobile&&i===2)await capture('desktopJournal');
+
                   await checkArrow();
                   await click('#morning .collapse','weeks');
                 } else if (i===10) {
@@ -159,13 +192,37 @@ jobs:
                 assert.ok(Math.abs(y-now)<3,'scroll '+i+' '+y+' => '+now);
               }
               assert.equal(opened.size,14);
+              const counts=await p.evaluate(()=>deltas);
+              console.log('Samples',width,counts.join(','));
+              assert.ok(counts.length===14&&counts.every(n=>n>4));
+              await p.locator('.today .entry').evaluate(el=>{el.scrollIntoView({block:'center'});el.click()});
+              await p.waitForTimeout(230);
+              const reversed=await p.evaluate(async()=>{
+                const screen=document.querySelector('#morning'), a=screen.getAnimations()[0];
+                const at=a.currentTime;
+                document.querySelector('#morning .collapse').click();
+                await new Promise(resolve=>setTimeout(resolve,85));
+                return [at,a.currentTime,screen.getAnimations()[0]===a,a.playbackRate];
+              });
+              console.log('Reversed',width,reversed);
+              assert.ok(reversed[2] && reversed[3]===-1 && reversed[1]<reversed[0]);
+              await p.waitForTimeout(490);
+              await on('weeks');
+              assert.equal(await p.locator('.opening-cover').count(),0);
+              await p.emulateMedia({reducedMotion:'reduce'});
+              await p.locator('.today .entry').evaluate(el=>el.click());
+              await on('morning');
+              assert.equal(await p.locator('#morning').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+              console.log('Reduced',width);
+              await click('#morning .collapse','weeks');
+              await p.emulateMedia({reducedMotion:'no-preference'});
               await click('#weeks .collapse','home');
               await click('.face','memory');
               assert.equal(await p.locator('.space h1').isVisible(),true);
               await click('.space .dock button','memory');
               await p.waitForTimeout(200);
-              if(!mobile)await capture('desktopOffer');
-              if(width===390)await capture('offer');
+
+
               const offer=p.locator('.offer').nth(1);
               assert.ok((await offer.innerText()).includes('Кинопоиском'));
               assert.equal(await offer.locator('img').getAttribute('src'),'assets/kinopoisk.png');
