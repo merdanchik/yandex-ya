@@ -11,7 +11,20 @@
 }
 .edition::-webkit-scrollbar {display:none}
 .edition .paper-size {width:430px; zoom:0.93488372; margin-inline:auto}
-#phone.on-paper {border-radius:min(31px,var(--radius))}
+/* Only desktop previews need a simulated system bar. */
+#phone > .status {background:#000}
+.status .signal i:nth-child(1) {height:5px}
+.status .signal i:nth-child(2) {height:7px}
+.status .signal i:nth-child(3) {height:9px}
+.status .signal i:nth-child(4) {height:11px}
+#phone > .status[data-panel="ticket"] {background:#dcdcdc; color:#020205}
+.status[data-panel="ticket"] .wifi {filter:brightness(0)}
+#phone > .status[data-panel="morning"] {background:transparent}
+#phone > .status[data-panel="morning"].scrolled {
+  background:#100b18a8; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+#phone:not(.compact) #weeks {top:54px}
+#phone:not(.compact) #morning .pinned {top:calc(54px * 430 / 402)}
 #weeks .month {padding:0 12px 12px 10px; display:grid; gap:10px}
 .month header {position:sticky; top:0; z-index:6; height:62px; margin:0 -12px 0 -10px; padding:17px 18px 0; background:#000 url(../assets/memory-DotGrid.png?v=2) 0 0 / 100% 256.72px repeat-y}
 .pinned {position:sticky; top:0; z-index:8; height:0; margin-right:12px}
@@ -122,7 +135,15 @@
 .day.compact-day .day-links {bottom:1.6%}
 
 /* Home and the service picker. */
-.face .home-title {left:20px; top:9px; width:149px; height:auto}
+#phone {--brand-x:20px; --brand-y:57px; --face-y:48px}
+.face {top:var(--face-y)}
+.face .home-title {left:var(--brand-x); top:calc(var(--brand-y) - var(--face-y))}
+.face .home-title, .memory-brand {width:149px; height:auto}
+.space-title:has(.memory-brand) {
+  left:var(--brand-x); top:var(--brand-y); display:flex; align-items:flex-start;
+}
+.space:has(.memory-brand) h1 {left:var(--brand-x); top:101px}
+.offer strong img[src="assets/kinopoisk.png"] {border-radius:50%}
 .widgets .apps {
   display:grid; grid-template-columns:62px 62px; grid-template-rows:62px 62px;
   padding:43px 19px 11px; gap:8px 24px; align-content:start;
@@ -170,7 +191,6 @@
 .day.compact-day .greeting {height:21%; top:4%}
 .day:not(.compact-day) .greeting {height:180px}
 
-.memory-brand {width:149px; height:auto}
 .note .kicker,.note .source,.note .note-link {display:block; color:#655d67; font-size:12px; line-height:16px; margin-bottom:4px}
 .note .kicker,.note .source {opacity:.68}
 .note .source,.note .note-link {margin:12px 0 0}

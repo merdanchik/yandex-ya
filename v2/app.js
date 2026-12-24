@@ -83,39 +83,20 @@ for (const [id, name, x, y, w, h] of orbitLayers) {
   $('.orbit').append(img);
 }
 
-function buildStatus(panel) {
-  const lte = panel.id === 'memory';
-  const light = panel.id === 'ticket';
-  const bar = document.createElement('div');
-  bar.className = 'status';
-  bar.innerHTML = '<span class="time">' + (lte ? '07:44' : '9:41') + '</span>' +
-    '<span class="signal"></span><span class="battery"></span>';
-  const heights = lte ? [4.7, 5.95, 7.2, 8.45] : [5, 7, 9, 11];
-  for (const height of heights) {
-    const cell = document.createElement('i');
-    cell.style.height = height + 'px';
-    bar.querySelector('.signal').append(cell);
-  }
-  if (lte) {
-    bar.append(picture('memory-Group', 13.2, 13.26, 'location'));
-    bar.insertAdjacentHTML('beforeend', '<span class="lte">LTE</span>');
-  } else {
-    const island = document.createElement('span');
-    island.className = 'island';
-    island.append(picture('home-Camera', 11, 11));
-    bar.append(island, picture(light ? 'ticket-WiFi' : 'home-WiFi', 18, 14, 'wifi'));
-    panel.insertAdjacentHTML('beforeend', '<span class="indicator"></span>');
-  }
-  if (lte || light) {
-    const back = document.createElement('button');
-    back.className = 'return';
-    back.dataset.go = light ? 'back' : 'home';
-    back.setAttribute('aria-label', light ? 'Назад к Неделям' : 'На главную');
-    bar.append(back);
-  }
-  panel.append(bar);
+// The desktop phone has one system bar, independent of screen animations.
+const statusBar = $('#phone > .status');
+const statusBack = $('.status .return');
+for (const panel of [$('#home'), $('#ticket'), $('#setup')]) {
+  panel.insertAdjacentHTML('beforeend', '<span class="indicator"></span>');
 }
-document.querySelectorAll('.screen:not(.edition)').forEach(buildStatus);
+
+function syncStatus(name) {
+  const panel = section(name).id;
+  statusBar.dataset.panel = panel;
+  statusBack.hidden = panel !== 'memory' && panel !== 'ticket';
+  statusBack.dataset.go = panel === 'ticket' ? 'back' : 'home';
+  statusBack.setAttribute('aria-label', panel === 'ticket' ? 'Назад к неделе' : 'На главную');
+}
 
 for (const dock of document.querySelectorAll('.dock')) {
   const action = dock.dataset.center;
@@ -220,6 +201,7 @@ function journal(s) {
 }
 const weekCollapse = $('#morning .collapse');
 function updateCollapseContrast() {
+  statusBar.classList.toggle('scrolled', morning.scrollTop > 12);
   weekCollapse.classList.toggle('on-light', morning.scrollTop > morning.clientHeight * .42);
 }
 morning.addEventListener('scroll', updateCollapseContrast, {passive:true});
@@ -456,7 +438,7 @@ function setTitle(name) {
     $('.space h1').hidden=subs;
     $('#memory').setAttribute('aria-label',title[name]);
   }
-  phone.classList.toggle('on-paper', name === 'weeks' || stories.has(name));
+  syncStatus(name);
   document.title = name === 'home' ? title.home : title[name] + ' · Яндекс Я';
   $('[role=status]').textContent = title[name];
   document.querySelector('meta[name=theme-color]').content = ({morning:'#e6e1e6', ticket:'#dcdcdc'})[name] || '#000000';
