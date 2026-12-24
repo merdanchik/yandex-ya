@@ -68,20 +68,20 @@
 .daily-cover .canvas .headline {position:static; font-size:20px; font-weight:650; letter-spacing:-.032em; line-height:1.08}
 .daily-cover .canvas .byline {color:#fffB; font-size:14px; line-height:1.1; font-weight:450; letter-spacing:-.015em}
 .daily-cover .tile-art {left:auto; top:50%; transform:translateY(-50%); right:18px; width:49px; height:49px; border-radius:50%; object-fit:cover}
-.daily-cover.photo .tile-art,.daily-cover.book .tile-art {border-radius:11px; transform:translateY(-50%) rotate(5deg)}
+.daily-cover.kind-photo .tile-art,.daily-cover.kind-book .tile-art {border-radius:11px; transform:translateY(-50%) rotate(5deg)}
 #weeks.tight .daily-cover .canvas .headline {font-size:18px}
 #weeks.tight .daily-cover .canvas .byline {font-size:13px}
 .daily-cover .canvas.proposed {background:radial-gradient(ellipse 95% 180% at 90% 100%,var(--mid),#282236)}
 .proposed .byline {color:#e0d1ff}
-.open .canvas {background:#161617; color:#aaa8ad; padding-right:72px}
-.open .canvas .headline {font-weight:470}
+.kind-open .canvas {background:#161617; color:#aaa8ad; padding-right:72px}
+.kind-open .canvas .headline {font-weight:470}
 .remix {
   position:absolute; right:11px; top:50%; transform:translateY(-50%); height:48px; width:48px;
   display:grid; place-items:center; border-radius:50%; color:#fff; background:#fff1;
 }
 .remix:active {background:#fff3}
 .remix svg {width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
-.open .remix {background:none; color:#aaa8ad}
+.kind-open .remix {background:none; color:#aaa8ad}
 .month header {position:sticky; top:0; z-index:6; height:62px; margin:0 -12px 0 -10px; padding:17px 18px 0; background:#000 url(../assets/memory-DotGrid.png?v=2) 0 0 / 100% 256.72px repeat-y}
 .pinned {position:sticky; top:0; z-index:8; height:0; margin-right:12px}
 #weeks {overflow-anchor:none}

@@ -240,7 +240,7 @@ function singleNote(day) {
 }
 function renderEntry(entry,day) {
   const parent=entry.parentElement;
-  parent.className=['period',day.date===demoToday?'today':day.key||day.kind,day.preview+'-cover','tone-'+day.skin].join(' ');
+  parent.className=['period',day.date===demoToday?'today':day.key||'kind-'+day.kind,day.preview+'-cover','tone-'+day.skin].join(' ');
   entry.setAttribute('aria-label',entryLabel(day));
   entry.querySelector('.canvas')?.remove();
   entry.append(cover(day));
@@ -371,6 +371,7 @@ for (const highlight of highlights) {
   const header=document.createElement('header');
   const range=document.createElement('h1');
   range.textContent=weekTitle(first,new Date(+first+6*86400000));
+  range.classList.toggle('long-range',range.textContent.length>15);
   header.append(range);
   group.append(header);
   groups.append(group);
