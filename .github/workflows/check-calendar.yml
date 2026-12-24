@@ -28,7 +28,18 @@ jobs:
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
+            let originStatus;
             const on=async id=>{
+              const bar=await p.locator('#phone > .status').evaluate(el=>[
+                el.querySelector('.time').textContent,
+                ...[...el.querySelectorAll('.time,.signal,.battery,.wifi,.island')].map(e=>{
+                  const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height];
+                })
+              ]);
+              originStatus ||= bar;
+              assert.deepEqual(bar,originStatus,'status '+id);
+              assert.equal(bar[0],'9:41');
+              assert.equal(bar[1][2]>0,!mobile);
               const route=await p.locator('.screen:not([hidden]):not([inert])').getAttribute('id');
               assert.equal(route,id);
               assert.deepEqual(errors,[]);
@@ -45,7 +56,34 @@ jobs:
               assert.equal(response.status(),200);
               if(errors.length)console.log('Errors',errors);
               await on('home');
+              if(!mobile)await capture('desktopHome');
               if(width===390)await capture('home');
+              const logo=await p.locator('.home-title').boundingBox();
+              await p.evaluate(()=>{
+                const src=document.querySelector('.home-title').getBoundingClientRect();
+                const time=document.querySelector('.status .time').getBoundingClientRect();
+                window.headerTest={frames:0,delta:0,clock:0};
+                const track=()=>{
+                  const test=window.headerTest;
+                  const t=document.querySelector('.status .time').getBoundingClientRect();
+                  test.clock=Math.max(test.clock,Math.abs(t.x-time.x),Math.abs(t.y-time.y));
+                  const next=document.querySelector('.memory-brand')?.getBoundingClientRect();
+                  if(next?.width) {
+                    test.frames++;
+                    for(const k of ['x','y','width','height']) test.delta=Math.max(test.delta,Math.abs(next[k]-src[k]));
+                  }
+                  test.ticket=requestAnimationFrame(track);
+                };
+                track();
+              });
+              await click('.face','memory');
+              if(!mobile)await capture('desktopMemory');
+              if(width===390)await capture('memory');
+              const after=await p.locator('.memory-brand').boundingBox();
+              await click('.space .collapse','home');
+              const trace=await p.evaluate(()=>{cancelAnimationFrame(headerTest.ticket);return headerTest});
+              console.log('Header test',width,JSON.stringify({logo,after,trace}));
+              assert.ok(trace.frames>1 && trace.delta<.15 && trace.clock===0,'Header movement '+JSON.stringify(trace));
               assert.equal(await p.locator('.entry').count(),14);
               assert.equal(await p.locator('.month').count(),3);
               assert.equal(await p.locator('.apps img').count(),4);
@@ -73,6 +111,7 @@ jobs:
                 assert.ok(current&&Math.abs(current.x-origin.x)<1.1&&Math.abs(current.y-origin.y)<1.1,'arrow '+JSON.stringify([origin,current]));
               };
               if(width===390)await capture('weeks');
+              if(!mobile)await capture('desktopWeeks');
               const entries=await p.locator('.entry').all();
               const opened=new Set();
               for(const [i,entry] of entries.entries()){
@@ -80,7 +119,7 @@ jobs:
                   el.scrollIntoView({block:'center',behavior:'instant'});
                   return document.getElementById('weeks').scrollTop;
                 });
-                if(width===390&&(i===6||i===11))await capture('month'+i);
+
                 if(mobile)await entry.tap();else await entry.click();
                 await p.waitForTimeout(545);
                 await on('morning');
@@ -100,7 +139,8 @@ jobs:
                 });
                 console.log('Story',width,i,JSON.stringify(report));
                 assert.equal(report[1],4);assert.equal(report[2],4);assert.deepEqual(report[5],[]);assert.ok(report[6]&&report[7]);
-                if(width===390&&[0,2,3,6,8,11,13].includes(i))await capture('week'+i);
+                if(!mobile&&i===2)await capture('desktopWeek');
+                if(width===390&&i===2)await capture('week'+i);
                 if(width===360&&[3,5].includes(i))await capture('short'+i);
                 if(i===5) {
                   await click('#morning .hotel-note','ticket');
@@ -108,7 +148,7 @@ jobs:
                 }
                 if(i===2 || i===8 || i===13){
                   await click('.more-notes','morning');
-                  if(width===390)await capture('journal'+i);
+                  if(!mobile&&i===2)await capture('desktopJournal');
                   await checkArrow();
                   await click('#morning .collapse','weeks');
                 } else if (i===10) {
@@ -122,6 +162,14 @@ jobs:
               await click('.face','memory');
               assert.equal(await p.locator('.space h1').isVisible(),true);
               await click('.space .dock button','memory');
+              await p.waitForTimeout(200);
+              if(!mobile)await capture('desktopOffer');
+              if(width===390)await capture('offer');
+              const offer=p.locator('.offer').nth(1);
+              assert.ok((await offer.innerText()).includes('Кинопоиском'));
+              assert.equal(await offer.locator('img').getAttribute('src'),'assets/kinopoisk.png');
+              await click('.offer:nth-child(2)','setup');
+              await click('#setup .collapse','memory');
               await click('.plan','weeks');
               await click('.today .entry','morning');
               await click('#morning .agenda','weeks');
