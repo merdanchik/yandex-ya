@@ -112,9 +112,9 @@ jobs:
                 await capture('dots'+label);
                 assert.ok(d.slice(0,4).every(gap=>Math.abs(gap)<1),'Both dot edges align with the tiles');
                 assert.ok(d.slice(4,7).every(gap=>gap>3),'No overlap in Настрой');
-                assert.deepEqual(d.slice(9,15),['setup','suggestions',8,224,16,14,8]);
-                assert.ok(Math.abs(d[15]-d[16])<.1&&Math.abs(d[17])<.5);
-                if(label===width)assert.ok(Math.abs(d[15]-homeDot)<.1,'Dot size matches home');
+                assert.deepEqual(d.slice(9,16),['setup','suggestions',8,224,16,14,8]);
+                assert.ok(Math.abs(d[16]-d[17])<.1&&Math.abs(d[18])<.5);
+                if(label===width)assert.ok(Math.abs(d[16]-homeDot)<.1,'Dot size matches home');
               };
               if (width===390) {
                 await p.setViewportSize({width:430,height:732});
