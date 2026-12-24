@@ -34,10 +34,18 @@ jobs:
               await p.waitForTimeout(ms);
               assert.equal(await p.locator('.screen:not([hidden]):not([inert])').getAttribute('id'),id,sel);
             };
-            const count=async()=>p.locator('.this-week .entry').evaluateAll(es=>{
-              const w=document.querySelector('#weeks').getBoundingClientRect();
-              return es.filter(e=>{const b=e.getBoundingClientRect();return b.top>=w.top&&b.bottom<=w.bottom+1}).length;
-            });
+            const checkCenter=async()=>{
+              const metrics=await p.evaluate(()=>{
+                const phone=document.querySelector('#phone').getBoundingClientRect();
+                const day=document.querySelector('.this-week .today .canvas').getBoundingClientRect();
+                const y=(day.top+day.bottom-phone.top-phone.bottom)/2;
+                const visible=[...document.querySelectorAll('#weeks [data-phase=future] .canvas')].filter(el=>el.getBoundingClientRect().top<phone.bottom-12).length;
+                return [Math.round(y*100)/100,visible];
+              });
+              console.log('Center',width,...metrics);
+              assert.ok(Math.abs(metrics[0])<2);
+              assert.ok(metrics[1]>=2);
+            };
             try {
               await p.goto(url,{waitUntil:'networkidle'});
               assert.equal(await p.locator('.home-dock,.edit-dock,.dock .speaker,.dock > img').count(),0);
@@ -73,9 +81,7 @@ jobs:
               assert.equal(await p.locator('#weeks [data-phase=today]').count(),1);
               assert.equal(await p.locator('#weeks [data-phase=future]').count(),43);
               assert.deepEqual(await p.locator('.relative-day').allTextContents(),['Вчера','Сегодня','Завтра']);
-              const n=await count();
-              console.log('Visible',width,n);
-              assert.equal(n,7);
+              await checkCenter();
               const before=await p.locator('#weeks').evaluate(el=>el.scrollTop);
               await click('.this-week .today .entry','morning',730);
               await click('#morning .collapse','weeks');
@@ -100,9 +106,10 @@ jobs:
               await click('.this-week .remix','weeks',350);
               assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Ярмарка керамики');
               assert.equal(await p.locator('.this-week [data-phase=future] .proposed').count(),1);
+              await p.locator('.this-week .kind-track .entry').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
               await click('.this-week .kind-track .entry','morning',730);
               await click('#morning .collapse','weeks');
-              await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
+              await p.locator('[data-go="day-2026-04-20"]').evaluate(e=>e.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
               await p.waitForTimeout(150);
               const wednesday='.period:has(> [data-go="day-2026-04-22"])';
               await click(wednesday+' .remix','weeks',350);
@@ -130,6 +137,16 @@ jobs:
               assert.equal(chosenWeight,plannedWeight);
               console.log('Weights',width,openWeight,suggestedWeight,plannedWeight,chosenWeight);
               if(width===390)await capture('afterAccept');
+              const train=p.locator('[data-go="day-2026-04-26"]');
+              await train.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+              await p.waitForTimeout(140);
+              await capture('rail'+width);
+              const trainY=await train.evaluate(e=>e.getBoundingClientRect().top);
+              await click('[data-go="day-2026-04-26"]','morning',760);
+              if(width===390)await capture('trainDetail');
+              assert.ok((await p.locator('#morning .rail-line').innerText()).includes('16:30'));
+              await click('#morning .collapse','weeks',600);
+              assert.ok(Math.abs(await train.evaluate(e=>e.getBoundingClientRect().top)-trainY)<2);
               const monday=p.locator('[data-go="day-2026-04-27"]');
               await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
               await p.waitForTimeout(200);
@@ -160,7 +177,7 @@ jobs:
                 await capture('past');
                 await click('.jump-today','weeks',850);
               }
-              assert.equal(await count(),7);
+              await checkCenter();
               await click('#weeks .collapse','home');
               await click('.face','memory');
               await click('.space .dock button','memory',700);
@@ -168,11 +185,12 @@ jobs:
               await click('.space .dock button','memory',700);
               await click('.offer.plan','morning');
               await click('#morning .collapse','weeks');
+              await checkCenter();
               await click('#weeks .collapse','memory');
               assert.ok(p.url().endsWith('#suggestions'));
               await p.goto('about:blank');
               await p.goto(url+'#weeks',{waitUntil:'networkidle'});
-              assert.equal(await count(),7);
+              await checkCenter();
               await p.locator('.flight .entry').evaluate(el=>el.scrollIntoView({block:'center'}));
               await click('.flight .entry','morning',740);
               await click('#morning .hotel-note','ticket');
@@ -193,7 +211,11 @@ jobs:
                 for(const e of group.querySelectorAll('.entry')){
                   e.scrollIntoView({block:'center',behavior:'instant'});
                   const el=e.querySelector('.canvas'), label=e.querySelector('.headline');
-                  if(el.scrollWidth>el.clientWidth+2&&el.classList.contains('tile-plan'))bad.push([e.dataset.go,'width']);
+                  if (e.closest('.has-plan')) {
+                    const fan=el.querySelector('.plan-fan');
+                    if(!fan || fan.getBoundingClientRect().top<=label.getBoundingClientRect().bottom)bad.push([e.dataset.go,'preview']);
+                    if(label.scrollWidth>label.clientWidth+2 || label.offsetHeight>30)bad.push([e.dataset.go,'width']);
+                  }
                   const t=el.querySelector('time');
                   if(t && !e.closest('.today') && t.getBoundingClientRect().left<label.getBoundingClientRect().right)bad.push([e.dataset.go,'time']);
                   const old=group.scrollTop;
@@ -224,7 +246,7 @@ jobs:
               await p.goto(url+'#morning',{waitUntil:'networkidle'});
               assert.equal(await p.locator('.day time').getAttribute('datetime'),'2026-04-18');
               await click('.all-days','weeks');
-              assert.equal(await count(),7);
+              await checkCenter();
               await click('.this-week .kind-idea .entry','morning',730);
               await click('.swap-plan','morning',360);
               assert.equal(await p.locator('#morning h1').getAttribute('aria-label'),'Кино дома');
