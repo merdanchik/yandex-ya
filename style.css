@@ -1,0 +1,208 @@
+* {box-sizing:border-box}
+:root {
+  color-scheme:dark;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  color:#fff; background:#1e1e1e; -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  --h:874px; --cut:0px; --zoom:1; --radius:58px;
+  --field:1; --eyes:1;
+}
+html,body {margin:0; height:100%; overflow:hidden; overscroll-behavior:none}
+body {user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+#stage {
+  position:fixed; inset:0; display:grid; place-items:center;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#phone {
+  width:402px; height:calc(var(--h) - var(--cut)); position:absolute;
+  transform:scale(var(--zoom)); overflow:hidden; isolation:isolate;
+  border-radius:var(--radius); background:black; box-shadow:0 12px 64px #0004;
+}
+.screen {
+  position:absolute; inset:calc(-1 * var(--cut)) 0 0; overflow:hidden;
+  background:black; isolation:isolate;
+}
+[hidden] {display:none!important}
+img {display:block; pointer-events:none; -webkit-user-drag:none}
+h1 {margin:0; position:absolute; font-size:36px; line-height:34.5px; letter-spacing:-1px; font-weight:700}
+button {
+  color:inherit; font:inherit; letter-spacing:inherit; border:0; padding:0; background:none;
+  appearance:none; cursor:pointer; touch-action:manipulation; text-align:left;
+}
+button:active {filter:brightness(.86)}
+button:focus-visible {outline:3px solid #ffbc00; outline-offset:-4px}
+.sr-only {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.grid-bg {background:black url(assets/memory-DotGrid.png) repeat-y 0 0 / 402px 240px}
+@media (max-width:540px) and (orientation:portrait) {
+  body {background:black}
+  #phone {box-shadow:none}
+}
+
+/* System bars are part of the desktop mockup. On devices the browser owns this space. */
+.status {position:absolute; inset:0 0 auto; height:54px; z-index:6; pointer-events:none; font-weight:600; font-size:16px}
+.status > * {position:absolute}
+.status .time {top:21px; left:55px; line-height:18.56px}
+.status .island {top:10px; left:145px; width:112px; height:37px; border-radius:20px; background:#000}
+.island img {margin:13px 0 0 89px}
+.status .wifi {left:317px; top:23px}
+.status .signal {left:294px; bottom:18px; display:flex; align-items:flex-end; gap:1.5px}
+.signal i {background:currentColor; width:3.5px; border-radius:1.5px}
+.battery {width:24px; height:12px; top:24px; left:340px; border:1px solid; border-color:color-mix(in srgb,currentColor 50%,transparent); border-radius:3px}
+.battery::before,.battery::after {content:""; position:absolute; border-radius:2px; background:currentColor}
+.battery::before {inset:1px}
+.battery::after {top:3px; left:24px; width:2px; height:4px}
+.status .return {left:131px; width:140px; top:3px; height:46px; pointer-events:auto}
+.indicator {position:absolute; left:129px; bottom:7px; width:144px; height:5px; background:currentColor; border-radius:5px; pointer-events:none; z-index:6}
+#memory .status {background:black}
+#memory .time {top:21px; left:41.5px; font-size:17px; line-height:22px; letter-spacing:-.35px}
+#memory .location {top:26px; left:92px}
+#memory .signal {left:286.4px; bottom:20.3px; gap:2px}
+#memory .signal i {width:3.35px; position:relative}
+#memory .signal i::after {content:""; position:absolute; left:0; bottom:-5px; width:100%; height:3.5px; background:currentColor; border-radius:2px}
+#memory .signal i:last-child::after {background:#404040}
+.lte {font-size:13.5px; font-weight:500; line-height:18px; top:23.5px; left:312.6px}
+#memory .battery {width:25px; height:13px; top:26.35px; left:340.7px; background:#838383; border:none; border-radius:4.4px}
+#memory .battery::before {width:7.6px; inset:0; border-radius:4px 0 0 4px}
+#memory .battery::after {left:26px; top:4px; height:5px; background:#838383}
+.compact .status, .compact .indicator {display:none}
+
+/* Home */
+.face {position:absolute; inset:48px 0 325px; width:100%}
+.home-title {position:absolute; top:14px; left:22px; font-size:34px; font-weight:700; line-height:39.44px; letter-spacing:-.75px}
+.people {position:absolute; top:16px; right:19px; display:flex}
+.people img {width:32px; height:32px; border-radius:50%}
+.people img+img {margin-left:-8px}
+.eye-area,.matrix-area {position:absolute; display:grid; place-items:center; inset:61px 0 6px}
+#eyes {
+  width:382px; display:grid; grid-template-columns:repeat(14,25px);
+  gap:2.2px; transform:scale(var(--eyes)); align-self:center;
+}
+#eyes i {width:25px; height:25px; border-radius:50%; background:#202020}
+#eyes i.on {background:#ffb500}
+.widgets {position:absolute; inset:auto 10px 130px 9px; display:flex; gap:7px}
+.widgets button {width:188px; height:188px; border-radius:20px; position:relative}
+.calendar > * {position:absolute; left:11px}
+.calendar strong {top:13px; font-size:16px; font-weight:600}
+.calendar img {left:159px; top:15px}
+.calendar small {top:66px; color:#ffffff85; font-size:12px; font-weight:500}
+.calendar time {top:76px; left:10px; font-size:45px; line-height:50px; letter-spacing:-1.7px}
+.ruler {left:7px; top:130px; display:flex; gap:3.45px}
+.ruler i {height:51px; width:1.35px; background:#fff3}
+.ruler i:nth-child(7) {background:#fcf502}
+.ruler i:is(:nth-child(17),:nth-child(28),:nth-child(30)) {background:#fffc}
+.apps {display:grid; grid-template-columns:74px 74px; gap:14px; padding:12px; border:1px solid #ffffff47}
+.apps img {width:74px; height:74px}
+.home-dock {position:absolute; bottom:0; width:100%; height:100px}
+.home-dock > * {position:absolute}
+.tool {width:56px; top:13px}
+.tool.left {left:22px}
+.tool.right {right:23px}
+.symbols {bottom:0; left:0; width:402px; height:874px}
+.pill {top:7px; left:129px; width:144px; height:68px; display:grid; place-items:center}
+.pill::before {content:""; position:absolute; width:124px; height:50px; border-radius:25px; background:#f8fa20}
+.pill img {position:relative}
+.pill:active {transform:scale(.94)}
+
+/* Memory and suggestions share one native scroller. */
+.scroll {position:absolute; inset:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; scroll-snap-type:y mandatory; overflow-anchor:none}
+.scroll::-webkit-scrollbar {display:none}
+.space,.suggestions {position:relative; min-height:var(--h); scroll-snap-align:start}
+.space-title {position:absolute; left:16px; top:54px; height:45px; font-size:36px; line-height:34.6px; font-weight:700; letter-spacing:-1.1px}
+.space h1 {left:16px; top:97px; color:#ffffff40; letter-spacing:-1.1px}
+.matrix-area {inset:207px 0 257px}
+.bands,.board {width:372px; height:410px; position:absolute; transform:scale(var(--field)); transform-origin:center}
+.bands {display:flex; flex-direction:column; gap:7.78px}
+.bands img {width:372px; height:44px}
+.sources,.airlines {position:absolute; left:5px; right:4px; bottom:115px; display:flex; justify-content:space-between}
+.sources div,.airlines span {width:128px; height:128px; display:grid; place-items:center; background:#1d1d1d; box-shadow:inset 0 0 0 1px #282828; border-radius:28px; font-size:35px; font-weight:700}
+.dock {height:128px; width:100%; position:absolute; bottom:-1px; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 5px}
+.dock button {width:78px; height:70px; position:absolute; top:30px; left:162px; display:grid; place-items:center; padding-top:4px; border-radius:28px}
+.dock .speaker {width:70px; height:70px; display:grid; place-items:center; border-radius:50%; box-shadow:inset 0 0 0 1px #0000000d}
+.speaker span {display:grid; place-items:center; width:26px; height:26px; border-radius:7px; background:#000}
+.suggestions {padding-top:129.5px}
+.close {position:absolute; left:16px; top:62px; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#202020; border:1px solid #fff3}
+.offers {display:grid; gap:16.5px; padding:0 20px 27px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.offer {
+  width:100%; padding:20px; color:#b0b0b0; background:#1d1d1d; border-radius:28px;
+  box-shadow:inset 0 0 0 1px #282828; font-size:14.75px; letter-spacing:-.1px;
+  line-height:21.25px; display:grid; gap:12px; transition:background .16s,transform .16s;
+}
+.offer:active {transform:scale(.985)}
+.offer strong {display:flex; align-items:center; gap:12px; color:white; font-size:17px; line-height:24px; font-weight:600; letter-spacing:-.27px; min-height:48px}
+.offer strong img {flex:none}
+.offer.plan {background:#191919}
+.plan strong {min-height:72px; display:block; max-width:307px}
+.cta {margin-top:4px; height:44px; display:grid; place-items:center; color:white; font-size:16px; font-weight:500; line-height:22px; border-radius:22px; box-shadow:inset 0 0 0 1px #555; letter-spacing:-.18px}
+.shade {
+  position:sticky; bottom:0; z-index:2; pointer-events:none; backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px); background:linear-gradient(#10101000,#101010c7 40%,#101010de);
+}
+.shade button {pointer-events:auto}
+@media (hover:hover) {
+  .offer:hover {background:#252525}
+  .offer:hover .cta {box-shadow:inset 0 0 0 1px #888}
+  .dock button:hover,.collapse:hover {background:#8882}
+  .week:hover {filter:brightness(1.09)}
+  .widgets button:hover,.pill:hover {filter:brightness(1.12)}
+}
+
+/* The five cards have identical geometry and individual radial colour stops. */
+.calendar {background: radial-gradient(133.48px 156.04px at 90.24px 54.52px, #100111 0%, #160416 47%, #2e031a 54.25%, #45021e 61.5%, #740026 76%, #931327 82%, #b32528 88%, #d23829 94%, #f14a2a 100%);}
+.coffee {background: radial-gradient(221.16px 241.15px at 194px 182px, #030416 0%, #020c2c 34%, #001441 68%, #042057 72%, #082c6c 76%, #114597 84%, #195dc2 92%, #2175ed 100%);}
+.sale {background: radial-gradient(221.16px 241.15px at 194px 182px, #16081b 0%, #390426 34%, #5c0031 68%, #800039 76%, #a50042 84%, #ed0052 100%);}
+.dune {background: radial-gradient(221.16px 241.15px at 194px 182px, #160d1a 0%, #311a26 34%, #4b2632 68%, #7b4541 84%, #aa634f 100%);}
+.massage {background: radial-gradient(221.16px 241.15px at 194px 182px, #06120c 0%, #10241b 34%, #193629 68%, #254a3c 76%, #315e4f 84%, #498574 100%);}
+.trip {background: radial-gradient(221.16px 241.15px at 194px 182px, #18071c 0%, #330423 34%, #4d0029 68%, #73002b 84%, #99002c 100%);}
+#weeks h1 {left:25px; top:58px; font-size:34px; line-height:40px; letter-spacing:-.8px}
+.collapse {position:absolute; left:342px; top:51px; width:58px; height:57px; display:grid; place-items:center; border-radius:50%; z-index:3}
+.deck {position:absolute; inset:111px 7px 167px; --step:calc((var(--h) - 278px) / 4)}
+.week {
+  position:absolute; top:calc(var(--index) * var(--step)); left:0; width:388px; height:455px;
+  overflow:hidden; border-radius:27px; box-shadow:inset 0 0 0 1px #ffffff1f;
+  transition:top .44s cubic-bezier(.2,.72,.2,1),filter .17s;
+}
+.week > * {position:absolute}
+.week span {left:24px; top:15px; font-size:27px; line-height:31.32px; font-weight:600; letter-spacing:-.5px}
+.week img {margin:1px}
+.week small {left:244.72px; top:86px; color:#fff6; font-size:25.52px}
+.week:focus-visible {outline-offset:-3px}
+.deck.open .week {top:calc(var(--index) * 46px)}
+.deck.open .week.after {top:calc(var(--h) - 223px - (4 - var(--index)) * 46px)}
+.deck.open .week span {top:9px; font-size:22px; white-space:nowrap; width:350px; overflow:hidden; text-overflow:ellipsis}
+.deck.open .week br {display:none}
+.deck.open .week[aria-expanded=true] span {top:15px; font-size:27px; white-space:normal}
+.deck.open .week[aria-expanded=true] br {display:block}
+.week-dock,.edit-dock {position:absolute; bottom:21px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; pointer-events:none}
+.week-dock span {width:58px; height:58px; background:url(assets/weeks-Control.png) center/contain; display:grid; place-items:center}
+.week-dock .voice {width:122px; height:50px; border-radius:25px; background:#fff32f}
+
+/* Departure board */
+#ticket {background:#dcdcdc; color:#020205}
+#ticket h1 {left:16px; top:70px}
+#ticket h1 span {display:block; color:#a1a1a1}
+#ticket .matrix-area {inset:208px 0 256px 2px}
+.board {background:url(assets/ticket-InactiveDots.png) center/contain}
+.board > div {position:absolute; display:flex; gap:17.2px}
+.board img {height:78px}
+.nyc {top:224.12px}
+.sfo {top:327.56px}
+.airlines {left:4px}
+.airlines span {border-radius:18px; box-shadow:none; background:#ccc}
+
+/* Settings */
+#setup h1 {left:20px; top:70px}
+#setup .collapse {top:53px}
+.orbit {position:absolute; left:10px; top:calc(var(--h) * .5 - 417px); width:382px; height:741px; clip-path:inset(200px 0 130px); transform:scale(var(--field))}
+.orbit img {position:absolute}
+.edit-dock {bottom:25px; left:19px; right:15px}
+.edit-dock > * {width:56px; height:56px; display:grid; place-items:center; border-radius:50%}
+.edit-dock button {background:url(assets/setup-Dismiss.png) center / contain; pointer-events:auto}
+.edit-dock span:last-child {background:url(assets/setup-Add.png) center / contain}
+.edit-dock span:first-of-type {position:absolute; left:146px; width:72px; height:36px; border-radius:18px; background:#ffffff24; font-size:13px; font-weight:500}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important; animation:none!important}
+}
+
+.eye-area {grid-template-rows:minmax(0,1fr)}
+.bands,.board {top:50%; left:50%; margin:-205px 0 0 -186px}
+.deck.open .week:not([aria-expanded=true]) br {display:none}
