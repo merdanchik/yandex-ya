@@ -12,10 +12,14 @@
 .edition::-webkit-scrollbar {display:none}
 .edition .paper-size {width:430px; zoom:0.93488372; margin-inline:auto}
 #phone.on-paper {border-radius:min(31px,var(--radius))}
-#weeks .month {padding:16px 12px 14px 10px; display:grid; gap:10px}
-.month header {position:relative; height:46px; padding:1px 8px 0}
+#weeks .month {padding:0 12px 12px 10px; display:grid; gap:10px}
+.month header {position:sticky; top:0; z-index:6; height:62px; padding:17px 8px 0; background:#121116}
+.pinned {position:sticky; top:0; z-index:8; height:0; margin-right:12px}
+#weeks {overflow-anchor:none}
+#weeks .paper-size {isolation:isolate}
+#weeks .month + .month {padding-top:0}
 #weeks h1 {position:static; font-size:33px; line-height:1.1; font-weight:800; letter-spacing:-.03em}
-#weeks .collapse {top:-2px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+#weeks .collapse, .space .collapse {top:14px; left:auto; right:0; width:46px; height:44px; opacity:.55}
 .period {position:relative}
 .period .entry {
   display:grid; grid-template-columns:78px 320px; gap:10px;
@@ -35,27 +39,15 @@
 .cinema .dates {padding-top:24px}
 .canvas {
   display:block; position:relative; overflow:hidden; isolation:isolate; border-radius:30px;
-  transition:height .44s cubic-bezier(.22,.74,.18,1);
+  background:radial-gradient(ellipse 108% 146% at 79% 118%,var(--glow),var(--mid) 55%,var(--base));
 }
 .canvas > img {position:absolute; pointer-events:none; top:0; left:0}
 .headline {
   position:absolute; top:20px; left:23px;
-  font-size:23px; line-height:1.1; font-weight:700; letter-spacing:-.02em;
+  text-align:left; font-size:23px; line-height:1.1; font-weight:700; letter-spacing:-.02em;
 }
 .hotel .canvas {height:78px; background:radial-gradient(ellipse 96% 183% at 98% 122%,#506581,#404c68 27%,#30334f 54%,#29252d)}
 .hotel .headline {top:26px}
-.hotel .summary {
-  position:absolute; left:23px; top:67px; right:23px; visibility:hidden; opacity:0;
-  font-size:17px; line-height:1.28; letter-spacing:-.02em; color:#f6f0f2cb;
-  transition:opacity .2s, visibility .2s;
-}
-.hotel [aria-expanded=true] .canvas {height:217px}
-.hotel [aria-expanded=true] .summary {visibility:visible; opacity:1; transition-delay:.11s}
-.hotel .pass {
-  display:none; position:absolute; left:111px; bottom:19px; border-radius:24px;
-  padding:12px 17px; font-weight:600; font-size:15px; background:#ffffff20;
-}
-.hotel [aria-expanded=true] + .pass {display:block}
 .recipe .canvas {
   height:188px; background:radial-gradient(ellipse 93% 122% at 78% 108%,#d9846f,#a25e5f 29%,#864b57 43.5%,#6a384f 58%,#4c2e41 79%,#2e2333);
 }
@@ -67,33 +59,25 @@
   transform-origin:top left; transform:rotate(-5deg); text-align:center;
   font-size:12.67px; line-height:16.9px; letter-spacing:-.02em;
 }
-.recipe-note span {display:block; margin-top:4.2px; font-size:10.56px; line-height:14.78px; color:#675862; font-weight:500}
+.recipe-note {font-weight:700}
+.recipe-note span {font-weight:500;display:block; margin-top:4.2px; font-size:10.56px; line-height:14.78px; color:#675862; font-weight:500}
 .recipe .dish {left:145.39px; top:84.42px; width:157.62px; height:103.58px}
-.recipe-note, .dish, .still, .concert time {transition:transform .44s cubic-bezier(.22,.74,.18,1)}
-.recipe [aria-expanded=true] .canvas {height:344px}
-.recipe [aria-expanded=true] .dish {transform:translate(-68px,57px) rotate(1deg) scale(1.7)}
-.recipe [aria-expanded=true] .recipe-note {z-index:1; transform:translate(1px,116px) rotate(-5deg) scale(1.2)}
+.stack-cover .canvas {height:266px}
 .today .canvas {
   height:266px;
   background:radial-gradient(ellipse 110% 113% at 83% 104%,#edb0b1,#e68c8f 30%,#de686c 60%,#b7545c 70%,#8f404c 80%,#672c3c 90%,#3f172c);
 }
-.today .headline {top:20px; left:22px; font-size:37px; line-height:35px; letter-spacing:-.04em}
+.stack-cover .headline {top:20px; left:22px; font-size:37px; line-height:35px; letter-spacing:-.04em}
 .today .peach {left:108px}
 .miniatures {position:absolute; inset:0; pointer-events:none}
 .concert .canvas {height:80px; background:radial-gradient(ellipse 90% 180% at 83% 150%,#73626d,#5b4854 27%,#442d3c 54%,#322d35)}
 .concert .headline {top:27px}
 .concert time {position:absolute; right:23px; top:29.5px; font-size:19px; line-height:1.1; font-weight:500; letter-spacing:-.02em; opacity:.7; transform-origin:right top}
-.concert [aria-expanded=true] .canvas {height:184px}
-.concert [aria-expanded=true] time {transform:translateY(45px) scale(3.88); letter-spacing:-.06em; font-weight:400; opacity:.93}
 .cinema .canvas {height:194px; background:radial-gradient(ellipse 82% 130% at 54% 117%,#b1c2ea,#909fc8 17%,#707ca6 34%,#4f5984 51%,#2e3562 68%,#232134)}
 .cinema .still {width:117.24px; height:87.64px}
 .cinema .cafe {left:17.71px; top:78.07px}
 .cinema .city {left:192.21px; top:77.71px}
 .cinema .coast {left:93.34px; top:66.51px; width:130.07px; height:94.38px}
-.cinema [aria-expanded=true] .canvas {height:342px}
-.cinema [aria-expanded=true] .coast {transform:translate(1px,66px) scale(1.8)}
-.cinema [aria-expanded=true] .city {transform:translate(-8px,-15px) rotate(3deg) scale(1.22)}
-.cinema [aria-expanded=true] .cafe {transform:translate(12px,151px) rotate(-1deg) scale(1.27)}
 @media (hover:hover) {
   .entry:hover .canvas {filter:brightness(1.075)}
   #weeks .collapse:hover {opacity:1}
@@ -111,7 +95,7 @@
 .day {height:var(--day-height,932px); position:relative; overflow:hidden; color:white}
 .greeting {position:absolute; left:0; width:100%; top:calc(50% - 365px); text-align:center}
 .greeting time {display:block; text-transform:uppercase; font-weight:650; font-size:18px; letter-spacing:1px; line-height:20px}
-.greeting h1 {position:static; font-size:86px; line-height:.93; letter-spacing:-.058em; font-weight:400; margin-top:5px}
+.greeting h1 {position:static; font-size:var(--headline-size,86px); white-space:pre-line; line-height:.93; letter-spacing:-.058em; font-weight:400; margin-top:5px}
 .notes {position:absolute; inset:50% 0 auto; transform:translateY(-466px)}
 .note {
   display:block; position:absolute; box-sizing:border-box; width:185px; padding:16px;
@@ -120,22 +104,118 @@
   font-size:14px; font-weight:500; line-height:20px; letter-spacing:-.02em;
   transform-origin:top left; transform:rotate(var(--angle)) scale(var(--size,1));
 }
-.note small {display:block; color:#655d67; opacity:.5; font-size:12px; line-height:16px; margin-bottom:4px}
-.note h2,.note strong {display:block; font-size:20px; line-height:24px; letter-spacing:-.034em; font-weight:700; margin:0}
-.note p,.note span {display:block; margin:8px 0 0; color:#655d67}
 .thought {--angle:-3.8deg; top:296px; left:49px; z-index:1}
 .gift {--angle:5deg; top:347px; left:230px; z-index:2}
-.gift img {margin:-16px -16px 16px; object-fit:cover}
 .hotel-note {--angle:-1.91deg; top:524px; left:33px; z-index:3}
-.hotel-note small {margin:12px 0 0}
 .agenda {--angle:3.9deg; top:688px; left:182px; z-index:4}
-.agenda strong {font-size:33px; letter-spacing:-.02em; line-height:37px}
-.back-to-month {position:absolute; bottom:28px; left:50%; transform:translateX(-50%); height:44px; padding:0 16px; color:#5c4756; font-weight:700; font-size:18px; letter-spacing:-.02em}
+
 .miniatures .hotel-note {left:44px; top:137px; --size:.6985; z-index:1}
 .miniatures .thought {left:13px; top:186px; --size:.5533; z-index:2}
 .miniatures .gift {left:168px; top:166px; --angle:6deg; --size:.7838; z-index:3}
 .miniatures .agenda {left:110px; top:176px; --angle:3deg; --size:.6718}
 .day.compact-day .greeting {top:5%}
-.day.compact-day .greeting h1 {font-size:72px}
+.day.compact-day .greeting h1 {font-size:calc(var(--headline-size,86px)*.82)}
 .day.compact-day .notes {top:27%; transform-origin:top center; transform:scale(var(--note-scale)) translateY(-284px)}
-.day.compact-day .back-to-month {bottom:1.6%}
+.day.compact-day .day-links {bottom:1.6%}
+
+/* Home and the service picker. */
+.face .home-title {left:20px; top:9px; width:149px; height:auto}
+.widgets .apps {
+  display:grid; grid-template-columns:62px 62px; grid-template-rows:62px 62px;
+  padding:43px 19px 11px; gap:8px 24px; align-content:start;
+}
+.apps strong {position:absolute; left:10px; top:12px; font-size:16px; font-weight:600; letter-spacing:0}
+.apps img {height:62px; width:62px}
+.space .collapse {top:54px; right:12px}
+#phone.compact .space .collapse {top:60px}
+.sources button {display:grid; place-items:center; width:128px; height:128px; font-size:35px; border-radius:28px; background:#1d1d1d; font-weight:700}
+.sources img {border-radius:50%}
+
+/* Colours carried from the cover into the opened week. */
+.tone-bay {--base:#29252d; --mid:#364561; --glow:#7d94b4; --mist:#ccd9ed}
+.tone-tomato {--base:#352237; --mid:#894251; --glow:#cf795f; --mist:#ffd2af}
+.tone-plum {--base:#302937; --mid:#624356; --glow:#bf7483; --mist:#f4c9d4}
+.tone-night {--base:#242336; --mid:#35446a; --glow:#828bcd; --mist:#c2caff}
+.tone-sky {--base:#1f293f; --mid:#325991; --glow:#8fcefa; --mist:#c9e6ff}
+.tone-honey {--base:#3c2923; --mid:#a4552c; --glow:#e8a34c; --mist:#ffd9aa}
+.tone-terra {--base:#2b292a; --mid:#4c5349; --glow:#998467; --mist:#dbd4bf}
+.tone-teal {--base:#152d39; --mid:#356772; --glow:#91cdba; --mist:#b0dcd2}
+.tone-leaf {--base:#273326; --mid:#3c5030; --glow:#8a9e51; --mist:#dbeabf}
+.tone-berry {--base:#492237; --mid:#8c425b; --glow:#f59b83; --mist:#f0bbbe}
+.tone-violet {--base:#231e3f; --mid:#51417a; --glow:#998ad5; --mist:#d4c6ff}
+.tone-ember {--base:#2c1f23; --mid:#633535; --glow:#ac4923; --mist:#ffc4a0}
+.tone-lake {--base:#253943; --mid:#336163; --glow:#7fa384; --mist:#c6e7c2}
+.headline .sub {display:block}
+.plain-cover .canvas,.service-cover .canvas {height:80px}
+.plain-cover .headline,.service-cover .headline {top:27px}
+.wheel .headline {font-size:20px; top:29px; letter-spacing:-.03em}
+.period:not(.concert) .canvas time {position:absolute; right:21px; top:30px; font-weight:500; color:#f6f0f2c0; font-size:18px; letter-spacing:-.03em}
+.service-cover .headline {left:68px}
+.service-cover .canvas img {left:16px; top:20px; width:40px}
+.flight-cover .canvas,.record-cover .canvas,.table-cover .canvas,.moon-cover .canvas {height:187px}
+.boarding {display:flex; align-items:center; justify-content:space-between; position:absolute; width:240px; height:130px; top:75px; left:41px; background:#f7f5ef; color:#141d2e; border-radius:18px; padding:16px 18px 70px; transform:rotate(-5deg); font-weight:600}
+.boarding .route {font-size:23px; font-weight:800; letter-spacing:-.06em}
+.barcode {position:absolute; top:64px; left:18px; width:204px; height:38px; background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 6px,currentColor 6px 7px, transparent 7px 10px,currentColor 10px 15px,transparent 15px 17px,currentColor 17px 18px,transparent 18px 21px)}
+.disc {position:absolute; top:61px; left:55px; border-radius:50%; width:210px; height:210px; display:grid; place-items:center; background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 1px 3px),conic-gradient(#101010,#433d36 13%,#121212 26%,#191919 48%,#504039 63%,#171717 77%,#101010);box-shadow:0 12px 30px #120e1470}
+.disc img {width:86px}
+.table-cover .mug-photo {left:141px; top:62px; width:158px; border-radius:18px; transform:rotate(6deg)}
+.postcard {position:absolute; top:86px; left:25px; padding:15px; border-radius:15px; background:#ffeddf; color:#622c40; height:130px; width:146px; white-space:pre-line; transform:rotate(-6deg); font-weight:600; line-height:1.35; letter-spacing:-.03em}
+.postcard::first-line {font-size:28px; font-weight:700}
+.moon-cover .moon {width:220px; left:69px; top:42px}
+#morning:not(.tone-dawn) {background:radial-gradient(ellipse 85% 50% at 82% 55%,var(--mist),transparent 90%),linear-gradient(165deg,var(--base),var(--mid) 30%, var(--mist) 70%, #f8f2ef 100%)}
+.greeting {height:calc(50% - 176px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.day.compact-day .greeting {height:21%; top:4%}
+.day:not(.compact-day) .greeting {height:180px}
+
+.memory-brand {width:149px; height:auto}
+.note .kicker,.note .source,.note .note-link {display:block; color:#655d67; font-size:12px; line-height:16px; margin-bottom:4px}
+.note .kicker,.note .source {opacity:.68}
+.note .source,.note .note-link {margin:12px 0 0}
+.note .note-link {font-weight:650; color:#5139a1}
+.note .note-title {display:block; font-size:19px; line-height:22px; letter-spacing:-.043em; font-weight:700; white-space:pre-line}
+.note .caption {display:block; margin-top:7px; color:#655d67; font-size:13.6px; line-height:18px; white-space:pre-line}
+.agenda .note-title {font-size:33px; line-height:37px; letter-spacing:-.02em}
+.agenda .caption {letter-spacing:-.035em; font-size:13.3px; line-height:19px}
+.thought .note-title {font-size:18px; line-height:21px}
+.from-quote .note-title {font-size:16px; line-height:18.5px}
+.from-quote .kicker {font-size:11px}
+.thought img {width:38px; height:38px; margin-bottom:10px}
+.thought .caption {margin:3px 0 0; font-size:12.5px}
+.thought.from-music, .thought.from-film {padding-right:21px}
+.miniatures .thought {top:182px}
+.miniatures .thought img {float:left; margin:0 10px 6px 0; width:32px; height:32px}
+.miniatures .thought .kicker {font-size:11px}
+.miniatures .hotel-note {top:136px}
+.miniatures .hotel-note .caption {margin-top:10px}
+.miniatures .agenda .caption {line-height:20px; font-size:13.8px}
+.gift .feature-art {margin:-16px -16px 14px; height:122px}
+.feature-art {display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; background:radial-gradient(ellipse at 70% 86%,var(--glow,#d0a194),var(--base,#271e28))}
+.feature-art img {width:100%; height:100%; object-fit:cover}
+.art-music img,.art-kinopoisk img {width:84px; height:84px}
+.art-flight {background:linear-gradient(140deg,#d9e8ff,#80acdd); font-size:24px; font-weight:750; letter-spacing:-.04em; color:#142443}
+.route-line {width:34px; margin:0 9px; border-bottom:2px dotted #354666}
+.art-cinema {background:#30283b}
+.art-cinema img {width:45%; height:auto; position:absolute}
+.art-cinema img:first-child {left:4%}
+.art-cinema img:nth-child(2) {right:4%}
+.art-cinema img:last-child {width:52%}
+.feature-art.art-shakshuka img,.feature-art.art-coast img {transform:scale(1.25) rotate(-4deg)}
+.feature-art.art-moon img {width:140px; height:140px}
+.art-garden {background:radial-gradient(ellipse at 68% 0%,#d1e693,#6d994d 66%,#386952)}
+.petals {width:34px; height:34px; border-radius:50%; background:#ffbe28;box-shadow:0 -28px #fff9e6,20px -20px #fff9e6,28px 0 #fff9e6,20px 20px #fff9e6,0 28px #fff9e6,-20px 20px #fff9e6,-28px 0 #fff9e6,-20px -20px #fff9e6}
+.day-links {position:absolute; left:24px; right:24px; bottom:25px; display:flex; justify-content:space-between}
+.day-links button,.week-journal button {height:46px; color:#513e4d; letter-spacing:-.025em; font-weight:650; font-size:17px}
+.week-journal {position:relative; padding:24px 24px 26px; background:#f6f1f3; color:#211d25; min-height:var(--day-height,0); border-radius:30px 30px 0 0}
+.week-journal h2 {margin:0 0 20px; font-weight:700; font-size:28px; letter-spacing:-.04em; outline:0}
+.week-journal .back-to-month {display:block; margin:20px auto 0}
+.journal-items {display:grid; gap:12px}
+.journal-card {position:relative; padding:19px 20px; border-radius:24px; background:#fff; overflow:hidden; box-shadow:0 4px 16px #47334109}
+.journal-card span {display:block; white-space:pre-line}
+.journal-card .kicker {font-size:13px; font-weight:500; color:#766b77; margin-bottom:7px; letter-spacing:-.02em}
+.journal-card .note-title {font-size:22px; line-height:1.14; letter-spacing:-.037em; font-weight:690}
+.journal-card .caption {color:#625868; font-size:15px; line-height:1.35; letter-spacing:-.015em; margin-top:8px}
+.journal-card > img {float:right; margin:3px 0 0 8px; width:58px; border-radius:14px}
+.journal-card.observation {background:var(--mist,#ead6dc)}
+.observation .feature-art {margin-top:16px; display:flex; height:96px; border-radius:12px}
+.observation .feature-art img {width:34%; position:static}
+.observation img.coast {float:none; width:100px; margin-top:12px}
