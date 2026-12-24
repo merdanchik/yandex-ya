@@ -84,8 +84,24 @@
 #weeks [data-phase=past].daily-cover:has(+ .daily-cover) .canvas {border-bottom-left-radius:7px; border-bottom-right-radius:7px}
 #weeks [data-phase=past].daily-cover + [data-phase=past].daily-cover {margin-top:-4px}
 #weeks [data-phase=past].daily-cover + [data-phase=past].daily-cover .canvas {border-top-left-radius:7px; border-top-right-radius:7px}
-#weeks .month.this-week .today {grid-row:span 3; margin-block:11px}
-#weeks.tight .this-week .today {margin-block:7px}
+/* Plan covers can grow without compressing the surrounding days. */
+#weeks {--row-gap:9px; --today-gap:11px; --bar:0px; --hero:clamp(210px,calc(var(--week-height)*.30),286px)}
+#phone:not(.compact) #weeks {--bar:calc(54px * 430 / 402)}
+#weeks.tight {--row-gap:7px; --today-gap:7px}
+#weeks .month:is(.this-week,.this-week ~ .month) {
+  display:flex; flex-direction:column; height:auto; gap:var(--row-gap);
+}
+#weeks .this-week .period[data-phase=past] {
+  /* Two complete recent entries between the sticky heading and today's cover. */
+  height:calc((var(--week-height) - var(--bar) - var(--hero))/4 - (54px + 3*var(--row-gap) + var(--today-gap))/2);
+}
+#weeks .month.this-week .today {height:var(--hero); margin-block:var(--today-gap)}
+#weeks .period[data-phase=future] {height:clamp(76px,calc(var(--week-height)*.10),98px)}
+#weeks [data-phase=future]:not(.daily-cover) {height:208px}
+#weeks [data-phase=future].has-plan {height:154px}
+#weeks.tight [data-phase=future].has-plan {height:144px}
+#weeks [data-phase=future].stack-cover .canvas time {top:32px; right:20px; color:white}
+#weeks [data-phase=future].stack-cover .miniatures {top:calc(100% - 222px)}
 #weeks .today .dates {color:#ffbcb3; gap:7px}
 #weeks .today .number {
   align-self:center; display:grid; place-items:center; width:39px; height:39px;
@@ -353,6 +369,46 @@
 .keepsake .free-plan {width:100%; font-size:14px; font-weight:500; color:#716776; margin:3px 0 -10px}
 .keepsake button:active {opacity:.7}
 .greeting .heading-line {display:block; width:max-content; margin-inline:auto}
+
+/* A fragment of the real note and its companion image or ticket. */
+#weeks .has-plan .canvas {
+  display:block; padding:16px 21px 0;
+  background:radial-gradient(ellipse 96% 150% at 82% 127%,var(--glow),var(--mid) 56%,var(--base));
+}
+.has-plan .canvas .headline {position:absolute; left:21px; top:16px; max-width:280px}
+.has-plan .canvas:has(time) .headline {max-width:210px}
+.has-plan .canvas .byline {position:absolute; left:21px; top:42px; color:#fffC}
+#weeks .period.has-plan .canvas time {top:27px; color:#ffffffe6}
+.plan-fan {position:absolute; inset:auto 0 0; height:80px; pointer-events:none; text-align:left}
+#weeks.tight .plan-fan {height:73px}
+.plan-fan > *,.museum-pass {
+  position:absolute; border-radius:15px; box-shadow:0 3px 14px #15132021;
+  letter-spacing:-.03em; overflow:hidden;
+}
+.plan-paper {
+  top:10px; left:21px; width:162px; min-height:102px; padding:15px 19px 14px 14px;
+  transform:rotate(-5deg); background:#fffdfa; color:#211d21;
+  font-size:14px; font-weight:630; line-height:1.16;
+}
+.excerpt {display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.plan-fan .feature-art,.plan-fan .date-slip {width:134px; height:102px; top:0; right:17px; transform:rotate(5deg)}
+.plan-fan .feature-art img {object-position:center 55%}
+.plan-fan :is(.art-music,.art-kinopoisk) img {width:50px; height:50px; margin-bottom:22px}
+.plan-fan .petals {transform:translateY(-10px) scale(.67)}
+.date-slip,.museum-pass {display:block; padding:13px 14px; background:#fff; color:#19171c}
+.slip-date {display:block; color:#7e747a; font-size:12px; font-weight:480; margin-bottom:5px}
+.slip-value {display:block; font-size:16px; line-height:1.05; font-weight:670; text-transform:capitalize}
+.rail-line {display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:17px; font-weight:720}
+.rail-pass .barcode {top:60px; left:14px; width:calc(100% - 28px); height:22px}
+.keepsake .rail-pass {position:relative; margin:-22px -24px 18px; padding:24px; background:#f6f1e8}
+.keepsake .slip-date {font-size:16px; margin-bottom:8px}
+.keepsake .rail-line {font-size:30px}
+.keepsake .rail-pass .barcode {display:block; position:static; width:100%; height:38px; margin-top:17px}
+.museum-pass {width:165px; left:22px; top:89px; height:148px; transform:rotate(-5deg); text-align:left}
+.museum-pass .slip-value {text-transform:none; font-size:17px}
+#weeks .moon-cover .moon {left:113px; top:40px}
+#weeks .stack-cover.premiere .miniatures .gift {z-index:5}
+#weeks .stack-cover.premiere .miniatures .gift .feature-art img {width:57px; height:57px; margin-bottom:21px}
 
 /* This layer lives only during a week transition. The real cards sit above it. */
 .opening-cover.period, .opening-gradient {
