@@ -105,6 +105,25 @@ jobs:
               await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
               await p.waitForTimeout(150);
               if(width===390) await capture('future');
+              const monday=p.locator('[data-go="day-2026-04-27"]');
+              await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
+              await p.waitForTimeout(200);
+              await capture('april27x'+width);
+              const tiles=await p.locator('#weeks .kind-open .canvas, #weeks .canvas.proposed').evaluateAll(nodes=>nodes.map(el=>{
+                const css=getComputedStyle(el);
+                return {free:el.classList.contains('tile-open'),shadow:css.boxShadow,outline:css.outlineStyle,border:css.borderWidth,fill:css.backgroundColor,image:css.backgroundImage};
+              }));
+              assert.ok(tiles.some(tile=>tile.free)&&tiles.some(tile=>!tile.free));
+              for(const tile of tiles) {
+                assert.equal(tile.shadow,'none');
+                assert.equal(tile.outline,'none');
+                assert.equal(tile.border,'0px');
+                if(tile.free) {
+                  assert.equal(tile.image,'none');
+                  assert.equal(tile.fill,'rgba(0, 0, 0, 0)');
+                } else assert.ok(tile.image.includes('gradient'));
+              }
+              console.log('Checked styles',width,tiles.length);
               await click('.jump-today','weeks',850);
               if(width===390) {
                 await p.locator('#weeks').evaluate(el=>el.scrollBy(0,-el.clientHeight));
