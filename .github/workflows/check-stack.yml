@@ -91,7 +91,7 @@ jobs:
                 };
               });
               console.log('Widget',width,JSON.stringify(widget));
-              await capture('home'+width);
+              if (width===390) await capture('home'+width);
               assert.equal(widget.same,true);
               assert.equal(await p.locator('#weeks.stacked').count(),1);
               assert.equal(widget.visible,4);
@@ -120,6 +120,7 @@ jobs:
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               await capture('week'+width);
+              assert.equal(await p.locator('link[href="stack.css?v=3"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
                 for(const card of document.querySelectorAll('#weeks .period')) {
@@ -129,7 +130,7 @@ jobs:
                   const fold=card.querySelector('.canvas').getBoundingClientRect();
                   const art=card.querySelector('.tile-art')?.getBoundingClientRect();
                   if(head.top<r.top-1 || head.bottom>r.bottom+1 || head.right>r.right+1 || (sub&&(head.bottom>sub.top+1 || sub.bottom>r.bottom+1)))failures.push([link.dataset.go,'bounds']);
-                  if(art&&head.right>art.left+10&&head.bottom>art.top+1)failures.push([link.dataset.go,'art']);
+                  if(art&&head.right>art.left&&head.bottom>art.top+1)failures.push([link.dataset.go,'art']);
                   const next=card.nextElementSibling;
                   if(next){
                     const delta=next.getBoundingClientRect().top-r.bottom;
