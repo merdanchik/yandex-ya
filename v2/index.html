@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Интерактивный прототип. Яндекс Я, Память, Предложения и Недели.">
+  <title>Яндекс Я</title>
+  <link rel="icon" type="image/png" href="../assets/home-App3.png">
+  <link rel="stylesheet" href="../style.css?v=2">
+  <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="calendar.css">
+  <script defer src="../motion.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <article id="phone" aria-label="Яндекс Я">
+      <section id="home" class="screen" aria-label="Главная">
+        <button class="face" data-go="memory" aria-label="Яндекс Я. Открыть память">
+          <span class="home-title" data-track="1935">Яндекс Я</span>
+          <span class="people">
+            <img src="../assets/home-Av0.png" alt="">
+            <img src="../assets/home-Av1.png" alt="">
+          </span>
+          <span class="eye-area"><span id="eyes"></span></span>
+        </button>
+        <div class="widgets">
+          <button class="calendar" data-track="2179" data-go="weeks">
+            <strong>Недели</strong>
+            <img src="../assets/home-Option.png" width="12" height="12" alt="">
+            <small>Концерт</small>
+            <time>19:00</time>
+            <span class="ruler"></span>
+          </button>
+          <button class="apps" data-track="2221" data-go="memory" aria-label="Приложения. Открыть память">
+            <img src="../assets/home-App0.png" alt=""><img src="../assets/home-App1.png" alt="">
+            <img src="../assets/home-App2.png" alt=""><img src="../assets/home-App3.png" alt="">
+          </button>
+        </div>
+        <div class="home-dock">
+          <img class="tool left" src="../assets/home-Tool.png" alt="">
+          <img class="tool right" src="../assets/home-Tool.png" alt="">
+          <img class="symbols" src="../assets/home-Tools.png" alt="">
+          <button class="pill" data-go="memory" aria-label="Открыть память">
+            <img data-track="2229" src="../assets/home-Glow.png" alt="" width="86" height="56">
+          </button>
+        </div>
+      </section>
+
+      <section id="memory" class="screen" hidden aria-label="Память">
+        <div class="scroll" tabindex="-1">
+          <div class="space">
+            <button class="space-title" data-go="home" aria-label="Яндекс Я. На главную">Яндекс Я</button>
+            <h1>Твое личное<br>пространство</h1>
+            <div class="matrix-area">
+              <button class="bands" data-go="suggestions" aria-label="Показать предложения"></button>
+            </div>
+            <div class="sources">
+              <img src="../assets/memory-Assistant.png" width="128" height="128" alt="">
+              <div data-track="1816"><img src="../assets/memory-Exclude.png" width="68" height="68" alt=""></div>
+              <div>+</div>
+            </div>
+            <div class="dock" data-center="suggestions"></div>
+          </div>
+          <div class="suggestions grid-bg">
+            <button class="close" data-go="memory" aria-label="Вернуться в память"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
+            <div class="offers">
+              <button class="offer plan" data-go="weeks">
+                <strong>Проанализировал новые сигналы<br>в памяти и уже составил планы на неделю</strong>
+                <span>Шакшука на выходные, концерт и кино на вечер уже в календаре</span>
+                <span class="cta">Посмотреть Недели</span>
+              </button>
+              <button class="offer" data-go="setup">
+                <strong><img src="../assets/memory-ArtworkHealth.png" width="44" height="44" alt="">Ты уже три недели не пользуешься Книгами</strong>
+                <span>До конца подписки ещё месяц. Хочешь заменить их на другой сервис без доплаты?</span>
+                <span class="cta">Настрой</span>
+              </button>
+              <button class="offer" data-go="setup">
+                <strong>Нашел подписку Иви в почте, подключить контекст Иви к памяти?</strong>
+                <span>До конца подписки ещё месяц. Хочешь заменить их на другой сервис без доплаты?</span>
+                <span class="cta">Настрой</span>
+              </button>
+            </div>
+            <div class="dock shade" data-center="memory"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="weeks" class="screen edition" aria-label="Недели" hidden>
+        <div class="paper-size">
+          <div class="month">
+            <header>
+              <h1>Март</h1>
+              <button class="collapse" data-go="back" aria-label="Закрыть календарь"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+            </header>
+            <div class="period hotel">
+              <button class="entry" aria-expanded="false">
+                <span class="dates split"><span>23 фев</span><span>– 1 мар</span></span>
+                <span class="canvas">
+                  <strong class="headline">Отель ближе к морю</strong>
+                  <span class="summary">Из двух вариантов к пляжу ближе тот, у которого выход к набережной.</span>
+                </span>
+              </button>
+              <button class="pass" data-go="ticket">Посмотреть билет</button>
+            </div>
+            <div class="period recipe">
+              <button class="entry" aria-expanded="false">
+                <span class="dates"><span>2–8</span><small>марта</small></span>
+                <span class="canvas">
+                  <img class="lilac" src="assets/lilac.png" alt="">
+                  <span class="recipe-note"><b>Томаты и перец</b><span>из сохранённого</span></span>
+                  <img class="dish" src="assets/shakshuka.png" alt="Шакшука">
+                  <strong class="headline">Шакшука<span>на выходные</span></strong>
+                </span>
+              </button>
+            </div>
+            <div class="period today">
+              <button class="entry" data-go="morning" aria-label="9–15 марта. Доброе утро. Открыть обзор 14 марта">
+                <span class="dates" aria-current="date"><span>9–15</span><small>марта</small></span>
+                <span class="canvas">
+                  <img class="blush" src="assets/blush.png" alt="">
+                  <img class="rose" src="assets/rose.png" alt="">
+                  <img class="peach" src="assets/peach.png" alt="">
+                  <strong class="headline">Доброе<br>утро</strong>
+                  <span class="miniatures" aria-hidden="true"></span>
+                </span>
+              </button>
+            </div>
+            <div class="period concert">
+              <button class="entry" aria-expanded="false">
+                <span class="dates"><span>16–22</span><small>марта</small></span>
+                <span class="canvas"><strong class="headline">Концерт</strong><time datetime="19:00">19:00</time></span>
+              </button>
+            </div>
+            <div class="period cinema">
+              <button class="entry" aria-expanded="false">
+                <span class="dates"><span>23–29</span><small>марта</small></span>
+                <span class="canvas">
+                  <img class="plum" src="assets/plum.png" alt="">
+                  <strong class="headline">Кино на вечер</strong>
+                  <img class="still cafe" src="assets/cafe.png" alt="Кафе">
+                  <img class="still city" src="assets/city.png" alt="Ночной город">
+                  <img class="still coast" src="assets/coast.png" alt="Побережье">
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="morning" class="screen edition" hidden aria-label="Утро 14 марта">
+        <div class="paper-size">
+          <div class="day">
+            <div class="greeting"><time datetime="2026-03-14">14 марта</time><h1>Доброе<br>утро</h1></div>
+            <div class="notes">
+              <article class="note thought">
+                <small>Из твоей заметки</small>
+                <h2>Успех Amazon — это функция от того, сколько гипотез ...</h2>
+              </article>
+              <article class="note gift">
+                <img src="assets/mug.png" alt="Керамическая кружка" width="185" height="122">
+                <h2>Подарок для Эммы</h2>
+                <p>День рождения 23 января. Кружка из сохранённого.</p>
+              </article>
+              <article class="note hotel-note">
+                <h2>Отель ближе<br>к морю</h2>
+                <p>Из двух вариантов к пляжу ближе тот, у которого выход к набережной.</p>
+                <small>Разговор</small>
+              </article>
+              <button class="note agenda" data-go="back" aria-label="Сегодня, 14 марта. Вернуться в календарь">
+                <small>14 марта</small><strong>Сегодня</strong>
+                <span>11:00 · Показ макетов<br>19:30 · Кино с Дашей</span>
+              </button>
+            </div>
+            <button class="back-to-month" data-go="back">Календарь</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="ticket" class="screen" hidden aria-label="Билет">
+        <h1>Путешествие<span>Из Нью Йорка<br>в Сан Франциско</span></h1>
+        <div class="matrix-area">
+          <div class="board" role="img" aria-label="Вылет в 11:00, NYC — SFO">
+            <div class="clock">
+              <img src="../assets/ticket-1.png" style="width:34.4px" alt="">
+              <img src="../assets/ticket-1.png" style="width:34.4px" alt="">
+              <img src="../assets/ticket-Blink.png" style="width:17.2px" data-track="1754" alt="">
+              <img src="../assets/ticket-0.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-0.png" style="width:51.6px" alt="">
+            </div>
+            <div class="nyc">
+              <img src="../assets/ticket-N.png" width="86" alt="">
+              <img src="../assets/ticket-Y.png" width="86" alt="">
+              <img src="../assets/ticket-C.png" width="86" alt="">
+            </div>
+            <div class="sfo">
+              <img src="../assets/ticket-S.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-F.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-O.png" style="width:68.8px" alt="">
+            </div>
+          </div>
+        </div>
+        <div class="airlines">
+          <span><img src="../assets/ticket-AmericanEagle.png" width="58" height="56" alt="American Airlines"></span>
+          <span data-track="1777"><img src="../assets/ticket-LatamRibbon.png" width="36" height="56" alt="LATAM"></span>
+          <span><img src="../assets/ticket-LufthansaCrane.png" width="79" height="35" alt="Lufthansa"></span>
+        </div>
+        <div class="dock" data-center="back"></div>
+      </section>
+
+      <section id="setup" class="screen grid-bg" hidden aria-label="Настрой">
+        <h1>Настрой</h1>
+        <button class="collapse" data-go="back" aria-label="Закрыть Настрой"><img src="../assets/setup-Expand.png" width="19" height="12" alt=""></button>
+        <button class="orbit" aria-label="Повторить анимацию"></button>
+        <div class="edit-dock">
+          <button data-go="back" aria-label="Вернуться к предложению"><img src="../assets/setup-Action.png" alt="" width="22" height="22"></button>
+          <span>Edite</span>
+          <span><img src="../assets/setup-Action1.png" alt="" width="22" height="22"></span>
+        </div>
+      </section>
+    </article>
+    <div role="status" class="sr-only"></div>
+  </main>
+</body>
+</html>

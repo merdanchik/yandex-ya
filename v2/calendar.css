@@ -1,0 +1,141 @@
+/* The week list uses the 430 × 932 design inside the original 402px viewport. */
+@font-face {
+  font-family:CalendarInter;
+  src:url("assets/InterVariable.woff2") format("woff2");
+  font-style:normal; font-weight:100 900; font-display:swap;
+}
+.edition {
+  inset:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:none; font-family:CalendarInter,-apple-system,Arial,sans-serif;
+  font-optical-sizing:none; background:#121116; color:#f6f0f2;
+}
+.edition::-webkit-scrollbar {display:none}
+.edition .paper-size {width:430px; zoom:0.93488372; margin-inline:auto}
+#phone.on-paper {border-radius:min(31px,var(--radius))}
+#weeks .month {padding:16px 12px 14px 10px; display:grid; gap:10px}
+.month header {position:relative; height:46px; padding:1px 8px 0}
+#weeks h1 {position:static; font-size:33px; line-height:1.1; font-weight:800; letter-spacing:-.03em}
+#weeks .collapse {top:-2px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+.period {position:relative}
+.period .entry {
+  display:grid; grid-template-columns:78px 320px; gap:10px;
+  align-items:start; border-radius:30px; width:100%;
+}
+.entry:focus-visible {outline:none}
+.entry:focus-visible .canvas {outline:2px solid #f5cad7; outline-offset:-3px}
+.entry .dates {
+  padding-top:23px; display:flex; flex-direction:column; gap:1px;
+  text-align:center; font-size:16px; font-weight:400; line-height:19px;
+  letter-spacing:-.02em; color:rgb(246 240 242 / .70);
+}
+.dates small {font-size:13px; line-height:14.3px; letter-spacing:-.02em; color:rgb(246 240 242 / .54)}
+.entry .split {padding-top:20px}
+.entry .dates[aria-current] {padding-top:26px; color:rgb(245 202 215 / .91)}
+.dates[aria-current] small {color:rgb(245 202 215 / .76)}
+.cinema .dates {padding-top:24px}
+.canvas {
+  display:block; position:relative; overflow:hidden; isolation:isolate; border-radius:30px;
+  transition:height .44s cubic-bezier(.22,.74,.18,1);
+}
+.canvas > img {position:absolute; pointer-events:none; top:0; left:0}
+.headline {
+  position:absolute; top:20px; left:23px;
+  font-size:23px; line-height:1.1; font-weight:700; letter-spacing:-.02em;
+}
+.hotel .canvas {height:78px; background:radial-gradient(ellipse 96% 183% at 98% 122%,#506581,#404c68 27%,#30334f 54%,#29252d)}
+.hotel .headline {top:26px}
+.hotel .summary {
+  position:absolute; left:23px; top:67px; right:23px; visibility:hidden; opacity:0;
+  font-size:17px; line-height:1.28; letter-spacing:-.02em; color:#f6f0f2cb;
+  transition:opacity .2s, visibility .2s;
+}
+.hotel [aria-expanded=true] .canvas {height:217px}
+.hotel [aria-expanded=true] .summary {visibility:visible; opacity:1; transition-delay:.11s}
+.hotel .pass {
+  display:none; position:absolute; left:111px; bottom:19px; border-radius:24px;
+  padding:12px 17px; font-weight:600; font-size:15px; background:#ffffff20;
+}
+.hotel [aria-expanded=true] + .pass {display:block}
+.recipe .canvas {
+  height:188px; background:radial-gradient(ellipse 93% 122% at 78% 108%,#d9846f,#a25e5f 29%,#864b57 43.5%,#6a384f 58%,#4c2e41 79%,#2e2333);
+}
+.recipe .headline {top:19px}
+.recipe .headline span {display:block; opacity:.6; margin-top:-1px}
+.recipe-note {
+  position:absolute; left:21px; top:116px; width:135px; height:76px;
+  background:#f1e5de; color:#594c53; border-radius:15.8px; padding-top:12.67px;
+  transform-origin:top left; transform:rotate(-5deg); text-align:center;
+  font-size:12.67px; line-height:16.9px; letter-spacing:-.02em;
+}
+.recipe-note span {display:block; margin-top:4.2px; font-size:10.56px; line-height:14.78px; color:#675862; font-weight:500}
+.recipe .dish {left:145.39px; top:84.42px; width:157.62px; height:103.58px}
+.recipe-note, .dish, .still, .concert time {transition:transform .44s cubic-bezier(.22,.74,.18,1)}
+.recipe [aria-expanded=true] .canvas {height:344px}
+.recipe [aria-expanded=true] .dish {transform:translate(-68px,57px) rotate(1deg) scale(1.7)}
+.recipe [aria-expanded=true] .recipe-note {z-index:1; transform:translate(1px,116px) rotate(-5deg) scale(1.2)}
+.today .canvas {
+  height:266px;
+  background:radial-gradient(ellipse 110% 113% at 83% 104%,#edb0b1,#e68c8f 30%,#de686c 60%,#b7545c 70%,#8f404c 80%,#672c3c 90%,#3f172c);
+}
+.today .headline {top:20px; left:22px; font-size:37px; line-height:35px; letter-spacing:-.04em}
+.today .peach {left:108px}
+.miniatures {position:absolute; inset:0; pointer-events:none}
+.concert .canvas {height:80px; background:radial-gradient(ellipse 90% 180% at 83% 150%,#73626d,#5b4854 27%,#442d3c 54%,#322d35)}
+.concert .headline {top:27px}
+.concert time {position:absolute; right:23px; top:29.5px; font-size:19px; line-height:1.1; font-weight:500; letter-spacing:-.02em; opacity:.7; transform-origin:right top}
+.concert [aria-expanded=true] .canvas {height:184px}
+.concert [aria-expanded=true] time {transform:translateY(45px) scale(3.88); letter-spacing:-.06em; font-weight:400; opacity:.93}
+.cinema .canvas {height:194px; background:radial-gradient(ellipse 82% 130% at 54% 117%,#b1c2ea,#909fc8 17%,#707ca6 34%,#4f5984 51%,#2e3562 68%,#232134)}
+.cinema .still {width:117.24px; height:87.64px}
+.cinema .cafe {left:17.71px; top:78.07px}
+.cinema .city {left:192.21px; top:77.71px}
+.cinema .coast {left:93.34px; top:66.51px; width:130.07px; height:94.38px}
+.cinema [aria-expanded=true] .canvas {height:342px}
+.cinema [aria-expanded=true] .coast {transform:translate(1px,66px) scale(1.8)}
+.cinema [aria-expanded=true] .city {transform:translate(-8px,-15px) rotate(3deg) scale(1.22)}
+.cinema [aria-expanded=true] .cafe {transform:translate(12px,151px) rotate(-1deg) scale(1.27)}
+@media (hover:hover) {
+  .entry:hover .canvas {filter:brightness(1.075)}
+  #weeks .collapse:hover {opacity:1}
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition * {transition:none!important}
+}
+
+/* One set of paper notes, shown at two scales in the calendar and daily view. */
+#morning {
+  background:#e6dfe5 url(assets/morning-glow.png) 50% 50% / 100% 100% no-repeat;
+  background-image:url(assets/morning-glow.png),linear-gradient(#e6e1e6,#e4dce6 25%,#e3d1da 50%,#e9e3e8 83%,#eae8ea);
+  background-size:100% 100%;
+}
+.day {height:var(--day-height,932px); position:relative; overflow:hidden; color:white}
+.greeting {position:absolute; left:0; width:100%; top:calc(50% - 365px); text-align:center}
+.greeting time {display:block; text-transform:uppercase; font-weight:650; font-size:18px; letter-spacing:1px; line-height:20px}
+.greeting h1 {position:static; font-size:86px; line-height:.93; letter-spacing:-.058em; font-weight:400; margin-top:5px}
+.notes {position:absolute; inset:50% 0 auto; transform:translateY(-466px)}
+.note {
+  display:block; position:absolute; box-sizing:border-box; width:185px; padding:16px;
+  overflow:hidden; background:#fefefe; color:#17151a; text-align:left;
+  border-radius:20px; box-shadow:inset 0 0 0 1px #ddd6de,0 5px 16px #655d6714;
+  font-size:14px; font-weight:500; line-height:20px; letter-spacing:-.02em;
+  transform-origin:top left; transform:rotate(var(--angle)) scale(var(--size,1));
+}
+.note small {display:block; color:#655d67; opacity:.5; font-size:12px; line-height:16px; margin-bottom:4px}
+.note h2,.note strong {display:block; font-size:20px; line-height:24px; letter-spacing:-.034em; font-weight:700; margin:0}
+.note p,.note span {display:block; margin:8px 0 0; color:#655d67}
+.thought {--angle:-3.8deg; top:296px; left:49px; z-index:1}
+.gift {--angle:5deg; top:347px; left:230px; z-index:2}
+.gift img {margin:-16px -16px 16px; object-fit:cover}
+.hotel-note {--angle:-1.91deg; top:524px; left:33px; z-index:3}
+.hotel-note small {margin:12px 0 0}
+.agenda {--angle:3.9deg; top:688px; left:182px; z-index:4}
+.agenda strong {font-size:33px; letter-spacing:-.02em; line-height:37px}
+.back-to-month {position:absolute; bottom:28px; left:50%; transform:translateX(-50%); height:44px; padding:0 16px; color:#5c4756; font-weight:700; font-size:18px; letter-spacing:-.02em}
+.miniatures .hotel-note {left:44px; top:137px; --size:.6985; z-index:1}
+.miniatures .thought {left:13px; top:186px; --size:.5533; z-index:2}
+.miniatures .gift {left:168px; top:166px; --angle:6deg; --size:.7838; z-index:3}
+.miniatures .agenda {left:110px; top:176px; --angle:3deg; --size:.6718}
+.day.compact-day .greeting {top:5%}
+.day.compact-day .greeting h1 {font-size:72px}
+.day.compact-day .notes {top:27%; transform-origin:top center; transform:scale(var(--note-scale)) translateY(-284px)}
+.day.compact-day .back-to-month {bottom:1.6%}
