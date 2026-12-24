@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 75999e64f922836099fe904272e7f5a1132bffc9
+          ref: 6b6e94ee5e79e92a8ef0a949c61c2d0b396db0d1
           persist-credentials: false
       - name: Exercise the V2 candidate before deployment
         run: |
@@ -482,6 +482,9 @@ jobs:
               assert.equal(result.bad.length,0);
               await p.goto('about:blank');
               await p.goto(url+'#morning',{waitUntil:'networkidle'});
+              const directBox=await bounds();
+              console.log('F7 direct',width,JSON.stringify(directBox));
+              assert.ok(directBox.slice(2).every(n=>Math.abs(n)<1.1));
               await click('#morning .collapse','home');
               await p.goto('about:blank');
               await p.goto(url+'#morning',{waitUntil:'networkidle'});
