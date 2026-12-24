@@ -165,17 +165,18 @@
   translate:0 var(--rise);
   scale:var(--width-scale) 1;
   transform-origin:50% 0;
-  clip-path:inset(0 0 var(--cutoff) 0);
+  clip-path:inset(0 0 var(--cutoff) 0 round 0 0 var(--fold-radius) var(--fold-radius));
 }
 #weeks.stacked .period.held .remix {
   translate:0 var(--rise);
   opacity:var(--ink);
 }
 #weeks.stacked .period.held .entry :is(.dates,.canvas > *) {opacity:var(--ink)}
-#weeks.stacked .period.held .entry .canvas {
+#weeks.stacked .period.held.filled .entry .canvas,
+#weeks.stacked .period.sliver .entry .canvas {
   box-shadow:inset 0 12px 17px -17px #ffffff6b,0 -6px 15px #0007;
 }
-#weeks.stacked .period.held.kind-open .canvas {background:rgb(24 23 25 / 70%)}
+#weeks.stacked .period.sliver.kind-open .canvas {background:rgb(24 23 25 / 70%)}
 #weeks.stacked .period.sliver .remix {visibility:hidden}
 #weeks.stacked .period.sliver .entry .canvas > * {pointer-events:none}
 #weeks.stacked .period.sliver .entry .canvas {background-position:top center}

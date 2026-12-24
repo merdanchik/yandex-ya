@@ -476,38 +476,46 @@ function updateDeck() {
     if (area.top>screen.top+1 || area.bottom<=screen.top) continue;
     const rects=rows.map(row=>row.getBoundingClientRect());
     const ys=rects.map(rect=>(rect.top-screen.top)/unit);
+    // Once Sunday's top has left the viewport, none of the six rims can show.
+    if (ys[6]<=0) continue;
     const stop=Math.min(section.firstElementChild.offsetHeight,ys[6]-6*edge);
     const tops=ys.map((y,i)=>Math.max(y,stop+i*edge));
-    for (let i=0;i<6;i++) {
+    // Compute depth from the number of folds, independent of card height.
+    let depth=0;
+    for (let i=5;i>=0;i--) {
       const dy=tops[i]-ys[i];
-      if (dy<.1) continue;
+      if (dy<1) continue;
       const row=rows[i], height=rects[i].height/unit;
       const visible=Math.min(height, Math.max(edge,tops[i+1]-tops[i]));
+      depth+=(height-visible)/(height-edge);
       const nextFilled=rows[i+1].classList.contains('filled');
-      const insideGap=nextFilled ? 0 : Math.min(7,Math.max(0,visible-edge));
-      // Leave enough artwork under rounded corners, without showing through
-      // translucent suggestions or stealing the taps on the row in front.
-      const extra=nextFilled ? 27 : 0;
-      const cut=height-visible+insideGap-extra;
-      const depth=Math.min(5,dy/height);
-      updates.set(row,[dy,cut,visible,depth]);
+      // Extend the paper under the next opaque cover's corners, but never
+      // beyond that cover into a translucent suggestion or an empty day.
+      const following=i+2<rows.length ? tops[i+2]-tops[i+1] : 27;
+      const behind=nextFilled ? Math.min(27,following) : 0;
+      const gap=nextFilled ? 0 : Math.min(8,Math.max(0,visible-edge));
+      const cut=height-visible+gap-behind;
+      const radius=nextFilled ? 0 : Math.min(29,(visible-gap-edge)/2);
+      const ink=Math.max(0,Math.min(1,(visible-45)/(Math.min(height,143)-45)));
+      updates.set(row,[dy,cut,visible,depth,ink,radius]);
       if (row===todayEntry.parentElement && visible<height-1) tuckedToday=true;
     }
   }
   for(const row of pinnedRows) {
     if(updates.has(row)) continue;
     row.classList.remove('held','sliver');
-    for(const key of ['--rise','--cutoff','--width-scale','--ink']) row.style.removeProperty(key);
+    for(const key of ['--rise','--cutoff','--width-scale','--ink','--fold-radius']) row.style.removeProperty(key);
     pinnedRows.delete(row);
   }
-  for(const [row,[dy,cut,visible,depth]] of updates) {
+  for(const [row,[dy,cut,visible,depth,ink,radius]] of updates) {
     pinnedRows.add(row);
     row.classList.add('held');
     row.classList.toggle('sliver',visible<54);
     row.style.setProperty('--rise',dy.toFixed(2)+'px');
     row.style.setProperty('--cutoff',cut.toFixed(2)+'px');
     row.style.setProperty('--width-scale',(1-.029*depth).toFixed(4));
-    row.style.setProperty('--ink',Math.max(0,Math.min(1,(visible-18)/50)).toFixed(3));
+    row.style.setProperty('--ink',ink.toFixed(3));
+    row.style.setProperty('--fold-radius',radius.toFixed(2)+'px');
   }
   jump.hidden=!tuckedToday && todayBox.top>=screen.top+54 && todayBox.bottom<=screen.bottom+1;
 }
