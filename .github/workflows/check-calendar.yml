@@ -62,12 +62,14 @@ jobs:
               if(mobile)await capture('morning'+width);
               await click('.back-to-month','weeks');
               await click('.hotel .entry','weeks');
+              if(width===390) await capture('hotel');
               await click('.pass','ticket');
               await click('#ticket .dock button','weeks');
               await click('.hotel .entry','weeks');
               for(const name of ['recipe','concert','cinema']){
                 const sel='.'+name+' .entry';
                 await click(sel,'weeks');
+                if(width===390) await capture(name);
                 assert.equal(await p.locator(sel).getAttribute('aria-expanded'),'true');
                 await click(sel,'weeks');
               }
@@ -78,7 +80,7 @@ jobs:
               await click('.space .dock button','memory');
               await click('.plan','weeks');
               await click('.today .entry','morning');
-              await click('.agenda','weeks');
+              await click('#morning .agenda','weeks');
               await click('#weeks .collapse','memory');
               assert.ok(p.url().endsWith('#suggestions'));
               console.log('Passed', width, height);
