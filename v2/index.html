@@ -12,9 +12,10 @@
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
   <link rel="stylesheet" href="calendar.css?v=morning-stack1">
+  <link rel="stylesheet" href="stack.css?v=7">
   <script defer src="../motion.js"></script>
-  <script defer src="weeks.js?v=plans1"></script>
-  <script defer src="app.js?v=morning-stack1"></script>
+  <script defer src="stack-events.js?v=1"></script>
+  <script defer src="stack.js?v=7"></script>
 </head>
 <body>
   <main id="stage">
@@ -66,8 +67,8 @@
             <button class="close" data-go="memory" aria-label="Вернуться в память"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
             <div class="offers">
               <button class="offer plan" data-go="morning">
-                <strong>Сегодня в 15:00 занятие в гончарной студии</strong>
-                <span>Нашёл адрес в письме, твою заметку о ручке и фото кружки с нужной глазурью.</span>
+                <strong>Сегодня в 12:30 кофе с Арсением</strong>
+                <span>Встреча в «Аэроплане» на Садовнической. В дороге можно дочитать «Проклятую землю».</span>
                 <span class="cta">Открыть сегодня</span>
               </button>
               <button class="offer" data-go="setup">
@@ -86,7 +87,7 @@
         </div>
       </section>
 
-      <section id="weeks" class="screen edition grid-bg" aria-label="Календарь по дням" hidden>
+      <section id="weeks" class="screen edition grid-bg stacked" aria-label="Календарь по дням" hidden>
         <div class="paper-size">
           <div class="pinned">
             <button class="jump-today" hidden>Сегодня</button>
