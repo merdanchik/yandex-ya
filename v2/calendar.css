@@ -192,6 +192,7 @@
 .day.compact-day .greeting {top:5%}
 .day.compact-day .greeting h1 {font-size:calc(var(--headline-size,86px)*.82)}
 .day.compact-day .notes {top:27%; transform-origin:top center; transform:scale(var(--note-scale)) translateY(-284px)}
+.day.compact-day .agenda {top:664px}
 .day.compact-day .day-links {bottom:1.6%}
 
 /* Home and the service picker. */

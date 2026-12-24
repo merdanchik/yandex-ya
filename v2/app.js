@@ -204,7 +204,7 @@ function compactDay(fields,date) {
   return day;
 }
 function daySource(day) {
-  if (day.kind==='track') return 'Понравился трек · '+day.detail;
+  if (day.kind==='track') return 'Любимое · '+day.detail;
   if (day.pinned) return 'В планах';
   return dayInfo[day.kind][0];
 }
