@@ -60,21 +60,21 @@ jobs:
               const after=await p.locator('#weeks').evaluate(el=>el.scrollTop);
               assert.ok(Math.abs(after-before)<2);
               await click('.this-week .remix','weeks',350);
-              assert.equal(await p.locator('.this-week .idea .headline').textContent(),'Кино дома');
-              await click('.this-week .idea .entry','morning',750);
+              assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Кино дома');
+              await click('.this-week .kind-idea .entry','morning',750);
               if(mobile)await capture('idea'+width);
               await click('.add-plan','morning',360);
               await click('#morning .collapse','weeks',580);
-              assert.equal(await p.locator('.this-week .idea .byline').textContent(),'В планах');
-              await click('.this-week .idea .entry','morning',730);
+              assert.equal(await p.locator('.this-week .kind-idea .byline').textContent(),'В планах');
+              await click('.this-week .kind-idea .entry','morning',730);
               await click('.add-plan','morning',340);
               await click('.free-plan','morning',340);
               await click('.all-days','weeks',580);
-              assert.equal(await p.locator('.this-week .open .headline').textContent(),'Свободный день');
+              assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
               if(width===390)await capture('free');
               await click('.this-week .remix','weeks',350);
-              assert.equal(await p.locator('.this-week .idea .headline').textContent(),'Ярмарка керамики');
-              await click('.this-week .track .entry','morning',730);
+              assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Ярмарка керамики');
+              await click('.this-week .kind-track .entry','morning',730);
               if(width===390)await capture('track');
               await click('#morning .collapse','weeks');
               await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
@@ -85,7 +85,7 @@ jobs:
               await click('#weeks .collapse','home');
               await click('.face','memory');
               await click('.space .dock button','memory',700);
-              await click('.plan','morning');
+              await click('.offer.plan','morning');
               await click('#morning .collapse','weeks');
               await click('#weeks .collapse','memory');
               assert.ok(p.url().endsWith('#suggestions'));
@@ -94,11 +94,21 @@ jobs:
               assert.equal(await count(),7);
               await p.locator('.flight .entry').evaluate(el=>el.scrollIntoView({block:'center'}));
               await click('.flight .entry','morning',740);
-              await click('.hotel-note','ticket');
+              await click('#morning .hotel-note','ticket');
               await click('#ticket .collapse','morning');
               await click('.all-days','weeks');
               await p.emulateMedia({reducedMotion:'reduce'});
+              if(width===390)await capture('flight');
               const result=await p.evaluate(async()=>{
+                const dates=document.querySelectorAll('#weeks .month');
+                for(const week of dates){
+                  let y=week.getBoundingClientRect().top+40;
+                  for(const row of week.querySelectorAll('.entry')){
+                    const r=row.getBoundingClientRect();
+                    if(r.top<y-1)throw Error('Rows overlap '+row.dataset.go);
+                    y=r.bottom;
+                  }
+                }
                 const bad=[], days=new Set(), group=document.querySelector('#weeks');
                 for(const e of group.querySelectorAll('.entry')){
                   e.scrollIntoView({block:'center',behavior:'instant'});
@@ -106,7 +116,8 @@ jobs:
                   if(el.scrollWidth>el.clientWidth+2&&el.classList.contains('tile-plan'))bad.push([e.dataset.go,'width']);
                   const t=el.querySelector('time');
                   if(t && !e.closest('.today') && t.getBoundingClientRect().left<label.getBoundingClientRect().right)bad.push([e.dataset.go,'time']);
-                  e.click();
+                  const old=group.scrollTop;
+                  switchScreen(e.dataset.go);
                   const b=document.querySelector('.day');
                   if(document.querySelector('#morning').hidden)throw Error('day hidden');
                   days.add(b.querySelector('time').dateTime);
@@ -116,12 +127,13 @@ jobs:
                     if (r.bottom>end+2 || r.right>b.getBoundingClientRect().right+1 ||r.left<b.getBoundingClientRect().left-1)
                       bad.push([e.dataset.go,note.className,Math.round(r.bottom-end)]);
                   }
-                  await new Promise(resolve=>{addEventListener('popstate',resolve,{once:true});document.querySelector('#morning .collapse').click()});
+                  switchScreen('weeks',true,old);
                 }
                 return {count:days.size,bad};
               });
               console.log('AllDays',width,JSON.stringify(result));
               assert.equal(result.count,98);
+              assert.equal(result.bad.length,0);
               assert.deepEqual(errors,[]);
               console.log('Passed',width,height);
             } catch(e) {console.error('Failed',width,e.message,errors);await capture('failed'+width);throw e}
