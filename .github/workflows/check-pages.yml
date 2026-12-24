@@ -1,4 +1,4 @@
-name: Review public screen layouts
+name: Check published prototype
 on:
   push:
     branches: [browser-check]
@@ -18,21 +18,82 @@ jobs:
             const browser = await chromium.launch({channel:'chrome',headless:true});
             const url = "https://merdanchik.github.io/yandex-ya/";
             try {
-              const p = await browser.newPage({viewport:{width:402,height:874},reducedMotion:'reduce'});
-              const errors = [];
-              p.on('pageerror', e => errors.push(e.message));
-              const capture = async (label) => {
+              await Promise.all([[390,844],[1280,800],[360,640]].map(async ([width, height]) => {
+                const mobile = width < 600;
+                const p = await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile});
+                const errors = [];
+                const capture = async (label) => {
                   const png = await p.locator('#phone').screenshot({type:'jpeg',quality:68, timeout:5000});
                   const chunks = png.toString('base64').match(/.{1,3500}/g);
                   for (const chunk of chunks) console.log('PREVIEW:'+label+'='+chunk);
                 };
-              for(const name of ['home','memory','suggestions','weeks','ticket','setup']){
-                const response = await p.goto(url + '?screen=' + name + '#' + name, {waitUntil:'networkidle'});
-                assert.equal(response.status(),200);
-                await capture(name);
-              }
-              assert.deepEqual(errors,[]);
-              await p.close();
+                p.on("pageerror", e => errors.push(e.message));
+                p.on("response", r => {if(r.status()>=400) errors.push(r.status()+" "+r.url())});
+                p.setDefaultTimeout(5500);
+                const r = await p.goto(url, {waitUntil:'networkidle'});
+                const css = await p.locator('#weeks').evaluate(el=>getComputedStyle(el).backgroundImage);
+                assert.ok(css.includes('DotGrid.png?v=2'),css);
+                assert.equal(r.status(), 200);
+                assert.deepEqual(errors,[]);
+                const snapshot = async name => {
+                  const panel = p.locator("section:not([hidden]):not([inert])");
+                  const id = await panel.getAttribute('id');
+                  const props = await panel.evaluate(el => [el.offsetWidth,el.offsetHeight,el.querySelectorAll("img").length]);
+                  console.log(width,height,name,id,props.join(" / "));
+                  assert.equal(id,name);
+                  assert.deepEqual(errors,[]);
+                };
+                const click = async (selector, name, position) => {
+                  const el = p.locator(selector);
+                  const options = position ? {position} : {};
+                  if (mobile) await el.tap(options); else await el.click(options);
+                  await p.waitForTimeout(650);
+                  await snapshot(name);
+                };
+                await snapshot("home");
+                if (width === 390) await capture("mobile");
+                assert.equal(await p.locator("#eyes i").count(),224);
+                const broken = await p.locator("img").evaluateAll(images=>images.filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src));
+                assert.deepEqual(broken,[]);
+                await click('.face','memory');
+                await click('.space .dock button','memory');
+                assert.ok(p.url().endsWith("#suggestions"));
+                if (width === 390) await capture('mobileoffers');
+                await click('.offers button:nth-child(2)','setup');
+                await click('#setup .collapse','memory');
+                assert.ok(p.url().endsWith("#suggestions"));
+                await click('.plan','weeks');
+                await p.waitForTimeout(1550);
+                if (width === 390) await capture('mobileweeks');
+                const trip = await p.locator('.trip').boundingBox();
+                const phone = await p.locator('#phone').boundingBox();
+                assert.ok(trip.y < phone.y + phone.height - 30);
+                const x = trip.x + trip.width/2, y = trip.y + 24;
+                if (mobile) await p.touchscreen.tap(x,y); else await p.mouse.click(x,y);
+                await p.waitForTimeout(500);
+                await snapshot('ticket');
+                if (width === 390) await capture('mobileticket');
+                await click('#ticket .dock button','weeks');
+                await click('#weeks .collapse','memory');
+                await click('.suggestions .dock button','memory');
+                await click('.space-title','home');
+                await click('.calendar','weeks');
+                await p.goBack();
+                await p.waitForTimeout(510);
+                await snapshot('home');
+                await click('.apps','memory');
+                await click('.bands','memory');
+                await click('.offers button:last-child','setup');
+                await click('.edit-dock button','memory');
+                await click('.close','memory');
+                await click('.space-title','home');
+                await click('.pill','memory');
+                await p.goBack();
+                await p.waitForTimeout(450);
+                await snapshot('home');
+                console.log('Passed', width, height);
+                await p.close();
+              }));
             } finally {await browser.close()}
           })().catch(e => {console.error(e);process.exitCode=1});
           TEST
