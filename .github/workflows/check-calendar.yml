@@ -40,7 +40,6 @@ jobs:
             });
             try {
               await p.goto(url,{waitUntil:'networkidle'});
-              await capture('home'+width);
               assert.equal(await p.locator('.home-dock,.edit-dock,.dock .speaker,.dock > img').count(),0);
               assert.equal(await p.locator('.dock > button > img').count(),3);
               await click('.calendar','morning',650);
@@ -58,7 +57,6 @@ jobs:
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
               console.log('Return confirmed',width);
               await click('.apps','memory');
-              if(width===390)await capture('settings');
               await click('.sources button','setup');
               await click('#setup .collapse','memory');
               await click('.space .collapse','home');
@@ -67,11 +65,14 @@ jobs:
               assert.equal(await p.locator('.entry').count(),98);
               assert.equal(await p.locator('.month').count(),14);
               await click('.calendar','morning',680);
-              if(width===390)await capture('today'+width);
               assert.ok(p.url().endsWith('#morning'));
               assert.ok((await p.locator('.day').innerText()).includes('15:00'));
               await click('.all-days','weeks');
-              if(width===390)await capture('week'+width);
+              await capture('week'+width);
+              assert.equal(await p.locator('#weeks [data-phase=past]').count(),54);
+              assert.equal(await p.locator('#weeks [data-phase=today]').count(),1);
+              assert.equal(await p.locator('#weeks [data-phase=future]').count(),43);
+              assert.deepEqual(await p.locator('.relative-day').allTextContents(),['Вчера','Сегодня','Завтра']);
               const n=await count();
               console.log('Visible',width,n);
               assert.equal(n,7);
@@ -83,10 +84,11 @@ jobs:
               await click('.this-week .remix','weeks',350);
               assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Кино дома');
               await click('.this-week .kind-idea .entry','morning',750);
-              if(mobile)await capture('idea'+width);
               await click('.add-plan','morning',360);
               await click('#morning .collapse','weeks',580);
               await p.reload({waitUntil:'networkidle'});
+              assert.equal(await p.locator('.this-week [data-phase=future] .proposed').count(),0);
+              if(width===390) await capture('accepted');
               assert.equal(await p.locator('.this-week .kind-idea .byline').textContent(),'В планах');
               assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Кино дома');
               assert.equal(await p.locator('.this-week .remix').isVisible(),false);
@@ -95,22 +97,25 @@ jobs:
               await click('.free-plan','morning',340);
               await click('.all-days','weeks',580);
               assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
-              if(width===390)await capture('free');
               await click('.this-week .remix','weeks',350);
               assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Ярмарка керамики');
+              assert.equal(await p.locator('.this-week [data-phase=future] .proposed').count(),1);
               await click('.this-week .kind-track .entry','morning',730);
-              if(width===390)await capture('track');
               await click('#morning .collapse','weeks');
               await p.locator('#weeks').evaluate(el=>el.scrollBy(0,el.clientHeight));
               await p.waitForTimeout(150);
-              if(width===390)await capture('next');
+              if(width===390) await capture('future');
               await click('.jump-today','weeks',850);
+              if(width===390) {
+                await p.locator('#weeks').evaluate(el=>el.scrollBy(0,-el.clientHeight));
+                await p.waitForTimeout(200);
+                await capture('past');
+                await click('.jump-today','weeks',850);
+              }
               assert.equal(await count(),7);
               await click('#weeks .collapse','home');
               await click('.face','memory');
-              if(width===390)await capture('memory');
               await click('.space .dock button','memory',700);
-              if(width===390)await capture('offers');
               await click('.suggestions .dock button','memory',700);
               await click('.space .dock button','memory',700);
               await click('.offer.plan','morning');
@@ -122,12 +127,10 @@ jobs:
               assert.equal(await count(),7);
               await p.locator('.flight .entry').evaluate(el=>el.scrollIntoView({block:'center'}));
               await click('.flight .entry','morning',740);
-              if(width===360)await capture('smallFlight');
               await click('#morning .hotel-note','ticket');
               await click('#ticket .collapse','morning');
               await click('.all-days','weeks');
               await p.emulateMedia({reducedMotion:'reduce'});
-              if(width===390)await capture('flight');
               const result=await p.evaluate(async()=>{
                 const dates=document.querySelectorAll('#weeks .month');
                 for(const week of dates){
@@ -149,7 +152,10 @@ jobs:
                   switchScreen(e.dataset.go);
                   const b=document.querySelector('.day');
                   if(document.querySelector('#morning').hidden)throw Error('day hidden');
-                  days.add(b.querySelector('time').dateTime);
+                  const iso=b.querySelector('time').dateTime;
+                  days.add(iso);
+                  const phase=iso<'2026-04-18'?'past':iso>'2026-04-18'?'future':'today';
+                  if(e.parentNode.dataset.phase!==phase)bad.push([iso,'phase']);
                   const end=b.querySelector('.all-days').getBoundingClientRect().top;
                   for(const note of b.querySelectorAll('.note')){
                     const r=note.getBoundingClientRect();
