@@ -24,7 +24,7 @@ jobs:
             p.on('pageerror', e=>errors.push(e.message));
             p.on('response', r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())});
             const capture=async (label)=>{
-              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:77});
+              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:78});
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
@@ -120,7 +120,7 @@ jobs:
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               await capture('week'+width);
-              assert.equal(await p.locator('link[href="stack.css?v=4"]').count(),1);
+              assert.equal(await p.locator('link[href="stack.css?v=5"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
                 for(const card of document.querySelectorAll('#weeks .period')) {
@@ -133,7 +133,7 @@ jobs:
                   if(art&&head.right>art.left&&head.bottom>art.top+1)failures.push([link.dataset.go,'art']);
                   const next=card.nextElementSibling;
                   if(next){
-                    const delta=next.getBoundingClientRect().top-r.bottom;
+                    const delta=next.getBoundingClientRect().top-card.getBoundingClientRect().bottom;
                     if(delta<-.5 || (card.matches('.filled') && next.matches('.filled') && (delta>.5||fold.bottom-r.bottom<24))) failures.push([link.dataset.go,'tuck',delta]);
                   }
                 }
@@ -165,7 +165,19 @@ jobs:
               assert.ok(a[0][2]&&b[0][2]&&Math.abs(a[0][0]-b[0][0])<2);
               assert.ok(b[1][0]>b[0][0]+5 && b[1][0]<b[0][0]+13);
               assert.ok(c[2][2]&&c[2][0]>c[1][0]);
+              const endOffset=await p.evaluate(()=>{
+                const days=document.querySelectorAll('.this-week .period');
+                return days[6].offsetTop-days[0].offsetTop - 60;
+              });
+              const tucked=await scrollSample(endOffset);
+              if(width===390) await capture('sunday');
+              console.log('Final fold',width,endOffset,JSON.stringify(tucked));
+              for(let i=0;i<6;i++) {
+                assert.ok(tucked[i][2] && tucked[i+1][0]>tucked[i][0]+5 && tucked[i+1][0]<tucked[i][0]+13);
+                assert.ok(tucked[i+1][1]>tucked[i][1]);
+              }
               const reset=await scrollSample(0);
+              assert.equal(await p.locator('#weeks .held').count(),0);
               assert.ok(reset[2][2]===false);
               await checkCenter();
               await click('.this-week .today .entry','morning',420);
