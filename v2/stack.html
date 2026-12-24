@@ -12,10 +12,10 @@
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
   <link rel="stylesheet" href="calendar.css?v=morning-stack1">
-  <link rel="stylesheet" href="stack.css?v=8">
+  <link rel="stylesheet" href="stack.css?v=9">
   <script defer src="../motion.js"></script>
   <script defer src="stack-events.js?v=1"></script>
-  <script defer src="stack.js?v=7"></script>
+  <script defer src="stack.js?v=8"></script>
 </head>
 <body>
   <main id="stage">
@@ -29,14 +29,14 @@
         <button class="return" hidden></button>
       </div>
       <section id="home" class="screen" aria-label="Главная">
-        <button class="face" data-go="memory" aria-label="Яндекс Я. Открыть память">
+        <div class="face">
           <img class="home-title" src="assets/yandex-ya.png" width="149" height="45" alt="Яндекс Я">
           <span class="people">
             <img src="../assets/home-Av0.png" alt="">
             <img src="../assets/home-Av1.png" alt="">
           </span>
           <span class="eye-area"><span id="eyes"></span></span>
-        </button>
+        </div>
         <div class="widgets">
           <button class="calendar" data-track="2179" data-go="morning" aria-label="Сегодня. Доброе утро"></button>
           <button class="apps" data-track="2221" data-go="subscriptions" aria-label="Настрой">
@@ -47,12 +47,11 @@
         </div>
       </section>
 
-      <section id="memory" class="screen" hidden aria-label="Память">
+      <section id="memory" class="screen" hidden aria-label="Настрой">
         <div class="scroll" tabindex="-1">
           <div class="space">
-            <button class="space-title" data-go="home" aria-label="Яндекс Я. На главную">Яндекс Я</button>
+            <button class="space-title" data-go="home" aria-label="Настрой. На главную">Настрой</button>
             <button class="collapse" data-go="home" aria-label="Свернуть"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
-            <h1>Твоё личное<br>пространство</h1>
             <div class="matrix-area">
               <button class="bands" data-go="suggestions" aria-label="Показать предложения"></button>
             </div>
@@ -64,7 +63,7 @@
             <div class="dock" data-center="suggestions"></div>
           </div>
           <div class="suggestions grid-bg">
-            <button class="close" data-go="memory" aria-label="Вернуться в память"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
+            <button class="close" data-go="subscriptions" aria-label="Вернуться в Настрой"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
             <div class="offers">
               <button class="offer plan" data-go="morning">
                 <strong>Сегодня в 12:30 кофе с Арсением</strong>
@@ -82,7 +81,7 @@
                 <span class="cta">Настрой</span>
               </button>
             </div>
-            <div class="dock shade" data-center="memory"></div>
+            <div class="dock shade" data-center="subscriptions"></div>
           </div>
         </div>
       </section>

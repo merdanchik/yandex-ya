@@ -165,30 +165,30 @@
 
 /* «Настрой» uses the same side insets for the dots and the three service tiles.
    On short displays borrow space from below the tiles, keeping the dots round. */
-.space:has(> h1[hidden]) {
+#memory .space {
   --tile-shift:clamp(0px,calc(768px - var(--h)),30px);
   --tile-bottom:calc(115px - var(--tile-shift));
   --tile-left:5px;
   --tile-right:4px;
 }
-.space:has(> h1[hidden]) .sources {
+#memory .space .sources {
   inset:auto var(--tile-right) var(--tile-bottom) var(--tile-left);
 }
-.space:has(> h1[hidden]) .matrix-area {
+#memory .space .matrix-area {
   inset:auto var(--tile-right) calc(var(--tile-bottom) + 128px + 14px) var(--tile-left);
   height:396px;
   overflow:hidden;
 }
-.space:has(> h1[hidden]) .bands {
+#memory .space .bands {
   /* Center 22 of the 24 animated rows inside the 393px-wide square. */
   justify-content:center;
   transform:scale(calc(393 / 372));
 }
-.space:has(> h1[hidden]) .dock {
+#memory .space .dock {
   height:var(--tile-bottom);
   bottom:0;
 }
-.space:has(> h1[hidden]) .dock button {
+#memory .space .dock button {
   top:calc(50% - 35px);
 }
 

@@ -4,9 +4,9 @@ const phone = $('#phone');
 const scrollView = $('.scroll');
 const weeks = $('#weeks');
 const morning = $('#morning');
-const screens = ['home','subscriptions', 'memory', 'suggestions', 'weeks', 'morning', 'setup', 'ticket'];
-const defaultBack = {subscriptions:'home',memory:'home', suggestions:'memory', weeks:'home', morning:'home', ticket:'weeks', setup:'suggestions'};
-const title = {subscriptions:'Настрой',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Календарь', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
+const screens = ['home','subscriptions','suggestions', 'weeks', 'morning', 'setup', 'ticket'];
+const defaultBack = {subscriptions:'home', suggestions:'subscriptions', weeks:'home', morning:'home', ticket:'weeks', setup:'suggestions'};
+const title = {subscriptions:'Настрой',home:'Яндекс Я', suggestions:'Предложения', weeks:'Календарь', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
 const section = name => document.getElementById(isMemory(name) ? 'memory' : stories.has(name) ? 'morning' : name);
 const asset = name => '../assets/' + name + '.png';
 
@@ -101,7 +101,7 @@ for (const dock of document.querySelectorAll('.dock')) {
   const action = dock.dataset.center;
   const [caret, name] = {
     back: ['ticket-Expand', 'Закрыть билет'],
-    memory: ['memory-Expand', 'К началу'],
+    subscriptions: ['memory-Expand', 'К началу'],
     suggestions: ['memory-Expand', 'Предложения']
   }[action];
   const button = document.createElement('button');
@@ -657,10 +657,10 @@ for(const [route,s] of stories) {
   if (route!=='morning') defaultBack[route]='weeks';
   title[route]=s.cover.replace('\n',' ');
 }
-let spaceMode='memory';
-const isMemory = name => ['memory', 'subscriptions','suggestions'].includes(name);
+const isMemory = name => ['subscriptions','suggestions'].includes(name);
 function parseRoute() {
   const requested=location.hash.slice(1);
+  if (requested==='memory') return 'subscriptions';
   if (requested==='week-wheel' || requested==='today') return 'morning';
   return screens.includes(requested) ? requested : 'home';
 }
@@ -746,16 +746,6 @@ for (const type of ['touchstart','wheel','pointerdown']) scrollView.addEventList
 
 function setTitle(name) {
   current = name;
-  if (name==='subscriptions'||name==='memory') {
-    spaceMode=name;
-    const subs = name==='subscriptions';
-    const spaceTitle=$('.space-title');
-    if(subs)spaceTitle.textContent=title[name];
-    else spaceTitle.replaceChildren(artwork('yandex-ya','memory-brand'));
-    spaceTitle.setAttribute('aria-label',(subs?title[name]:'Яндекс Я')+'. На главную');
-    $('.space h1').hidden=subs;
-    $('#memory').setAttribute('aria-label',title[name]);
-  }
   syncStatus(name);
   document.title = name === 'home' ? title.home : title[name] + ' · Яндекс Я';
   $('[role=status]').textContent = title[name];
@@ -876,7 +866,6 @@ function returnToParent() {
   }
 }
 function go(name) {
-  if (name==='memory' && current==='suggestions') name=spaceMode;
   if (name === 'back' || name === history.state?.parent) return returnToParent();
   // When opened outside the week, replace the day so Back skips it.
   if (name==='weeks' && stories.has(current)) {
@@ -905,12 +894,12 @@ document.addEventListener('keydown', event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.key === 'Escape') {
     go('back');
-  } else if (event.key === 'ArrowDown' && current === 'memory') {
+  } else if (event.key === 'ArrowDown' && current === 'subscriptions') {
     event.preventDefault();
     go('suggestions');
   } else if (event.key === 'ArrowUp' && current === 'suggestions') {
     event.preventDefault();
-    go('memory');
+    go('subscriptions');
   }
 });
 let settle;
@@ -921,7 +910,7 @@ scrollView.addEventListener('scroll', () => {
     if (scrolling || !isMemory(current)) return;
     const top = scrollView.scrollTop;
     if (current !== 'suggestions' && top >= $('.space').offsetHeight - 3) visit('suggestions', true);
-    else if (current === 'suggestions' && top <= 2) go('memory');
+    else if (current === 'suggestions' && top <= 2) go('subscriptions');
   }, 140);
 }, {passive:true});
 
