@@ -59,9 +59,19 @@ jobs:
               await on('memory');
               assert.equal(await p.title(),'Настрой · Яндекс Я');
               assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+              assert.equal(await p.locator('.space h1').isVisible(),false);
               if(width===390)await capture('subs');
               await click('.space .collapse','home');
               await click('.calendar','weeks');
+              const grid=await p.locator('#weeks').evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).backgroundImage]);
+              assert.equal(grid[0],'rgb(0, 0, 0)');
+              assert.ok(grid[1].includes('memory-DotGrid.png'));
+              assert.equal(await p.locator('meta[name=theme-color]').getAttribute('content'),'#000000');
+              const origin=await p.locator('#weeks .collapse img').boundingBox();
+              const checkArrow=async()=>{
+                const current=await p.locator('#morning .collapse img').boundingBox();
+                assert.ok(current&&Math.abs(current.x-origin.x)<1.1&&Math.abs(current.y-origin.y)<1.1,'arrow '+JSON.stringify([origin,current]));
+              };
               if(width===390)await capture('weeks');
               const entries=await p.locator('.entry').all();
               const opened=new Set();
@@ -74,6 +84,7 @@ jobs:
                 if(mobile)await entry.tap();else await entry.click();
                 await p.waitForTimeout(545);
                 await on('morning');
+                await checkArrow();
                 opened.add(p.url());
                 assert.ok(await p.locator('#morning .day').evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')), 'The backdrop should move with the story');
                 const report=await p.locator('#morning').evaluate(el=>{
@@ -98,16 +109,18 @@ jobs:
                 if(i===2 || i===8 || i===13){
                   await click('.more-notes','morning');
                   if(width===390)await capture('journal'+i);
-                  await click('.week-journal .back-to-month','weeks');
+                  await checkArrow();
+                  await click('#morning .collapse','weeks');
                 } else if (i===10) {
                   await p.goBack();await p.waitForTimeout(560);await on('weeks');
-                } else await click('.day-links .back-to-month','weeks');
+                } else await click('#morning .collapse','weeks');
                 const now=await p.locator('#weeks').evaluate(el=>el.scrollTop);
                 assert.ok(Math.abs(y-now)<3,'scroll '+i+' '+y+' => '+now);
               }
               assert.equal(opened.size,14);
               await click('#weeks .collapse','home');
               await click('.face','memory');
+              assert.equal(await p.locator('.space h1').isVisible(),true);
               await click('.space .dock button','memory');
               await click('.plan','weeks');
               await click('.today .entry','morning');
