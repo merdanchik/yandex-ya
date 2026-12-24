@@ -24,7 +24,7 @@ jobs:
             p.on('pageerror', e=>errors.push(e.message));
             p.on('response', r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())});
             const capture=async (label)=>{
-              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:79});
+              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:80});
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
@@ -166,11 +166,11 @@ jobs:
               assert.ok(a[0][2]&&b[0][2]&&Math.abs(a[0][0]-b[0][0])<2);
               assert.ok(b[1][0]>b[0][0]+5 && b[1][0]<b[0][0]+13);
               assert.ok(c[2][2]&&c[2][0]>c[1][0]);
-              const endOffset=await p.evaluate(()=>{
-                const days=document.querySelectorAll('.this-week .period');
-                const scale=document.querySelector('#weeks').getBoundingClientRect().width/430;
-                return Math.round((days[6].getBoundingClientRect().top-days[0].getBoundingClientRect().top)/scale)-60;
-              });
+              // Scrolling happens on the phone and the calendar scales inside it.
+              // Calibrate with the still-moving Sunday, in actual browser pixels.
+              const pxPerScroll=(b[6][0]-c[6][0])/(536-320);
+              const edgePx=await p.locator('#weeks').evaluate(e=>e.getBoundingClientRect().width/43);
+              const endOffset=536+Math.round((c[6][0]-c[0][0]-6*edgePx)/pxPerScroll)+4;
               const tucked=await scrollSample(endOffset);
               if(width===390) await capture('sunday');
               console.log('Final fold',width,endOffset,JSON.stringify(tucked));
@@ -178,14 +178,15 @@ jobs:
                 assert.ok(tucked[i][2] && tucked[i+1][0]>tucked[i][0]+5 && tucked[i+1][0]<tucked[i][0]+13);
                 assert.ok(tucked[i+1][1]>tucked[i][1]);
               }
-              const last=await scrollSample(endOffset+44);
+              const last=await scrollSample(endOffset+35);
               if(width===390) await capture('last');
               const headerBottom=await p.locator('.this-week header').evaluate(e=>e.getBoundingClientRect().bottom);
+              console.log('Last day',width,headerBottom,JSON.stringify(last));
               for(let i=0;i<7;i++) {
                 assert.ok(last[i][2] && last[i][0]>=headerBottom-1);
                 assert.ok(Math.abs(last[i][0]-tucked[i][0])<2);
               }
-              const handoff=await scrollSample(endOffset+135);
+              const handoff=await scrollSample(endOffset+125);
               if(width===390) await capture('handoff');
               assert.ok(handoff[0][0]<last[0][0]-20);
               const reset=await scrollSample(0);
