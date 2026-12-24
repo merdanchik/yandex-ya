@@ -56,6 +56,7 @@ jobs:
               assert.equal(p.url(),url);
               assert.equal(await p.locator('#weeks').isVisible(),false);
               await click('.calendar','morning',120);
+              assert.equal(await p.locator('#morning .opening-cover.home-preview').count(),1);
               await p.evaluate(()=>document.querySelector('#morning .collapse').click());
               await p.waitForFunction(()=>document.querySelector('#morning').hidden && !document.querySelector('#home').hidden,null,{timeout:2200});
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
@@ -69,14 +70,37 @@ jobs:
               await click('#setup .collapse','memory');
               await click('.space .collapse','home');
               if(errors.length)console.log('Errors',errors);
-              assert.equal(await p.locator('.calendar strong').textContent(),'Сегодня');
+              const widget=await p.locator('.calendar').evaluate(el=>{
+                const box=el.getBoundingClientRect();
+                const tile=el.querySelector('.canvas'), title=tile.querySelector('.headline'), time=tile.querySelector('time'), studio=tile.querySelector('.studio-label');
+                const list=document.querySelector('#weeks .today .canvas');
+                const small=[...tile.querySelectorAll('.miniatures .note')].map(n=>n.getBoundingClientRect());
+                return {
+                  same: tile.textContent===list.textContent && getComputedStyle(tile).backgroundImage===getComputedStyle(list).backgroundImage,
+                  visible: small.filter(n=>n.top<box.bottom-12 && n.right>box.left && n.left<box.right).length,
+                  spacing:time.getBoundingClientRect().left-title.getBoundingClientRect().right,
+                  below:Math.min(...small.map(n=>n.top))-studio.getBoundingClientRect().bottom,
+                  time:time.textContent, studio:studio.textContent,
+                  label:title.innerText.replace(/\s+/g,' '), width:box.width, height:box.height
+                };
+              });
+              console.log('Widget',width,JSON.stringify(widget));
+              await capture('home'+width);
+              assert.equal(widget.same,true);
+              assert.equal(widget.visible,4);
+              assert.ok(widget.spacing>3 && widget.below>2);
+              assert.equal(widget.studio,'Гончарная студия');
+              assert.equal(widget.time,'15:00');
+              assert.equal(widget.label,'Доброе утро');
+              assert.ok(Math.abs(widget.width-widget.height)<0.1);
+              assert.equal(await p.locator('.ruler').count(),0);
               assert.equal(await p.locator('.entry').count(),98);
               assert.equal(await p.locator('.month').count(),14);
               await click('.calendar','morning',680);
               assert.ok(p.url().endsWith('#morning'));
               assert.ok((await p.locator('.day').innerText()).includes('15:00'));
               await click('.all-days','weeks');
-              await capture('week'+width);
+              if(width===390)await capture('week'+width);
               assert.equal(await p.locator('#weeks [data-phase=past]').count(),54);
               assert.equal(await p.locator('#weeks [data-phase=today]').count(),1);
               assert.equal(await p.locator('#weeks [data-phase=future]').count(),43);
@@ -114,7 +138,7 @@ jobs:
               const wednesday='.period:has(> [data-go="day-2026-04-22"])';
               await click(wednesday+' .remix','weeks',350);
               assert.equal(await p.locator(wednesday+' .headline').textContent(),'Заехать за рюкзаком');
-              await capture('april20x'+width);
+              if(width===390)await capture('april20x'+width);
               const idea=p.locator(wednesday+' .canvas');
               const inspect=el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el).opacity,getComputedStyle(el.querySelector('.headline')).opacity,getComputedStyle(el.parentElement.parentElement.querySelector('.remix')).opacity];
               const [image,...opacity]=await idea.evaluate(inspect);
@@ -140,7 +164,7 @@ jobs:
               const train=p.locator('[data-go="day-2026-04-26"]');
               await train.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
               await p.waitForTimeout(140);
-              await capture('rail'+width);
+              if(width===390)await capture('rail'+width);
               const trainY=await train.evaluate(e=>e.getBoundingClientRect().top);
               await click('[data-go="day-2026-04-26"]','morning',760);
               if(width===390)await capture('trainDetail');
