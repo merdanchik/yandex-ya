@@ -285,7 +285,6 @@ function changeChoice(day,index,pinned=false) {
   applyChoice(day);
   const entry=storyButtons.get(route);
   renderEntry(entry,day);
-  updateDeck();
   title[route]=day.cover;
   const expanded=current===route;
   if (expanded) {
@@ -450,93 +449,24 @@ const homePreview=span(morningEntry.parentElement.className+' home-preview');
 homePreview.append(cover(stories.get('morning'),'home'));
 homeWidget.append(homePreview);
 const jump=$('.jump-today');
-// The seven rows retain their natural positions for scrolling and history.
-// Move only the face of each row. Once the next one catches it, leave a
-// narrow, tappable edge visible. The next week pushes the whole pile away.
-const piles = [...weeks.querySelectorAll('.month')].map(section=>({
-  section, rows:[...section.querySelectorAll('.period')]
-}));
-const pinnedRows = new Set();
-const edge = 10;
-const todayEntry = storyButtons.get('morning');
-
-function updateDeck() {
-  if (weeks.hidden) return;
-  const screen = weeks.getBoundingClientRect();
-  const unit = screen.width/430;
-  if (!unit) return;
-  const updates = new Map();
-  const todayBox = todayEntry.parentElement.getBoundingClientRect();
-  let tuckedToday = false;
-
-  // Read every relevant box before writing transforms. No layout reads per
-  // off-screen card. All measurements use the same local 430px coordinate space.
-  for (const {section,rows} of piles) {
-    const area=section.getBoundingClientRect();
-    if (area.top>screen.top+1 || area.bottom<=screen.top) continue;
-    const rects=rows.map(row=>row.getBoundingClientRect());
-    const ys=rects.map(rect=>(rect.top-screen.top)/unit);
-    // Keep Sunday in the pile until the new week reaches it from below.
-    const end=(rects[rects.length-1].bottom-screen.top)/unit;
-    if (end<=0) continue;
-    const stop=Math.min(section.firstElementChild.offsetHeight,end-rows.length*edge);
-    const tops=ys.map((y,i)=>Math.max(y,stop+i*edge));
-    tops.push(end);
-    // Compute depth from the number of folds, independent of card height.
-    let depth=0;
-    for (let i=rows.length-1;i>=0;i--) {
-      const dy=tops[i]-ys[i];
-      if (dy<1) continue;
-      const row=rows[i], height=rects[i].height/unit;
-      const visible=Math.min(height, Math.max(edge,tops[i+1]-tops[i]));
-      depth+=(height-visible)/(height-edge);
-      const nextFilled=rows[i+1]?.classList.contains('filled');
-      // Extend the paper under the next opaque cover's corners, but never
-      // beyond that cover into a translucent suggestion or an empty day.
-      const behind=nextFilled ? Math.min(27,tops[i+2]-tops[i+1]) : 0;
-      const gap=nextFilled || !rows[i+1] ? 0 : Math.min(8,Math.max(0,visible-edge));
-      const cut=height-visible+gap-behind;
-      const radius=nextFilled ? 0 : Math.min(29,(visible-gap-edge)/2);
-      const ink=Math.max(0,Math.min(1,(visible-45)/(Math.min(height,143)-45)));
-      updates.set(row,[dy,cut,visible,depth,ink,radius]);
-      if (row===todayEntry.parentElement && visible<height-1) tuckedToday=true;
-    }
-  }
-  for(const row of pinnedRows) {
-    if(updates.has(row)) continue;
-    row.classList.remove('held','sliver');
-    for(const key of ['--rise','--cutoff','--width-scale','--ink','--fold-radius']) row.style.removeProperty(key);
-    pinnedRows.delete(row);
-  }
-  for(const [row,[dy,cut,visible,depth,ink,radius]] of updates) {
-    pinnedRows.add(row);
-    row.classList.add('held');
-    row.classList.toggle('sliver',visible<54);
-    row.style.setProperty('--rise',dy.toFixed(2)+'px');
-    row.style.setProperty('--cutoff',cut.toFixed(2)+'px');
-    row.style.setProperty('--width-scale',(1-.029*depth).toFixed(4));
-    row.style.setProperty('--ink',ink.toFixed(3));
-    row.style.setProperty('--fold-radius',radius.toFixed(2)+'px');
-  }
-  jump.hidden=!tuckedToday && todayBox.top>=screen.top+54 && todayBox.bottom<=screen.bottom+1;
-}
-
+// Measure in screen coordinates, then convert the offset back to scroll pixels.
 function centerOffset(entry) {
-  const bounds=entry.parentElement.getBoundingClientRect(), screen=phone.getBoundingClientRect();
+  const bounds=entry.getBoundingClientRect(), screen=phone.getBoundingClientRect();
   return (bounds.top+bounds.bottom-screen.top-screen.bottom)*phone.offsetWidth/(2*screen.width);
 }
-function centerDay(entry=todayEntry,smooth=false) {
+function updateJump() {
+  if (weeks.hidden) return;
+  const day=storyButtons.get('morning').getBoundingClientRect();
+  const list=weeks.getBoundingClientRect();
+  jump.hidden=day.top>=list.top+54 && day.bottom<=list.bottom+1;
+}
+function centerDay(entry=storyButtons.get('morning'),smooth=false) {
   const top=weeks.scrollTop+centerOffset(entry);
   weeks.scrollTo({top,behavior:smooth&&!lessMotion.matches?'smooth':'instant'});
-  updateDeck();
+  updateJump();
 }
-weeks.addEventListener('scroll',updateDeck,{passive:true});
-jump.addEventListener('click',()=>centerDay(todayEntry,true));
-// Reveal a tucked date before the keyboard moves into it.
-weeks.addEventListener('focusin',event=>{
-  const row=event.target.closest('.period.sliver');
-  if (row && event.target.matches(':focus-visible')) centerDay(row.querySelector('.entry'));
-});
+weeks.addEventListener('scroll',updateJump,{passive:true});
+jump.addEventListener('click',()=>centerDay(storyButtons.get('morning'),true));
 
 let activeStory;
 function showStory(route) {
@@ -760,7 +690,7 @@ function layout() {
   if (stayCentered) centerDay();
   else if (weekRatio!==null) {
     weeks.scrollTop=weekRatio*weeks.clientHeight;
-    updateDeck();
+    updateJump();
   }
   const day = $('.day');
   day.style.setProperty('--day-height',pageHeight+'px');
@@ -872,11 +802,10 @@ function switchScreen(to, back = false, restore = 0) {
     const selected = storyButtons.get(from);
     if (history.state?.viewed && Number.isFinite(restore)) weeks.scrollTop=restore;
     else centerDay(selected);
-    updateDeck();
     const rect=selected.getBoundingClientRect(), area=weeks.getBoundingClientRect();
     if (rect.top>=area.bottom || rect.bottom<area.top+48) centerDay(selected);
     selected.focus({preventScroll:true});
-    updateDeck();
+    updateJump();
   }
   if (!previous) return;
   if (lessMotion.matches || !next.animate) {
