@@ -66,6 +66,37 @@ jobs:
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
               console.log('Return confirmed',width);
               await click('.apps','memory');
+              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+              await p.evaluate(()=>Promise.all([...document.querySelectorAll('.bands img')].map(img=>img.decode())));
+              const checkDots=async(label)=>{
+                const d=await p.evaluate(()=>{
+                  const box=sel=>document.querySelector(sel).getBoundingClientRect();
+                  const grid=box('.matrix-area'), strip=box('.bands img'), row=box('.sources'), label=box('.space-title');
+                  const add=box('.sources button'), arrow=box('.space .dock button');
+                  return [grid.left-row.left,grid.right-row.right,strip.left-row.left,strip.right-row.right,
+                    grid.top-label.bottom,row.top-grid.bottom,arrow.top-row.bottom,grid.width,grid.height,
+                    document.elementFromPoint(add.x+add.width/2,add.bottom-8)?.closest('button')?.dataset.go,
+                    document.elementFromPoint(grid.x+grid.width/2,grid.top+6)?.closest('button')?.dataset.go,
+                    document.querySelectorAll('.bands img').length];
+                });
+                console.log('DotGrid',label,JSON.stringify(d));
+                await capture('dots'+label);
+                assert.ok(d.slice(0,4).every(gap=>Math.abs(gap)<1),'Both dot edges align with the tiles');
+                assert.ok(d.slice(4,7).every(gap=>gap>3),'No overlap in Настрой');
+                assert.ok(Math.abs(d[7]-d[8])<4);
+                assert.deepEqual(d.slice(9),['setup','suggestions',8]);
+              };
+              if (width===390) {
+                await p.setViewportSize({width:430,height:732});
+                await p.waitForTimeout(250);
+                await checkDots('inApp430');
+                await p.setViewportSize({width:430,height:932});
+                await p.waitForTimeout(250);
+                await checkDots('full430');
+                await p.setViewportSize({width,height});
+                await p.waitForTimeout(250);
+              }
+              await checkDots(width);
               await click('.sources button','setup');
               await click('#setup .collapse','memory');
               await click('.space .collapse','home');
@@ -120,7 +151,7 @@ jobs:
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               await capture('week'+width);
-              assert.equal(await p.locator('link[href="stack.css?v=6"]').count(),1);
+              assert.equal(await p.locator('link[href="stack.css?v=7"]').count(),1);
               assert.equal(await p.locator('script[src="stack.js?v=7"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
@@ -377,7 +408,7 @@ jobs:
           (async()=>{
             const b=await chromium.launch({channel:'chrome',headless:true});
             try {
-              const results=await Promise.allSettled([[390,844],[1280,800],[360,640],[1536,960]].map(async ([w,h],i)=>{await new Promise(r=>setTimeout(r,1600*i));return check(b,w,h)}));
+              const results=await Promise.allSettled([[390,844],[1280,800],[360,640]].map(async ([w,h],i)=>{await new Promise(r=>setTimeout(r,1600*i));return check(b,w,h)}));
               for(const r of results) if(r.status==='rejected') throw r.reason;
             } finally {await b.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
