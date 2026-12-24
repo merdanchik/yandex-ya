@@ -55,6 +55,7 @@ jobs:
               const response=await p.goto(url,{waitUntil:'networkidle'});
               assert.equal(response.status(),200);
               if(errors.length)console.log('Errors',errors);
+              assert.ok(await p.locator('.orbit img[src$="setup-Profile.png"]').evaluate(img=>img.complete && img.naturalWidth>0),'Profile icon loaded');
               await on('home');
               if(!mobile)await capture('desktopHome');
               if(width===390)await capture('home');
@@ -182,7 +183,7 @@ jobs:
           (async()=>{
             const b=await chromium.launch({channel:'chrome',headless:true});
             try {
-              const results=await Promise.allSettled([[390,844],[1280,800],[360,640]].map(([w,h])=>check(b,w,h)));
+              const results=await Promise.allSettled([[390,844],[1280,800],[360,640]].map(async ([w,h],i)=>{await new Promise(r=>setTimeout(r,1600*i));return check(b,w,h)}));
               for(const r of results) if(r.status==='rejected') throw r.reason;
             } finally {await b.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
