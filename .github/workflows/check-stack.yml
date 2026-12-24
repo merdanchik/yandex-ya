@@ -97,7 +97,7 @@ jobs:
               assert.equal(widget.visible,4);
               assert.ok(Math.max(...widget.offsets)<1 && widget.below>10);
               assert.equal(widget.hasAppointment,false);
-              assert.equal(widget.meeting,'15:00 Гончарная студия');
+              assert.equal(widget.meeting,'12:30 Кофе с Арсением');
               assert.ok(widget.visibleCaption);
               const notes=sel=>p.locator(sel).evaluateAll(els=>els.map(n=>[
                 n.className,n.textContent,[...n.querySelectorAll('img')].map(img=>img.src)
@@ -105,7 +105,7 @@ jobs:
               const mini=await notes('.calendar .miniatures .note');
               assert.equal(mini.length,4);
               assert.deepEqual(mini,await notes('#weeks .today .miniatures .note'));
-              assert.equal(widget.calendar,'15:00 Гончарная студия');
+              assert.equal(widget.calendar,'12:30 Кофе с Арсением');
               assert.equal(widget.label,'Доброе утро');
               assert.ok(Math.abs(widget.width-widget.height)<0.1);
               assert.equal(await p.locator('.ruler').count(),0);
@@ -113,14 +113,14 @@ jobs:
               assert.equal(await p.locator('.month').count(),14);
               await click('.calendar','morning',680);
               assert.ok(p.url().endsWith('#morning'));
-              assert.ok((await p.locator('.day').innerText()).includes('15:00'));
-              assert.ok((await p.locator('.day').innerText()).includes('Гончарная студия'));
+              assert.ok((await p.locator('.day').innerText()).includes('12:30'));
+              assert.ok((await p.locator('.day').innerText()).includes('Кофе с Арсением'));
               assert.deepEqual(mini,await notes('#morning .day .notes > .note'));
               console.log('Matching notes',width,mini.length);
               if(width===390)await capture('opened'+width);
               await click('.all-days','weeks');
               await capture('week'+width);
-              assert.equal(await p.locator('link[href="stack.css?v=3"]').count(),1);
+              assert.equal(await p.locator('link[href="stack.css?v=4"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
                 for(const card of document.querySelectorAll('#weeks .period')) {
@@ -140,45 +140,67 @@ jobs:
                 return failures;
               });
               console.log('EdgeCheck',width,JSON.stringify(edgeCheck));
-              assert.equal(await p.locator('#weeks [data-phase=past]').count(),54);
+              assert.equal(await p.locator('#weeks [data-phase=past]').count(),51);
               assert.equal(await p.locator('#weeks [data-phase=today]').count(),1);
-              assert.equal(await p.locator('#weeks [data-phase=future]').count(),43);
+              assert.equal(await p.locator('#weeks [data-phase=future]').count(),46);
               assert.deepEqual(await p.locator('.relative-day').allTextContents(),['Вчера','Сегодня','Завтра']);
               await checkCenter();
               const before=await p.locator('#weeks').evaluate(el=>el.scrollTop);
-              await click('.this-week .today .entry','morning',730);
+              const scrollSample=async offset=>{
+                await p.locator('#weeks').evaluate((el,n)=>el.scrollTop=n,before+offset);
+                await p.waitForTimeout(120);
+                return p.evaluate(()=>[...document.querySelectorAll('.this-week .period')].map(e=>{
+                  const box=e.querySelector('.entry').getBoundingClientRect();
+                  return [Math.round(box.top), Math.round(box.width),e.classList.contains('held')];
+                }));
+              };
+              const gray=await p.locator('[data-phase=past] .canvas').evaluateAll(all=>all.every(c=>getComputedStyle(c).filter.includes('grayscale(1)')));
+              assert.ok(gray);
+              const a=await scrollSample(258);
+              if(width===390)await capture('tucked');
+              const b=await scrollSample(320);
+              const c=await scrollSample(536);
+              if(width===390)await capture('deep');
+              console.log('PinTest',width,JSON.stringify({a,b,c}));
+              assert.ok(a[0][2]&&b[0][2]&&Math.abs(a[0][0]-b[0][0])<2);
+              assert.ok(b[1][0]>b[0][0]+5 && b[1][0]<b[0][0]+13);
+              assert.ok(c[2][2]&&c[2][0]>c[1][0]);
+              const reset=await scrollSample(0);
+              assert.ok(reset[2][2]===false);
+              await checkCenter();
+              await click('.this-week .today .entry','morning',420);
               await click('#morning .collapse','weeks');
               const after=await p.locator('#weeks').evaluate(el=>el.scrollTop);
               assert.ok(Math.abs(after-before)<2);
-              await click('.this-week .remix','weeks',350);
-              assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Кино дома');
-              await click('.this-week .kind-idea .entry','morning',750);
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',350);
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .headline').textContent(),'Мандариновый латте');
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .entry','morning',750);
               await click('.add-plan','morning',360);
               await click('#morning .collapse','weeks',580);
               assert.equal(await p.evaluate(()=>localStorage.getItem('ya-v2-flex-april18')),null);
               await p.reload({waitUntil:'networkidle'});
-              assert.equal(await p.locator('.this-week [data-phase=future] .proposed').count(),0);
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .proposed').count(),0);
               if(width===390) await capture('accepted');
-              assert.equal(await p.locator('.this-week .kind-idea .byline').textContent(),'В планах');
-              assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Кино дома');
-              assert.equal(await p.locator('.this-week .remix').isVisible(),false);
-              await click('.this-week .kind-idea .entry','morning',730);
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .byline').textContent(),'В планах');
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .headline').textContent(),'Мандариновый латте');
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix').isVisible(),false);
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .entry','morning',730);
               await click('.add-plan','morning',340);
               await click('.free-plan','morning',340);
               await click('.all-days','weeks',580);
               assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
-              await click('.this-week .remix','weeks',350);
-              assert.equal(await p.locator('.this-week .kind-idea .headline').textContent(),'Ярмарка керамики');
-              assert.equal(await p.locator('.this-week [data-phase=future] .proposed').count(),1);
-              await p.locator('.this-week .kind-track .entry').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-              await click('.this-week .kind-track .entry','morning',730);
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',350);
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .headline').textContent(),'Записаться на массаж');
+              assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .proposed').count(),1);
+              await p.locator('.this-week .kind-snow .entry').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+              await click('.this-week .kind-snow .entry','morning',730);
               await click('#morning .collapse','weeks');
-              await p.locator('[data-go="day-2026-04-20"]').evaluate(e=>e.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
+              await p.locator('[data-go="day-2026-11-30"]').evaluate(e=>e.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
               await p.waitForTimeout(150);
-              const wednesday='.period:has(> [data-go="day-2026-04-22"])';
+              const wednesday='.period:has(> [data-go="day-2026-12-02"])';
               await click(wednesday+' .remix','weeks',350);
               assert.equal(await p.locator(wednesday+' .headline').textContent(),'Заехать за рюкзаком');
-              await capture('april20x'+width);
+              await capture('nextWeek'+width);
               const idea=p.locator(wednesday+' .canvas');
               const inspect=el=>[getComputedStyle(el).backgroundImage,getComputedStyle(el).opacity,getComputedStyle(el.querySelector('.headline')).opacity,getComputedStyle(el.parentElement.parentElement.querySelector('.remix')).opacity];
               const [image,...opacity]=await idea.evaluate(inspect);
@@ -187,11 +209,11 @@ jobs:
               assert.ok(fill.startsWith('rgba(44, 37, 46, 0.6'));
               const weight=el=>Number(getComputedStyle(el.querySelector('.headline')).fontWeight);
               const suggestedWeight=await idea.evaluate(weight);
-              const plannedWeight=await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(weight);
+              const plannedWeight=await p.locator('[data-go="day-2026-11-30"] .canvas').evaluate(weight);
               const openWeight=await p.locator('.kind-open .canvas').first().evaluate(weight);
               assert.deepEqual([openWeight,suggestedWeight,plannedWeight],[470,500,650]);
               assert.deepEqual(opacity,['1','1','1']);
-              assert.ok(!await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgba(')));
+              assert.ok(!await p.locator('[data-go="day-2026-11-30"] .canvas').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgba(')));
               await click(wednesday+' .entry','morning',710);
               await click('.add-plan','morning',340);
               await click('#morning .collapse','weeks',570);
@@ -201,20 +223,20 @@ jobs:
               assert.equal(chosenWeight,plannedWeight);
               console.log('Weights',width,openWeight,suggestedWeight,plannedWeight,chosenWeight);
               if(width===390)await capture('afterAccept');
-              const train=p.locator('[data-go="day-2026-04-26"]');
+              const train=p.locator('[data-go="day-2026-12-06"]');
               await train.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
               await p.waitForTimeout(140);
               if(width===390)await capture('rail'+width);
               const trainY=await train.evaluate(e=>e.getBoundingClientRect().top);
-              await click('[data-go="day-2026-04-26"]','morning',760);
+              await click('[data-go="day-2026-12-06"]','morning',760);
               if(width===390)await capture('trainDetail');
               assert.ok((await p.locator('#morning .rail-line').innerText()).includes('16:30'));
               await click('#morning .collapse','weeks',600);
               assert.ok(Math.abs(await train.evaluate(e=>e.getBoundingClientRect().top)-trainY)<2);
-              const monday=p.locator('[data-go="day-2026-04-27"]');
+              const monday=p.locator('[data-go="day-2026-12-07"]');
               await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
               await p.waitForTimeout(200);
-              if(width===390)await capture('april27x'+width);
+              if(width===390)await capture('following'+width);
               const tiles=await p.locator('#weeks .kind-open .canvas, #weeks .canvas.proposed').evaluateAll(nodes=>nodes.map(el=>{
                 const css=getComputedStyle(el);
                 return {weight:Number(getComputedStyle(el.querySelector('.headline')).fontWeight),free:el.classList.contains('tile-open'),shadow:css.boxShadow,outline:css.outlineStyle,border:css.borderWidth,fill:css.backgroundColor,image:css.backgroundImage};
@@ -266,7 +288,7 @@ jobs:
                 for(const week of dates){
                   let y=week.getBoundingClientRect().top+40;
                   for(const row of week.querySelectorAll('.entry')){
-                    const r=row.getBoundingClientRect();
+                    const r=row.parentElement.getBoundingClientRect();
                     if(r.top<y-1)throw Error('Rows overlap '+row.dataset.go);
                     y=r.bottom;
                   }
@@ -274,6 +296,7 @@ jobs:
                 const bad=[], days=new Set(), group=document.querySelector('#weeks');
                 for(const e of group.querySelectorAll('.entry')){
                   e.scrollIntoView({block:'center',behavior:'instant'});
+                  updateDeck();
                   const el=e.querySelector('.canvas'), label=e.querySelector('.headline');
                   if (e.closest('.has-plan')) {
                     const fan=el.querySelector('.plan-fan');
@@ -293,7 +316,7 @@ jobs:
                   if(document.querySelector('#morning').hidden)throw Error('day hidden');
                   const iso=b.querySelector('time').dateTime;
                   days.add(iso);
-                  const phase=iso<'2026-04-18'?'past':iso>'2026-04-18'?'future':'today';
+                  const phase=iso<'2026-11-25'?'past':iso>'2026-11-25'?'future':'today';
                   if(e.parentNode.dataset.phase!==phase)bad.push([iso,'phase']);
                   const end=b.querySelector('.all-days').getBoundingClientRect().top;
                   for(const note of b.querySelectorAll('.note')){
@@ -313,16 +336,16 @@ jobs:
               await click('#morning .collapse','home');
               await p.goto('about:blank');
               await p.goto(url+'#morning',{waitUntil:'networkidle'});
-              assert.equal(await p.locator('.day time').getAttribute('datetime'),'2026-04-18');
+              assert.equal(await p.locator('.day time').getAttribute('datetime'),'2026-11-25');
               await click('.all-days','weeks');
               await checkCenter();
-              await click('.this-week .kind-idea .entry','morning',730);
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .entry','morning',730);
               await click('.swap-plan','morning',360);
-              assert.equal(await p.locator('#morning h1').getAttribute('aria-label'),'Кино дома');
+              assert.equal(await p.locator('#morning h1').getAttribute('aria-label'),'Мандариновый латте');
               await click('.swap-plan','morning',360);
-              assert.equal(await p.locator('#morning h1').getAttribute('aria-label'),'Джаз и кофе');
+              assert.equal(await p.locator('#morning h1').getAttribute('aria-label'),'Постричься');
               await click('.all-days','weeks');
-              await click('.this-week .remix','weeks',330);
+              await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',330);
               assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
               assert.deepEqual(errors,[]);
               assert.deepEqual(edgeCheck,[]);
