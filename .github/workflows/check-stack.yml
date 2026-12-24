@@ -81,26 +81,40 @@ jobs:
               await p.waitForFunction(()=>document.querySelector('#morning').hidden && !document.querySelector('#home').hidden,null,{timeout:2200});
               assert.equal(await p.locator('.screen:not([hidden])').getAttribute('id'),'home');
               console.log('Return confirmed',width);
+              const homeDot=await p.locator('#eyes i').first().evaluate(e=>e.getBoundingClientRect().width);
+              assert.equal(await p.locator('#eyes i').count(),224);
+              const logo=await p.locator('.home-title').boundingBox();
+              await p.mouse.click(logo.x+logo.width/2,logo.y+logo.height/2);
+              await p.waitForTimeout(360);
+              assert.equal(p.url(),url);
+              assert.ok(await p.locator('#home').isVisible());
+              assert.equal(await p.locator('.space h1').count(),0);
               await click('.apps','memory');
               assert.equal(await p.locator('.space-title').textContent(),'Настрой');
-              await p.evaluate(()=>Promise.all([...document.querySelectorAll('.bands img')].map(img=>img.decode())));
+              assert.ok(p.url().endsWith('#subscriptions'));
               const checkDots=async(label)=>{
                 const d=await p.evaluate(()=>{
                   const box=sel=>document.querySelector(sel).getBoundingClientRect();
-                  const grid=box('.matrix-area'), strip=box('.bands img'), row=box('.sources'), label=box('.space-title');
+                  const grid=box('.matrix-area'), first=box('.bands i'), last=box('.bands > span:last-child i:last-child'), row=box('.sources'), label=box('.space-title');
                   const add=box('.sources button'), arrow=box('.space .dock button');
-                  return [grid.left-row.left,grid.right-row.right,strip.left-row.left,strip.right-row.right,
+                  return [grid.left-row.left,grid.right-row.right,first.left-row.left,last.right-row.right,
                     grid.top-label.bottom,row.top-grid.bottom,arrow.top-row.bottom,grid.width,grid.height,
                     document.elementFromPoint(add.x+add.width/2,add.bottom-8)?.closest('button')?.dataset.go,
                     document.elementFromPoint(grid.x+grid.width/2,grid.top+6)?.closest('button')?.dataset.go,
-                    document.querySelectorAll('.bands img').length];
+                    document.querySelectorAll('.bands > span').length,
+                    document.querySelectorAll('.bands i').length,
+                    new Set([...document.querySelectorAll('.bands i')].map(i=>Math.round(i.getBoundingClientRect().top))).size,
+                    new Set([...document.querySelectorAll('.bands i')].map(i=>Math.round(i.getBoundingClientRect().left))).size,
+                    document.querySelector('.bands').getAnimations({subtree:true}).filter(a=>a.effect.getTiming().duration===3200).length,
+                    first.width,first.height,last.bottom-grid.bottom];
                 });
                 console.log('DotGrid',label,JSON.stringify(d));
                 await capture('dots'+label);
                 assert.ok(d.slice(0,4).every(gap=>Math.abs(gap)<1),'Both dot edges align with the tiles');
                 assert.ok(d.slice(4,7).every(gap=>gap>3),'No overlap in Настрой');
-                assert.ok(Math.abs(d[7]-d[8])<4);
-                assert.deepEqual(d.slice(9),['setup','suggestions',8]);
+                assert.deepEqual(d.slice(9,15),['setup','suggestions',8,224,16,14,8]);
+                assert.ok(Math.abs(d[15]-d[16])<.1&&Math.abs(d[17])<.5);
+                if(label===width)assert.ok(Math.abs(d[15]-homeDot)<.1,'Dot size matches home');
               };
               if (width===390) {
                 await p.setViewportSize({width:430,height:732});
@@ -164,11 +178,18 @@ jobs:
               assert.ok((await p.locator('.day').innerText()).includes('Кофе с Арсением'));
               assert.deepEqual(mini,await notes('#morning .day .notes > .note'));
               console.log('Matching notes',width,mini.length);
-              if(width===390)await capture('opened'+width);
+              await capture('opened'+width);
+              const button=await p.locator('.all-days').boundingBox(), view=await p.locator('.day').boundingBox();
+              console.log('FullWeek',width,button.width,button.height,view.width);
+              assert.ok(button.width>view.width*.92&&button.height>=48);
+              assert.ok(await p.locator('.all-days').evaluate(el=>{
+                const r=el.getBoundingClientRect();
+                return [r.left+10,r.right-10].every(x=>document.elementFromPoint(x,r.top+r.height/2)?.closest('button')===el);
+              }));
               await click('.all-days','weeks');
               await capture('week'+width);
-              assert.equal(await p.locator('link[href="stack.css?v=7"]').count(),1);
-              assert.equal(await p.locator('script[src="stack.js?v=7"]').count(),1);
+              assert.equal(await p.locator('link[href="stack.css?v=10"]').count(),1);
+              assert.equal(await p.locator('script[src="stack.js?v=9"]').count(),1);
               const edgeCheck=await p.evaluate(()=>{
                 const failures=[];
                 for(const card of document.querySelectorAll('#weeks .period')) {
@@ -243,6 +264,7 @@ jobs:
               await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',350);
               assert.equal(await p.locator('.this-week .period:has(> [data-go="day-2026-11-26"]) .headline').textContent(),'Мандариновый латте');
               await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .entry','morning',750);
+              if(width===390)await capture('idea');
               await click('.add-plan','morning',360);
               await click('#morning .collapse','weeks',580);
               assert.equal(await p.evaluate(()=>localStorage.getItem('ya-v2-flex-april18')),null);
@@ -333,7 +355,7 @@ jobs:
               }
               await checkCenter();
               await click('#weeks .collapse','home');
-              await click('.face','memory');
+              await click('.apps','memory');
               await click('.space .dock button','memory',700);
               await click('.suggestions .dock button','memory',700);
               await click('.space .dock button','memory',700);
@@ -389,7 +411,7 @@ jobs:
                   const end=b.querySelector('.all-days').getBoundingClientRect().top;
                   for(const note of b.querySelectorAll('.note')){
                     const r=note.getBoundingClientRect();
-                    if (r.bottom>end+2 || r.right>b.getBoundingClientRect().right+1 ||r.left<b.getBoundingClientRect().left-1)
+                    if (r.bottom>end-5 || r.right>b.getBoundingClientRect().right+1 ||r.left<b.getBoundingClientRect().left-1)
                       bad.push([e.dataset.go,note.className,Math.round(r.bottom-end)]);
                   }
                   switchScreen('weeks',true,old);
@@ -415,6 +437,14 @@ jobs:
               await click('.all-days','weeks');
               await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',330);
               assert.equal(await p.locator('.this-week .kind-open .headline').textContent(),'Свободный день');
+              await p.goto('about:blank');
+              await p.goto(url+'#memory',{waitUntil:'networkidle'});
+              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+              assert.ok(p.url().endsWith('#subscriptions'));
+              await click('.bands','memory',770);
+              await click('.suggestions .close','memory',770);
+              assert.ok(p.url().endsWith('#subscriptions'));
+              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
               assert.deepEqual(errors,[]);
               assert.deepEqual(edgeCheck,[]);
               console.log('Passed',width,height);
