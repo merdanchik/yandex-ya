@@ -321,30 +321,115 @@ function showStory(route) {
   morning.scrollTop=0;
 }
 
+// Keep the calendar still underneath the expanding cover. All bounds below
+// come from the rendered layout, including phone zoom and calendar scroll.
+let storyCover = null;
 function animateStory(animate) {
-  const source = storyButtons.get(activeStory);
-  if(!source || weeks.hidden || morning.scrollTop>30) return;
-  const from = source.querySelector('.canvas').getBoundingClientRect();
-  const miniatures = source.querySelectorAll('.miniatures .note');
-  const pageScale = phone.getBoundingClientRect().width / 430;
-  const compactScale = $('.day').classList.contains('compact-day') ?
-    Number($('.day').style.getPropertyValue('--note-scale')) : 1;
-  const scale=pageScale*compactScale;
-  const startFan=[[-.24,.04,-9],[.26,.06,8],[-.12,.1,-3],[.08,.14,4]];
-  morning.querySelectorAll('.notes .note').forEach((card,i)=>{
-    const mini=miniatures[i]?.getBoundingClientRect();
-    const [x,y,angle]=startFan[i], end=card.getBoundingClientRect();
-    const sx=mini?mini.left+mini.width/2:from.left+from.width*(.5+x);
-    const sy=mini?mini.top+mini.height/2:from.top+from.height*(.5+y);
-    const dx=(sx-end.left-end.width/2)/scale, dy=(sy-end.top-end.height/2)/scale;
-    const dest=getComputedStyle(card).transform, origin=new DOMMatrix(dest);
-    const factor=mini?mini.width/end.width:.36;
-    const pose=new DOMMatrix().translate(dx,dy).translate(92.5,card.offsetHeight/2)
-      .rotate(mini?0:angle).scale(factor).translate(-92.5,-card.offsetHeight/2).multiply(origin);
-    animate(card,[{transform:pose.toString(),opacity:mini?1:0},{transform:dest,opacity:1}]);
+  const tile = storyButtons.get(activeStory).querySelector('.canvas');
+  const box = tile.getBoundingClientRect();
+  const view = morning.getBoundingClientRect();
+  const zoom = view.width / morning.offsetWidth;
+  const unit = view.width / 430;
+  const insets = [box.top-view.top, view.right-box.right, view.bottom-box.bottom, box.left-view.left]
+    .map(v => v/zoom + 'px').join(' ');
+  const crop = 'inset(' + insets + ' round ' + (30*unit/zoom) + 'px)';
+  const full = 'inset(0px 0px 0px 0px round 0px)';
+  const scrolled = morning.scrollTop > 12;
+  animate(morning, [
+    {clipPath:crop, opacity:0},
+    {opacity:1, offset:scrolled ? .46 : .08},
+    {clipPath:full, opacity:1}
+  ]);
+  if (scrolled) {
+    // When reading the journal, shrink the current view without jumping to its top.
+    const dx = (box.left+box.width/2-view.left-view.width/2)/zoom;
+    const dy = (box.top+box.height/2-view.top-view.height/2)/zoom;
+    animate(morning.querySelector('.paper-size'), [
+      {transformOrigin:'50% '+(morning.scrollTop+morning.clientHeight/2)+'px',
+       transform:'translate('+dx+'px,'+dy+'px) scale(.54)'},
+      {transformOrigin:'50% '+(morning.scrollTop+morning.clientHeight/2)+'px', transform:'none'}
+    ]);
+    return;
+  }
+
+  const day = morning.querySelector('.day');
+  const heading = day.querySelector('h1');
+  const label = tile.querySelector('.headline');
+  const start = label.getBoundingClientRect(), end = heading.getBoundingClientRect();
+  const x = (box.left-view.left)/unit, y = (box.top-view.top)/unit;
+  const dx = (start.left+start.width/2-end.left-end.width/2)/unit;
+  const dy = (start.top+start.height/2-end.top-end.height/2)/unit;
+  const scale = parseFloat(getComputedStyle(label).fontSize)/parseFloat(getComputedStyle(heading).fontSize);
+  const miniatures = tile.querySelectorAll('.miniatures .note');
+  const compact = day.classList.contains('compact-day') ? Number(day.style.getPropertyValue('--note-scale')) : 1;
+  const cardUnit = unit*compact;
+  const fan = [[-.23,.00,-10],[.22,.04,9],[-.12,.10,-4],[.08,.14,5]];
+  const notes = [...day.querySelectorAll('.notes > .note')].map((card,i) => {
+    const mini = miniatures[i];
+    const rect = card.getBoundingClientRect();
+    const [u,v,tilt] = fan[i];
+    const target = getComputedStyle(card).transform;
+    const original = new DOMMatrix(target);
+    const origin = mini ? new DOMMatrix(getComputedStyle(mini).transform) :
+      new DOMMatrix().rotate(tilt).scale(.38);
+    const startBox = mini?.getBoundingClientRect();
+    const cx = startBox ? startBox.left+startBox.width/2 : box.left+box.width*(.5+u);
+    const cy = startBox ? startBox.top+startBox.height/2 : box.top+box.height*(.5+v);
+    // Rotate around the real top-left anchor of each miniature.
+    const px = card.offsetWidth/2, py = card.offsetHeight/2;
+    const center = original.transformPoint({x:px,y:py});
+    const tx = (cx-rect.left-rect.width/2)/cardUnit + center.x;
+    const ty = (cy-rect.top-rect.height/2)/cardUnit + center.y;
+    const pose = new DOMMatrix().translate(tx,ty).scale(1/compact).multiply(origin)
+      .translate(-px, -py);
+    return {card, start:pose.toString(), target};
+  });
+
+  // Preserve the original artwork during the handoff. Only the gradient stretches.
+  storyCover = span('opening-cover ' + tile.closest('.period').className);
+  storyCover.setAttribute('aria-hidden','true');
+  const backdrop = span('opening-gradient');
+  backdrop.style.backgroundImage = getComputedStyle(tile).backgroundImage;
+  const art = tile.cloneNode(true);
+  art.querySelector('.miniatures')?.remove();
+  art.style.transformOrigin = (start.left+start.width/2-box.left)/unit+'px '+
+    (start.top+start.height/2-box.top)/unit+'px';
+  storyCover.append(backdrop,art);
+  day.prepend(storyCover);
+
+  const move = (a,b,z) => 'translate3d('+a+'px,'+b+'px,0) scale('+z+')';
+  animate(backdrop, [
+    {transform:move(x,y,box.width/view.width+','+box.height/view.height), opacity:1},
+    {opacity:0, offset:.86}, {transform:move(0,0,'1,1'), opacity:0}
+  ]);
+  animate(art, [
+    {transform:move(x,y,1), opacity:1}, {opacity:0, offset:.36},
+    {transform:move(x-dx,y-dy,1/scale), opacity:0}
+  ]);
+  animate(heading, [
+    {transform:move(dx,dy,scale), opacity:0}, {opacity:1, offset:.4},
+    {transform:move(0,0,1), opacity:1}
+  ]);
+  const fade = [{opacity:0},{opacity:0,offset:.46},{opacity:1}];
+  animate(day.querySelector('.greeting time'),fade);
+  animate(day.querySelector('.day-links'),fade);
+  animate(morning.querySelector('.collapse'),fade);
+  notes.forEach(({card,start,target},i)=>{
+    const from = {transform:start, opacity:miniatures.length ? 1 : 0};
+    const delay = [.02,.06,0,.1][i];
+    animate(card,[from, {...from,offset:delay}, {opacity:1,offset:.48}, {transform:target,opacity:1}]);
   });
 }
 
+function clearTransitions() {
+  for (const animation of transitions) {
+    animation.onfinish = null;
+    animation.cancel();
+  }
+  transitions = [];
+  storyCover?.remove();
+  storyCover = null;
+}
 let current;
 let running = [];
 let scrolling = 0;
@@ -447,8 +532,18 @@ function switchScreen(to, back = false, restore = 0) {
   const from = current;
   const previous = from && section(from);
   const next = section(to);
-  transitions.forEach(animation => animation.cancel());
-  transitions = [];
+  const weekChange = (previous === weeks && next === morning) || (previous === morning && next === weeks);
+  if (weekChange && transitions[0]?.effect.target === morning &&
+      transitions[0].playState === 'running' && !lessMotion.matches &&
+      activeStory === (to === 'weeks' ? from : to)) {
+    // A fast second tap should unwind from the frame already on the screen.
+    previous.inert = true;
+    next.inert = false;
+    setTitle(to);
+    for (const animation of transitions) animation.reverse();
+    return;
+  }
+  clearTransitions();
   for (const screen of document.querySelectorAll('.screen')) {
     screen.hidden = screen !== next && screen !== previous;
     screen.inert = screen !== next;
@@ -484,15 +579,17 @@ function switchScreen(to, back = false, restore = 0) {
     previous.hidden = true;
     return;
   }
-  const moving = back ? previous : next;
+  const moving = weekChange ? morning : back ? previous : next;
   moving.style.zIndex = '2';
   const timing = {duration: (to === 'home' ? 310 : (to === 'weeks' && from === 'home' ? 360 : 380)),
     easing:'ease-in-out', direction:back ? 'reverse' : 'normal'};
   function animate(el, frames) {transitions.push(el.animate(frames, timing))}
-  if (moving.id === 'morning') {
-    timing.duration = 480;
-    timing.easing = 'cubic-bezier(.22,.74,.18,1)';
-    animate(moving, [{opacity:0}, {opacity:1,offset:.46}, {opacity:1}]);
+  if (weekChange) {
+    const opening = next === morning;
+    timing.duration = opening ? 640 : 490;
+    timing.direction = opening ? 'normal' : 'reverse';
+    timing.easing = opening ? 'cubic-bezier(.3,.06,.24,1)' : 'cubic-bezier(.4,0,.68,.94)';
+    timing.fill = 'both';
     animateStory(animate);
   } else if (moving.id === 'ticket') {
     animate(moving, [{transform:'translateX(100%)'}, {transform:'translateX(0)'}]);
@@ -503,8 +600,12 @@ function switchScreen(to, back = false, restore = 0) {
     animate(moving, [{opacity:0}, {opacity:1}]);
   }
   transitions[0].onfinish = () => {
-    if (current === to) previous.hidden = true;
+    if (weekChange) {
+      weeks.hidden = current !== 'weeks';
+      morning.hidden = !stories.has(current);
+    } else if (current === to) previous.hidden = true;
     moving.style.zIndex = '';
+    clearTransitions();
   };
 }
 

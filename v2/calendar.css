@@ -241,3 +241,11 @@
 .observation .feature-art {margin-top:16px; display:flex; height:96px; border-radius:12px}
 .observation .feature-art img {width:34%; position:static}
 .observation img.coast {float:none; width:100px; margin-top:12px}
+
+/* This layer lives only during a week transition. The real cards sit above it. */
+.opening-cover.period, .opening-gradient {
+  position:absolute; inset:0; transform-origin:0 0; pointer-events:none;
+}
+.opening-cover.period .canvas {
+  position:absolute; left:0; top:0; width:320px; border-radius:0; background:none;
+}
