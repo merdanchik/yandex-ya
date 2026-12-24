@@ -218,6 +218,12 @@ function journal(s) {
   if (s.key==='sea') link.append(artwork('coast'));
   feed.append(link);
 }
+const weekCollapse = $('#morning .collapse');
+function updateCollapseContrast() {
+  weekCollapse.classList.toggle('on-light', morning.scrollTop > morning.clientHeight * .42);
+}
+morning.addEventListener('scroll', updateCollapseContrast, {passive:true});
+
 $('.more-notes').addEventListener('click',()=>{
   const header=$('.week-journal h2');
   header.focus({preventScroll:true});
@@ -447,13 +453,13 @@ function setTitle(name) {
     if(subs)spaceTitle.textContent=title[name];
     else spaceTitle.replaceChildren(artwork('yandex-ya','memory-brand'));
     spaceTitle.setAttribute('aria-label',(subs?title[name]:'Яндекс Я')+'. На главную');
-    $('.space h1').innerHTML=subs?'Музыка и<br>Кинопоиск':'Твоё личное<br>пространство';
+    $('.space h1').hidden=subs;
     $('#memory').setAttribute('aria-label',title[name]);
   }
   phone.classList.toggle('on-paper', name === 'weeks' || stories.has(name));
   document.title = name === 'home' ? title.home : title[name] + ' · Яндекс Я';
   $('[role=status]').textContent = title[name];
-  document.querySelector('meta[name=theme-color]').content = ({weeks:'#121116', morning:'#e6e1e6', ticket:'#dcdcdc'})[name] || '#000000';
+  document.querySelector('meta[name=theme-color]').content = ({morning:'#e6e1e6', ticket:'#dcdcdc'})[name] || '#000000';
 }
 function switchScreen(to, back = false, restore = 0) {
   const from = current;
@@ -478,7 +484,10 @@ function switchScreen(to, back = false, restore = 0) {
     else scrollToPart(to, false);
   }
   play(next, from);
-  if (stories.has(to) && restore) morning.scrollTop=restore;
+  if (stories.has(to)) {
+    if (restore) morning.scrollTop=restore;
+    updateCollapseContrast();
+  }
   if (to==='weeks' && !from && restore) weeks.scrollTop=restore;
   if (to==='weeks' && stories.has(from)) {
     if (Number.isFinite(restore)) weeks.scrollTop = restore;

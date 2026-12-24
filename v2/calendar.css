@@ -7,19 +7,22 @@
 .edition {
   inset:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
   scrollbar-width:none; font-family:CalendarInter,-apple-system,Arial,sans-serif;
-  font-optical-sizing:none; background:#121116; color:#f6f0f2;
+  font-optical-sizing:none; color:#f6f0f2;
 }
 .edition::-webkit-scrollbar {display:none}
 .edition .paper-size {width:430px; zoom:0.93488372; margin-inline:auto}
 #phone.on-paper {border-radius:min(31px,var(--radius))}
 #weeks .month {padding:0 12px 12px 10px; display:grid; gap:10px}
-.month header {position:sticky; top:0; z-index:6; height:62px; padding:17px 8px 0; background:#121116}
+.month header {position:sticky; top:0; z-index:6; height:62px; margin:0 -12px 0 -10px; padding:17px 18px 0; background:#000 url(../assets/memory-DotGrid.png?v=2) 0 0 / 100% 256.72px repeat-y}
 .pinned {position:sticky; top:0; z-index:8; height:0; margin-right:12px}
 #weeks {overflow-anchor:none}
 #weeks .paper-size {isolation:isolate}
 #weeks .month + .month {padding-top:0}
 #weeks h1 {position:static; font-size:33px; line-height:1.1; font-weight:800; letter-spacing:-.03em}
-#weeks .collapse, .space .collapse {top:14px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+.edition .collapse, .space .collapse {top:14px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+#morning .collapse {opacity:1}
+#morning .collapse img {filter:drop-shadow(0 1px 2px #25152d55)}
+#morning .collapse.on-light img {filter:brightness(.22) drop-shadow(0 1px 2px #fff9)}
 .period {position:relative}
 .period .entry {
   display:grid; grid-template-columns:78px 320px; gap:10px;
@@ -80,7 +83,7 @@
 .cinema .coast {left:93.34px; top:66.51px; width:130.07px; height:94.38px}
 @media (hover:hover) {
   .entry:hover .canvas {filter:brightness(1.075)}
-  #weeks .collapse:hover {opacity:1}
+  .edition .collapse:hover {opacity:1}
 }
 @media (prefers-reduced-motion: reduce) {
   .edition * {transition:none!important}
@@ -203,11 +206,10 @@
 .feature-art.art-moon img {width:140px; height:140px}
 .art-garden {background:radial-gradient(ellipse at 68% 0%,#d1e693,#6d994d 66%,#386952)}
 .petals {width:34px; height:34px; border-radius:50%; background:#ffbe28;box-shadow:0 -28px #fff9e6,20px -20px #fff9e6,28px 0 #fff9e6,20px 20px #fff9e6,0 28px #fff9e6,-20px 20px #fff9e6,-28px 0 #fff9e6,-20px -20px #fff9e6}
-.day-links {position:absolute; left:24px; right:24px; bottom:25px; display:flex; justify-content:space-between}
-.day-links button,.week-journal button {height:46px; color:#513e4d; letter-spacing:-.025em; font-weight:650; font-size:17px}
+.day-links {position:absolute; left:24px; right:24px; bottom:25px; display:flex; justify-content:center}
+.day-links button {height:46px; color:#513e4d; letter-spacing:-.025em; font-weight:650; font-size:17px}
 .week-journal {position:relative; padding:24px 24px 26px; background:#f6f1f3; color:#211d25; min-height:var(--day-height,0); border-radius:30px 30px 0 0}
-.week-journal h2 {margin:0 0 20px; font-weight:700; font-size:28px; letter-spacing:-.04em; outline:0}
-.week-journal .back-to-month {display:block; margin:20px auto 0}
+.week-journal h2 {margin:0 42px 20px 0; font-weight:700; font-size:28px; letter-spacing:-.04em; outline:0}
 .journal-items {display:grid; gap:12px}
 .journal-card {position:relative; padding:19px 20px; border-radius:24px; background:#fff; overflow:hidden; box-shadow:0 4px 16px #47334109}
 .journal-card span {display:block; white-space:pre-line}
