@@ -15,9 +15,10 @@ jobs:
           # Build from an empty directory with Node 22 or newer. No runtime CDN.
           set -eu
           npm install --ignore-scripts --no-audit --no-fund --no-save framework7@9.4.0 esbuild@0.25.12
+          node -p "Object.keys(require('./node_modules/framework7/package.json').exports).filter(e=>e.includes('card'))"
           cat > entry.mjs <<'JS'
           import Framework7 from 'framework7';
-          import Card from 'framework7/components/card/';
+          import Card from 'framework7/components/card';
           import 'framework7/components/card/css';
           Framework7.use([Card]);
           window.Framework7 = Framework7;
