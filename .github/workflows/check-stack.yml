@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e4983cd8f2fe9fb611075e31eddbacaf197a6f84
+          ref: 6c051bdbaa385ba50147ce8d55f2650c652b9f7c
           persist-credentials: false
       - name: Exercise the V2 candidate before deployment
         run: |
