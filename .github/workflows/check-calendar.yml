@@ -24,7 +24,7 @@ jobs:
             p.on('pageerror', e=>errors.push(e.message));
             p.on('response', r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())});
             const capture=async (label)=>{
-              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:84});
+              const png=await p.locator('#phone').screenshot({type:'jpeg',quality:73});
               for(const part of png.toString('base64').match(/.{1,3500}/g))
                 console.log('PREVIEW:'+label+'='+part);
             };
@@ -37,45 +37,68 @@ jobs:
             const click=async (sel,id)=>{
               const button=p.locator(sel);
               if(mobile) await button.tap(); else await button.click();
-              await p.waitForTimeout(620);
+              await p.waitForTimeout(520);
               await on(id);
             };
             try{
-              const response=await p.goto(url+'#weeks',{waitUntil:'networkidle'});
+              const response=await p.goto(url,{waitUntil:'networkidle'});
               assert.equal(response.status(),200);
-              await on('weeks');
-              const ui=await p.evaluate(async ()=>{
-                await document.fonts.ready;
-                const rect=el=>{const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height].map(Math.round)};
-                return {font:document.fonts.check('23px CalendarInter'), dates:[...document.querySelectorAll('.dates')].map(e=>e.textContent),
-                broken:[...document.images].filter(el=>!el.complete||!el.naturalWidth).map(el=>el.src),
-                cards:[...document.querySelectorAll('.canvas')].map(rect),phone:rect(document.getElementById('phone')),
-                images:[...document.querySelectorAll('.canvas img')].map(el=>[el.className,...rect(el)])};
-              });
-              console.log('Layout',width,JSON.stringify(ui));
-              assert.equal(ui.dates.length,5);
-              assert.equal(ui.font,true);
-              assert.deepEqual(ui.broken,[]);
-              assert.ok(ui.images.every(([name,x,y,w,h])=>w>0 && h>0));
-              if(width===390 || width===1280)await capture('weeks'+width);
-              await click('.today .entry','morning');
-              if(mobile)await capture('morning'+width);
-              await click('.back-to-month','weeks');
-              await click('.hotel .entry','weeks');
-              if(width===390) await capture('hotel');
-              await click('.pass','ticket');
-              await click('#ticket .dock button','weeks');
-              await click('.hotel .entry','weeks');
-              for(const name of ['recipe','concert','cinema']){
-                const sel='.'+name+' .entry';
-                await click(sel,'weeks');
-                if(width===390) await capture(name);
-                assert.equal(await p.locator(sel).getAttribute('aria-expanded'),'true');
-                await click(sel,'weeks');
-              }
-              await click('#weeks .collapse','home');
+              if(errors.length)console.log('Errors',errors);
+              await on('home');
+              if(width===390)await capture('home');
+              assert.equal(await p.locator('.entry').count(),14);
+              assert.equal(await p.locator('.month').count(),3);
+              assert.equal(await p.locator('.apps img').count(),4);
+              await click('.apps','memory');
+              assert.ok(p.url().endsWith('#subscriptions'));
+              assert.equal(await p.locator('.sources img').count(),2);
+              if(width===390)await capture('subs');
+              await click('.space .collapse','home');
               await click('.calendar','weeks');
-              await p.goBack();await p.waitForTimeout(550);await on('home');
+              if(width===390)await capture('weeks');
+              const entries=await p.locator('.entry').all();
+              const opened=new Set();
+              for(const [i,entry] of entries.entries()){
+                const y=await entry.evaluate(el=>{
+                  el.scrollIntoView({block:'center',behavior:'instant'});
+                  return document.getElementById('weeks').scrollTop;
+                });
+                if(width===390&&(i===6||i===11))await capture('month'+i);
+                if(mobile)await entry.tap();else await entry.click();
+                await p.waitForTimeout(545);
+                await on('morning');
+                opened.add(p.url());
+                const report=await p.locator('#morning').evaluate(el=>{
+                  const box=e=>e.getBoundingClientRect();
+                  const heading=el.querySelector('h1'), notes=[...el.querySelectorAll('.notes > .note')];
+                  const first=notes[0], lower=notes[3];
+                  return [heading.innerText.replace(/\n/g,' '),notes.length,el.querySelectorAll('.journal-card').length,
+                    Math.round(box(first).top-box(heading).bottom),
+                    Math.round(box(el.querySelector('.day-links')).top-box(lower).bottom),
+                    [...el.querySelectorAll('img')].filter(a=>!a.complete||!a.naturalWidth).map(a=>a.src),
+                    el.querySelector('.notes .from-film,.film-item')!=null,
+                    el.querySelector('.notes .from-music,.music-item')!=null];
+                });
+                console.log('Story',width,i,JSON.stringify(report));
+                assert.equal(report[1],4);assert.equal(report[2],4);assert.deepEqual(report[5],[]);assert.ok(report[6]&&report[7]);
+                if(width===390&&[0,2,3,6,8,11,13].includes(i))await capture('week'+i);
+                if(width===360&&[3,5].includes(i))await capture('short'+i);
+                if(i===5) {
+                  await click('#morning .hotel-note','ticket');
+                  await click('#ticket .dock button','morning');
+                }
+                if(i===2 || i===8 || i===13){
+                  await click('.more-notes','morning');
+                  if(width===390)await capture('journal'+i);
+                  await click('.week-journal .back-to-month','weeks');
+                } else if (i===10) {
+                  await p.goBack();await p.waitForTimeout(560);await on('weeks');
+                } else await click('.day-links .back-to-month','weeks');
+                const now=await p.locator('#weeks').evaluate(el=>el.scrollTop);
+                assert.ok(Math.abs(y-now)<3,'scroll '+i+' '+y+' => '+now);
+              }
+              assert.equal(opened.size,14);
+              await click('#weeks .collapse','home');
               await click('.face','memory');
               await click('.space .dock button','memory');
               await click('.plan','weeks');
