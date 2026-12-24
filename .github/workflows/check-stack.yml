@@ -3,25 +3,19 @@ on:
   push:
     branches: [browser-check]
     paths: ['.github/workflows/check-stack.yml']
-permissions:
-  contents: read
+permissions: {}
 jobs:
   calendar:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 6b6e94ee5e79e92a8ef0a949c61c2d0b396db0d1
-          persist-credentials: false
-      - name: Exercise the V2 candidate before deployment
+      - name: Test the public calendar and morning screens in Chrome
         run: |
           npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.0
-          python3 -m http.server 8038 --bind 127.0.0.1 >/dev/null 2>&1 &
           node <<'TEST'
           const {chromium} = require('playwright-core');
           const assert = require('node:assert/strict');
-          const url = 'http://127.0.0.1:8038/v2/';
+          const url = 'https://merdanchik.github.io/yandex-ya/v2/';
           async function check(browser,width,height) {
             const mobile=width<600;
             const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
