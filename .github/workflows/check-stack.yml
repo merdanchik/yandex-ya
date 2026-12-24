@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6c051bdbaa385ba50147ce8d55f2650c652b9f7c
+          ref: 75999e64f922836099fe904272e7f5a1132bffc9
           persist-credentials: false
       - name: Exercise the V2 candidate before deployment
         run: |
@@ -188,11 +188,12 @@ jobs:
               const bounds=async()=>p.evaluate(()=>{
                 const outer=document.querySelector('#phone').getBoundingClientRect();
                 const inner=document.querySelector('#morning').getBoundingClientRect();
-                return [window.Framework7.version,document.querySelector('#day-card').className,
+                return [calendarApp.version,document.querySelector('#day-card').className,
                   ...['left','top','right','bottom'].map(key=>Math.round((inner[key]-outer[key])*100)/100)];
               });
               const box=await bounds();
               console.log('Framework7',width,JSON.stringify(box));
+              assert.equal(box[0],'9.4.0');
               assert.match(box[1],/card-opened/);
               assert.ok(box.slice(2).every(n=>Math.abs(n)<1.1));
               const button=await p.locator('.all-days').boundingBox(), view=await p.locator('.day').boundingBox();
@@ -283,6 +284,38 @@ jobs:
               await checkCenter();
               await click('.this-week .today .entry','morning',420);
               await click('#morning .collapse','weeks');
+              if(width===390) {
+                const cdp=await p.context().newCDPSession(p);
+                const touch=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:y==null?[]:[{x:180,y}]});
+                const startY=await p.locator('#weeks').evaluate(el=>el.scrollTop);
+                await p.evaluate(()=>{
+                  window.cardLog=[];
+                  for(const k of ['open','opened','close','closed']) document.querySelector('#day-card')
+                    .addEventListener('card:'+k,()=>window.cardLog.push(k));
+                });
+                await click('.this-week .today .entry','morning',560);
+                await touch('touchStart',360);
+                for(let y=370;y<=450;y+=10) await touch('touchMove',y);
+                await p.waitForTimeout(75);
+                await capture('swipe');
+                const partial=await bounds();
+                console.log('F7 swipe start',JSON.stringify(partial));
+                await touch('touchEnd');
+                await p.waitForTimeout(550);
+                assert.ok(p.url().endsWith('#morning'));
+                assert.ok((await bounds()).slice(2).every(n=>Math.abs(n)<1.1));
+                await touch('touchStart',350);
+                for(let y=360;y<=515;y+=10) await touch('touchMove',y);
+                await touch('touchEnd');
+                await p.waitForTimeout(700);
+                const events=await p.evaluate(()=>window.cardLog);
+                console.log('F7 swipe complete',p.url(),events);
+                assert.deepEqual(events,['open','opened','close','closed']);
+                assert.ok(p.url().endsWith('#weeks'));
+                assert.ok(Math.abs(await p.locator('#weeks').evaluate(e=>e.scrollTop)-startY)<2);
+                assert.ok(partial[2]>5);
+                await cdp.detach();
+              }
               const after=await p.locator('#weeks').evaluate(el=>el.scrollTop);
               assert.ok(Math.abs(after-before)<2);
               await click('.this-week .period:has(> [data-go="day-2026-11-26"]) .remix','weeks',350);
