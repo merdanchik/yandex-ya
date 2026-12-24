@@ -1,0 +1,160 @@
+/* A week is a stack. Only the painted cover continues behind the next day.
+   Its button, focus target and scroll anchor stop exactly at the fold. */
+#weeks.stacked {
+  --hero:clamp(216px,calc(var(--week-height)*.29),272px);
+  --small-day:clamp(80px,calc(var(--week-height)*.10),95px);
+}
+#weeks.stacked .month {
+  display:flex; flex-direction:column; height:auto; gap:0;
+  padding:0 8px 13px;
+}
+#weeks.stacked .month header {
+  margin:0 -8px; padding:14px 19px 0; height:68px; flex:none;
+}
+#weeks.stacked .month h1 {font-weight:680; font-size:31px; letter-spacing:-.043em}
+#weeks.stacked .month h1.long-range {font-size:23px}
+#weeks.stacked .month .period {
+  flex:none; height:var(--small-day); margin:0; --tuck:0px;
+  isolation:isolate; scroll-margin-top:70px;
+}
+#weeks.stacked .month .period.filled:has(+ .filled) {--tuck:36px}
+#weeks.stacked .period + .period:not(.filled),
+#weeks.stacked .period:not(.filled) + .period {margin-top:8px}
+#weeks.stacked .month .period.filled {height:110px}
+#weeks.stacked .month .period.filled:not(.daily-cover,.plain-cover) {height:190px}
+#weeks.stacked .month .period.has-plan {height:164px}
+#weeks.stacked .month.this-week .period[data-phase=past] {
+  height:calc((var(--week-height) - var(--bar) - var(--hero) - 136px)/4);
+}
+#weeks.stacked .month.this-week .period.today {height:var(--hero)}
+#weeks.stacked .entry {display:block; position:relative; border-radius:28px}
+#weeks.stacked .period .entry .canvas {
+  height:calc(100% + var(--tuck)); width:100%;
+  border-radius:29px; pointer-events:none;
+}
+#weeks.stacked .period .entry:focus-visible {outline:2px solid #fff; outline-offset:-3px}
+#weeks.stacked .period .entry:focus-visible .canvas {outline:none}
+
+/* The date is part of each cover, on a single vertical axis. */
+#weeks.stacked .period .dates, .from-stack .dates {
+  position:absolute; z-index:1; top:19px; left:4px; padding:0; width:76px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; font-size:23px; font-weight:530; line-height:1; letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums; color:#fff;
+}
+#weeks.stacked .period .weekday,.from-stack .dates .weekday {font-size:14px; opacity:.72}
+#weeks.stacked .period .relative-day {font-size:13px; font-weight:500; opacity:.86}
+#weeks.stacked .period:not(.filled) .dates {top:50%; transform:translateY(-50%); color:#e0dce5}
+#weeks.stacked .period:not(.filled) .canvas {padding-left:88px; padding-right:67px}
+#weeks.stacked .period:not(.filled) .headline {font-size:20px; letter-spacing:-.035em}
+#weeks.stacked .period:not(.filled) .byline {font-size:14px; color:#b5aab6}
+#weeks.stacked .period.kind-open .dates,#weeks.stacked .period.kind-open .headline {color:#ada9b1}
+#weeks.stacked .period .remix {right:10px}
+#weeks.stacked .period.today .dates {top:19px; gap:6px; color:#fff}
+#weeks.stacked .period.today .number, .from-stack.today .number {
+  width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  color:#411828; background:#ffd2c9; font-weight:630; font-size:22px;
+}
+#weeks.stacked .period.today .relative-day {opacity:1; color:#ffdfda}
+#weeks.stacked .period[data-phase=past] .dates {color:#e1dfebc9}
+
+/* In V1 the light is strongest around the top corners, not behind the lettering. */
+#weeks.stacked .filled {
+  --rim:color-mix(in srgb,var(--glow) 88%,#fff);
+  --edge:color-mix(in srgb,var(--mid) 85%,var(--glow));
+  --shade:color-mix(in srgb,var(--base) 57%,#000);
+  --heart:color-mix(in srgb,var(--mid) 42%,#000);
+}
+#weeks.stacked .tone-sky, #weeks.stacked .tone-night {
+  --rim:#3c93ff; --edge:#124ea9; --shade:#020b26; --heart:#062659;
+}
+#weeks.stacked .tone-plum, #weeks.stacked .tone-berry {
+  --rim:#ff447c; --edge:#a10045; --shade:#1a0617; --heart:#52002f;
+}
+#weeks.stacked .tone-teal, #weeks.stacked .tone-leaf {
+  --rim:#65d5bf; --edge:#357764; --shade:#031614; --heart:#0c392f;
+}
+#weeks.stacked .tone-terra {
+  --rim:#d59169; --edge:#803c2f; --shade:#1d0f18; --heart:#502c34;
+}
+#weeks.stacked .tone-violet {
+  --rim:#ac8bff; --edge:#622ec0; --shade:#120529; --heart:#351463;
+}
+#weeks.stacked .tone-honey {
+  --rim:#ffb254; --edge:#bb531c; --shade:#240c17; --heart:#692220;
+}
+#weeks.stacked .period.filled:not(.today) .canvas {
+  background:radial-gradient(ellipse 61% 217px at 50% 166px,
+    var(--shade) 3%,var(--heart) 64%,var(--edge) 86%,var(--rim) 100%);
+}
+#weeks.stacked .period[data-phase=past] .canvas {
+  color:#fff; filter:none;
+  --rim:color-mix(in srgb,var(--glow) 68%,#24212d);
+  --edge:color-mix(in srgb,var(--mid) 75%,#17141d);
+  --shade:#13121b;
+  --heart:color-mix(in srgb,var(--mid) 32%,#0b0810);
+}
+#weeks.stacked .period.filled.kind-film .canvas {--edge:#6d3447; --rim:#bd765d; --heart:#301a25}
+#weeks.stacked .period.filled.kind-photo .canvas {--edge:#2e6055; --rim:#5b9784; --heart:#112924}
+#weeks.stacked .period.filled .canvas .headline {
+  position:absolute; top:17px; left:88px; right:22px; max-width:none;
+  font-size:25px; line-height:1.04; font-weight:650; letter-spacing:-.04em;
+  transform:none; text-wrap:balance;
+}
+#weeks.stacked .period.filled .canvas:has(time) .headline {right:88px}
+#weeks.stacked .period.filled .canvas time, .from-stack.period .canvas time {
+  top:20px; right:22px; color:#fff; font-size:19px; font-weight:510;
+  transform:none; line-height:1.12; letter-spacing:-.035em;
+}
+#weeks.stacked .period[data-phase=past].daily-cover .canvas, .from-stack.daily-cover .canvas {
+  display:block; padding:0;
+}
+#weeks.stacked .period[data-phase=past].daily-cover .canvas .headline {
+  font-size:22px; font-weight:570; color:#f0edf3;
+}
+#weeks.stacked .period[data-phase=past] .canvas:has(.tile-art) .headline {right:105px}
+#weeks.stacked .period.filled.daily-cover .byline,.from-stack.daily-cover .byline {
+  position:absolute; left:88px; top:46px; font-size:15px; color:#fffc;
+}
+#weeks.stacked .period[data-phase=past] .byline {color:#f6eeff99; top:44px}
+#weeks.stacked .period[data-phase=past] .tile-art, .from-stack .tile-art {
+  position:absolute; left:auto; right:20px; top:21px; width:68px; height:68px;
+  transform:none; opacity:.95;
+}
+#weeks.stacked .period[data-phase=past]:is(.kind-book,.kind-photo) .tile-art,
+.from-stack:is(.kind-book,.kind-photo) .tile-art {
+  width:95px; height:87px; top:32px; right:16px; border-radius:15px; transform:rotate(8deg);
+}
+#weeks.stacked .period.today .canvas .headline {font-size:40px; line-height:.94; top:20px}
+#weeks.stacked .period.today .studio-label, .from-stack.today .studio-label {
+  top:106px; left:88px; font-size:18px; letter-spacing:-.035em;
+}
+#weeks.stacked .period .miniatures {
+  inset:auto auto calc(var(--tuck) - 96px) 50%; width:320px; height:304px;
+  transform:translateX(-50%) scale(.91); transform-origin:top center;
+}
+#weeks.stacked .period.today .miniatures {
+  bottom:calc(var(--tuck) - 73px); transform:translateX(-50%) scale(1.02);
+}
+#weeks.stacked .period.stack-cover:not(.today) .miniatures {left:56%}
+#weeks.stacked .period.stack-cover:not(.today) .headline {font-size:30px; line-height:.97}
+#weeks.stacked .period .plan-fan, .from-stack .plan-fan {
+  bottom:var(--tuck); width:319px; left:76px; height:83px;
+}
+#weeks.stacked .period .plan-fan .plan-paper,.from-stack .plan-fan .plan-paper {left:12px; top:6px; width:177px}
+#weeks.stacked .period .plan-fan > :last-child,.from-stack .plan-fan > :last-child {right:9px; width:146px}
+#weeks.stacked .period .canvas:has(.dish) .dish {left:215px}
+#weeks.stacked .recipe-note {left:90px; top:93px}
+#weeks.stacked .cinema .still {margin-left:60px}
+#weeks.stacked .period .boarding {left:98px}
+#weeks.stacked .period .disc {left:112px}
+#weeks.stacked .period.table-cover .mug-photo {left:216px; top:73px}
+#weeks.stacked .period.table-cover .postcard {left:89px}
+#weeks.stacked .moon-cover .moon {left:182px}
+#weeks.stacked .museum-pass {left:83px}
+#weeks.stacked.tight .period.today .canvas .headline {font-size:34px; top:17px}
+#weeks.stacked.tight .period.today .studio-label {top:87px; font-size:16px}
+#weeks.stacked.tight .period.today .miniatures {bottom:calc(var(--tuck) - 91px); transform:translateX(-50%) scale(.91)}
+@media(hover:hover) {
+  #weeks.stacked .period .entry:hover .canvas {filter:brightness(1.1)}
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Интерактивный прототип. Яндекс Я, Память, Предложения и Календарь.">
+  <title>Яндекс Я</title>
+  <link rel="icon" type="image/png" href="../assets/home-App3.png">
+  <link rel="stylesheet" href="../style.css?v=2">
+  <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/morning-glow.png" as="image">
+  <link rel="stylesheet" href="calendar.css?v=morning-stack1">
+  <link rel="stylesheet" href="stack.css?v=1">
+  <script defer src="../motion.js"></script>
+  <script defer src="weeks.js?v=plans1"></script>
+  <script defer src="stack.js?v=1"></script>
+</head>
+<body>
+  <main id="stage">
+    <article id="phone" aria-label="Яндекс Я">
+      <div class="status">
+        <span class="time">9:41</span>
+        <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="battery"></span>
+        <span class="island"><img src="../assets/home-Camera.png" width="11" height="11" alt=""></span>
+        <img class="wifi" src="../assets/home-WiFi.png" width="18" height="14" alt="">
+        <button class="return" hidden></button>
+      </div>
+      <section id="home" class="screen" aria-label="Главная">
+        <button class="face" data-go="memory" aria-label="Яндекс Я. Открыть память">
+          <img class="home-title" src="assets/yandex-ya.png" width="149" height="45" alt="Яндекс Я">
+          <span class="people">
+            <img src="../assets/home-Av0.png" alt="">
+            <img src="../assets/home-Av1.png" alt="">
+          </span>
+          <span class="eye-area"><span id="eyes"></span></span>
+        </button>
+        <div class="widgets">
+          <button class="calendar" data-track="2179" data-go="morning" aria-label="Сегодня. Доброе утро"></button>
+          <button class="apps" data-track="2221" data-go="subscriptions" aria-label="Настрой">
+            <strong>Настрой</strong>
+            <img src="assets/music.png" alt="Яндекс Музыка"><img src="../assets/home-App1.png" alt="">
+            <img src="assets/kinopoisk.png" alt="Кинопоиск"><img src="../assets/home-App3.png" alt="">
+          </button>
+        </div>
+      </section>
+
+      <section id="memory" class="screen" hidden aria-label="Память">
+        <div class="scroll" tabindex="-1">
+          <div class="space">
+            <button class="space-title" data-go="home" aria-label="Яндекс Я. На главную">Яндекс Я</button>
+            <button class="collapse" data-go="home" aria-label="Свернуть"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+            <h1>Твоё личное<br>пространство</h1>
+            <div class="matrix-area">
+              <button class="bands" data-go="suggestions" aria-label="Показать предложения"></button>
+            </div>
+            <div class="sources">
+              <div><img src="assets/music.png" alt="Яндекс Музыка" width="106" height="106"></div>
+              <div data-track="1816"><img src="assets/kinopoisk.png" alt="Кинопоиск" width="106" height="106"></div>
+              <button data-go="setup" aria-label="Настроить подписки">+</button>
+            </div>
+            <div class="dock" data-center="suggestions"></div>
+          </div>
+          <div class="suggestions grid-bg">
+            <button class="close" data-go="memory" aria-label="Вернуться в память"><img src="../assets/memory-Group1.png" width="14" height="14" alt=""></button>
+            <div class="offers">
+              <button class="offer plan" data-go="morning">
+                <strong>Сегодня в 15:00 занятие в гончарной студии</strong>
+                <span>Нашёл адрес в письме, твою заметку о ручке и фото кружки с нужной глазурью.</span>
+                <span class="cta">Открыть сегодня</span>
+              </button>
+              <button class="offer" data-go="setup">
+                <strong><img src="assets/kinopoisk.png" width="44" height="44" alt="">Ты уже три недели не пользуешься Кинопоиском</strong>
+                <span>До конца подписки ещё месяц. Хочешь заменить его на другой сервис без доплаты?</span>
+                <span class="cta">Настрой</span>
+              </button>
+              <button class="offer" data-go="setup">
+                <strong>Нашел подписку Иви в почте, подключить контекст Иви к памяти?</strong>
+                <span>До конца подписки ещё месяц. Хочешь заменить их на другой сервис без доплаты?</span>
+                <span class="cta">Настрой</span>
+              </button>
+            </div>
+            <div class="dock shade" data-center="memory"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="weeks" class="screen edition grid-bg stacked" aria-label="Календарь по дням" hidden>
+        <div class="paper-size">
+          <div class="pinned">
+            <button class="jump-today" hidden>Сегодня</button>
+            <button class="collapse" data-go="back" aria-label="Свернуть календарь"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+          </div>
+          <div class="months"></div>
+        </div>
+      </section>
+
+      <section id="morning" class="screen edition" hidden aria-label="Обзор дня">
+        <div class="paper-size">
+          <div class="pinned">
+            <button class="collapse" data-go="back" aria-label="Свернуть день"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+          </div>
+          <div class="day">
+            <div class="greeting"><time></time><h1></h1></div>
+            <div class="notes"></div>
+            <div class="day-links">
+              <button class="all-days" data-go="weeks">
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+                  <rect x="2" y="4" width="16" height="14" rx="3.5"/><path d="M2 8h16M6 2v4m8-4v4"/>
+                </svg>Вся неделя
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ticket" class="screen" hidden aria-label="Билет">
+        <button class="collapse" data-go="back" aria-label="Свернуть билет"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+        <h1>Путешествие<span>Из Нью-Йорка<br>в Сан-Франциско</span></h1>
+        <div class="matrix-area">
+          <div class="board" role="img" aria-label="Вылет в 11:00, NYC — SFO">
+            <div class="clock">
+              <img src="../assets/ticket-1.png" style="width:34.4px" alt="">
+              <img src="../assets/ticket-1.png" style="width:34.4px" alt="">
+              <img src="../assets/ticket-Blink.png" style="width:17.2px" data-track="1754" alt="">
+              <img src="../assets/ticket-0.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-0.png" style="width:51.6px" alt="">
+            </div>
+            <div class="nyc">
+              <img src="../assets/ticket-N.png" width="86" alt="">
+              <img src="../assets/ticket-Y.png" width="86" alt="">
+              <img src="../assets/ticket-C.png" width="86" alt="">
+            </div>
+            <div class="sfo">
+              <img src="../assets/ticket-S.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-F.png" style="width:51.6px" alt="">
+              <img src="../assets/ticket-O.png" style="width:68.8px" alt="">
+            </div>
+          </div>
+        </div>
+        <div class="airlines">
+          <span><img src="../assets/ticket-AmericanEagle.png" width="58" height="56" alt="American Airlines"></span>
+          <span data-track="1777"><img src="../assets/ticket-LatamRibbon.png" width="36" height="56" alt="LATAM"></span>
+          <span><img src="../assets/ticket-LufthansaCrane.png" width="79" height="35" alt="Lufthansa"></span>
+        </div>
+        <div class="dock" data-center="back"></div>
+      </section>
+
+      <section id="setup" class="screen grid-bg" hidden aria-label="Настрой">
+        <h1>Настрой</h1>
+        <button class="collapse" data-go="back" aria-label="Закрыть Настрой"><img src="../assets/setup-Expand.png" width="19" height="12" alt=""></button>
+        <button class="orbit" aria-label="Повторить анимацию"></button>
+      </section>
+    </article>
+    <div role="status" class="sr-only"></div>
+  </main>
+</body>
+</html>
