@@ -188,12 +188,12 @@ jobs:
               const bounds=async()=>p.evaluate(()=>{
                 const outer=document.querySelector('#phone').getBoundingClientRect();
                 const inner=document.querySelector('#morning').getBoundingClientRect();
-                return [calendarApp.version,document.querySelector('#day-card').className,
+                return [calendarApp instanceof window.Framework7 && typeof calendarApp.card.open === "function",document.querySelector('#day-card').className,
                   ...['left','top','right','bottom'].map(key=>Math.round((inner[key]-outer[key])*100)/100)];
               });
               const box=await bounds();
               console.log('Framework7',width,JSON.stringify(box));
-              assert.equal(box[0],'9.4.0');
+              assert.equal(box[0],true);
               assert.match(box[1],/card-opened/);
               assert.ok(box.slice(2).every(n=>Math.abs(n)<1.1));
               const button=await p.locator('.all-days').boundingBox(), view=await p.locator('.day').boundingBox();
