@@ -49,9 +49,16 @@ jobs:
               assert.equal(await p.locator('.entry').count(),14);
               assert.equal(await p.locator('.month').count(),3);
               assert.equal(await p.locator('.apps img').count(),4);
+              assert.equal(await p.locator('.apps strong').textContent(),'Настрой');
+              assert.equal(await p.locator('.apps').getAttribute('aria-label'),'Настрой');
               await click('.apps','memory');
               assert.ok(p.url().endsWith('#subscriptions'));
               assert.equal(await p.locator('.sources img').count(),2);
+              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+              await p.reload({waitUntil:'networkidle'});
+              await on('memory');
+              assert.equal(await p.title(),'Настрой · Яндекс Я');
+              assert.equal(await p.locator('.space-title').textContent(),'Настрой');
               if(width===390)await capture('subs');
               await click('.space .collapse','home');
               await click('.calendar','weeks');
