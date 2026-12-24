@@ -123,7 +123,7 @@ jobs:
                     window.paused=document.querySelector('#morning').getAnimations({subtree:true});
                     for(const a of paused)a.pause();
                   });
-                  for(const ms of (i===2?[36,115,192,292,442,630]:[100,200,360])) {
+                  for(const ms of (i===2?[36,115,192,292,625]:[100,200,360])) {
                     await p.evaluate(t=>{for(const a of paused)a.currentTime=t},ms);
                     await capture('story'+i+'at'+ms);
                   }
@@ -177,6 +177,14 @@ jobs:
 
 
                 if(i===5) {
+                  const weekUrl=p.url();
+                  await click('#morning .hotel-note','ticket');
+                  if(width!==360)await capture('ticket'+width);
+                  const icon=await p.locator('#ticket .collapse img').boundingBox();
+                  console.log('Ticket button',width,JSON.stringify([origin,icon]));
+                  assert.ok(Math.abs(icon.x-origin.x)<1.15&&Math.abs(icon.y-origin.y)<1.15);
+                  await click('#ticket .collapse','morning');
+                  assert.equal(p.url(),weekUrl);
                   await click('#morning .hotel-note','ticket');
                   await click('#ticket .dock button','morning');
                 }
@@ -233,6 +241,11 @@ jobs:
               await click('#morning .agenda','weeks');
               await click('#weeks .collapse','memory');
               assert.ok(p.url().endsWith('#suggestions'));
+              await p.goto('about:blank');
+              await p.goto(url+'#ticket',{waitUntil:'networkidle'});
+              await on('ticket');
+              await click('#ticket .collapse','weeks');
+              assert.ok(p.url().endsWith('#weeks'));
               console.log('Passed', width, height);
             } catch(e) {console.error('Failed',width,e.message,errors);await capture('failed'+width);throw e}
             finally{await p.close()}
