@@ -87,13 +87,13 @@
 }
 
 /* One set of paper notes, shown at two scales in the calendar and daily view. */
-#morning {
-  background:#e6dfe5 url(assets/morning-glow.png) 50% 50% / 100% 100% no-repeat;
-  background-image:url(assets/morning-glow.png),linear-gradient(#e6e1e6,#e4dce6 25%,#e3d1da 50%,#e9e3e8 83%,#eae8ea);
-  background-size:100% 100%;
+#morning {background:#f8f2ef}
+#morning.tone-dawn .day {
+  background:linear-gradient(180deg,#49293fbb,#7e405887 23%,transparent 55%),
+             url(assets/morning-glow.png) 50% 50% / 100% 100% no-repeat,#e6dfe5;
 }
 .day {height:var(--day-height,932px); position:relative; overflow:hidden; color:white}
-.greeting {position:absolute; left:0; width:100%; top:calc(50% - 365px); text-align:center}
+.greeting {position:absolute; left:0; width:100%; top:calc(50% - 381px); text-align:center}
 .greeting time {display:block; text-transform:uppercase; font-weight:650; font-size:18px; letter-spacing:1px; line-height:20px}
 .greeting h1 {position:static; font-size:var(--headline-size,86px); white-space:pre-line; line-height:.93; letter-spacing:-.058em; font-weight:400; margin-top:5px}
 .notes {position:absolute; inset:50% 0 auto; transform:translateY(-466px)}
@@ -162,7 +162,7 @@
 .postcard {position:absolute; top:86px; left:25px; padding:15px; border-radius:15px; background:#ffeddf; color:#622c40; height:130px; width:146px; white-space:pre-line; transform:rotate(-6deg); font-weight:600; line-height:1.35; letter-spacing:-.03em}
 .postcard::first-line {font-size:28px; font-weight:700}
 .moon-cover .moon {width:220px; left:69px; top:42px}
-#morning:not(.tone-dawn) {background:radial-gradient(ellipse 85% 50% at 82% 55%,var(--mist),transparent 90%),linear-gradient(165deg,var(--base),var(--mid) 30%, var(--mist) 70%, #f8f2ef 100%)}
+#morning:not(.tone-dawn) .day {background:radial-gradient(ellipse 85% 50% at 82% 55%,var(--mist),transparent 90%),linear-gradient(165deg,var(--base),var(--mid) 30%, var(--mist) 70%, #f8f2ef 100%)}
 .greeting {height:calc(50% - 176px);display:flex;flex-direction:column;justify-content:center;align-items:center}
 .day.compact-day .greeting {height:21%; top:4%}
 .day:not(.compact-day) .greeting {height:180px}
