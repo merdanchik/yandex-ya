@@ -114,7 +114,11 @@ jobs:
               assert.equal(image,'none');
               const fill=await idea.evaluate(el=>getComputedStyle(el).backgroundColor);
               assert.ok(fill.startsWith('rgba(44, 37, 46, 0.6'));
-              console.log('Flat fill',width,fill);
+              const weight=el=>Number(getComputedStyle(el.querySelector('.headline')).fontWeight);
+              const suggestedWeight=await idea.evaluate(weight);
+              const plannedWeight=await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(weight);
+              const openWeight=await p.locator('.kind-open .canvas').first().evaluate(weight);
+              assert.deepEqual([openWeight,suggestedWeight,plannedWeight],[470,500,650]);
               assert.deepEqual(opacity,['1','1','1']);
               assert.ok(!await p.locator('[data-go="day-2026-04-20"] .canvas').evaluate(el=>getComputedStyle(el).backgroundImage.includes('rgba(')));
               await click(wednesday+' .entry','morning',710);
@@ -122,6 +126,9 @@ jobs:
               await click('#morning .collapse','weeks',570);
               assert.equal(await p.locator(wednesday+' .byline').textContent(),'В планах');
               assert.ok((await idea.evaluate(inspect))[0].includes('gradient'));
+              const chosenWeight=await idea.evaluate(weight);
+              assert.equal(chosenWeight,plannedWeight);
+              console.log('Weights',width,openWeight,suggestedWeight,plannedWeight,chosenWeight);
               if(width===390)await capture('afterAccept');
               const monday=p.locator('[data-go="day-2026-04-27"]');
               await monday.evaluate(entry=>entry.closest('.month').scrollIntoView({block:'start',behavior:'instant'}));
@@ -129,10 +136,11 @@ jobs:
               if(width===390)await capture('april27x'+width);
               const tiles=await p.locator('#weeks .kind-open .canvas, #weeks .canvas.proposed').evaluateAll(nodes=>nodes.map(el=>{
                 const css=getComputedStyle(el);
-                return {free:el.classList.contains('tile-open'),shadow:css.boxShadow,outline:css.outlineStyle,border:css.borderWidth,fill:css.backgroundColor,image:css.backgroundImage};
+                return {weight:Number(getComputedStyle(el.querySelector('.headline')).fontWeight),free:el.classList.contains('tile-open'),shadow:css.boxShadow,outline:css.outlineStyle,border:css.borderWidth,fill:css.backgroundColor,image:css.backgroundImage};
               }));
               assert.ok(tiles.some(tile=>tile.free)&&tiles.some(tile=>!tile.free));
               for(const tile of tiles) {
+                assert.equal(tile.weight,tile.free?openWeight:suggestedWeight);
                 assert.equal(tile.shadow,'none');
                 assert.equal(tile.outline,'none');
                 assert.equal(tile.border,'0px');
