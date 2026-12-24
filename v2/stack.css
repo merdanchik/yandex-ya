@@ -36,13 +36,13 @@
 #weeks.stacked .period .entry:focus-visible .canvas {outline:none}
 
 /* The date is part of each cover, on a single vertical axis. */
-#weeks.stacked .period .dates, .from-stack .dates {
+#weeks.stacked .period .dates {
   position:absolute; z-index:1; top:19px; left:4px; padding:0; width:76px;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:4px; font-size:23px; font-weight:530; line-height:1; letter-spacing:-.04em;
   font-variant-numeric:tabular-nums; color:#fff;
 }
-#weeks.stacked .period .weekday,.from-stack .dates .weekday {font-size:14px; opacity:.72}
+#weeks.stacked .period .weekday {font-size:14px; opacity:.72}
 #weeks.stacked .period .relative-day {font-size:13px; font-weight:500; opacity:.86}
 #weeks.stacked .period:not(.filled) .dates {top:50%; transform:translateY(-50%); color:#e0dce5}
 #weeks.stacked .period:not(.filled) .canvas {padding-left:88px; padding-right:67px}
@@ -51,7 +51,7 @@
 #weeks.stacked .period.kind-open .dates,#weeks.stacked .period.kind-open .headline {color:#ada9b1}
 #weeks.stacked .period .remix {right:10px}
 #weeks.stacked .period.today .dates {top:19px; gap:6px; color:#fff}
-#weeks.stacked .period.today .number, .from-stack.today .number {
+#weeks.stacked .period.today .number {
   width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
   color:#411828; background:#ffd2c9; font-weight:630; font-size:22px;
 }
@@ -100,7 +100,7 @@
   transform:none; text-wrap:balance;
 }
 #weeks.stacked .period.filled .canvas:has(time) .headline {right:88px}
-#weeks.stacked .period.filled .canvas time, .from-stack.period .canvas time {
+#weeks.stacked .period.filled .canvas time {
   top:20px; right:22px; color:#fff; font-size:19px; font-weight:510;
   transform:none; line-height:1.12; letter-spacing:-.035em;
 }
@@ -112,20 +112,19 @@
 #weeks.stacked .period[data-phase=past].daily-cover .canvas .headline {
   position:static; font-size:21.5px; font-weight:570; color:#dddbe1;
 }
-#weeks.stacked .period.filled.daily-cover .byline,.from-stack.daily-cover .byline {
+#weeks.stacked .period.filled.daily-cover .byline {
   position:absolute; left:88px; top:46px; font-size:15px; color:#fffc;
 }
 #weeks.stacked .period[data-phase=past].filled.daily-cover .byline {position:static; color:#a39fa9}
-#weeks.stacked .period[data-phase=past] .tile-art, .from-stack .tile-art {
+#weeks.stacked .period[data-phase=past] .tile-art {
   position:absolute; left:auto; right:20px; top:21px; width:68px; height:68px;
   transform:none; opacity:.95;
 }
-#weeks.stacked .period[data-phase=past]:is(.kind-book,.kind-photo) .tile-art,
-.from-stack:is(.kind-book,.kind-photo) .tile-art {
+#weeks.stacked .period[data-phase=past]:is(.kind-book,.kind-photo) .tile-art {
   width:88px; height:81px; top:32px; right:16px; border-radius:15px; transform:rotate(8deg);
 }
 #weeks.stacked .period.today .canvas .headline {font-size:40px; line-height:.94; top:20px}
-#weeks.stacked .period.today .studio-label, .from-stack.today .studio-label {
+#weeks.stacked .period.today .studio-label {
   top:106px; left:88px; font-size:18px; letter-spacing:-.035em;
 }
 #weeks.stacked .period .miniatures {
@@ -138,11 +137,11 @@
 #weeks.stacked .period.today .miniatures .thought {top:141px}
 #weeks.stacked .period.stack-cover:not(.today) .miniatures {left:56%}
 #weeks.stacked .period.stack-cover:not(.today) .headline {font-size:30px; line-height:.97}
-#weeks.stacked .period .plan-fan, .from-stack .plan-fan {
+#weeks.stacked .period .plan-fan {
   bottom:var(--tuck); width:319px; left:76px; height:83px;
 }
-#weeks.stacked .period .plan-fan .plan-paper,.from-stack .plan-fan .plan-paper {left:12px; top:6px; width:177px}
-#weeks.stacked .period .plan-fan > :last-child,.from-stack .plan-fan > :last-child {right:9px; width:146px}
+#weeks.stacked .period .plan-fan .plan-paper {left:12px; top:6px; width:177px}
+#weeks.stacked .period .plan-fan > :last-child {right:9px; width:146px}
 #weeks.stacked .period .canvas:has(.dish) .dish {left:215px}
 #weeks.stacked .recipe-note {left:90px; top:93px}
 #weeks.stacked .cinema .still {margin-left:60px}
@@ -220,3 +219,30 @@
 #morning .day:not(.compact-day) .notes > .agenda {
   margin-top:min(0px,calc(var(--day-height) * .5 - 476px));
 }
+
+/* The desktop preview scales a 402px phone. Framework7 measures its page in
+   viewport pixels, so undo that scale here and reapply it to the design only. */
+#day-page {
+  position:absolute; top:0; left:0; z-index:1;
+  width:calc(402px * var(--zoom));
+  height:calc((var(--h) - var(--cut)) * var(--zoom));
+  transform:scale(calc(1 / var(--zoom))); transform-origin:0 0;
+  pointer-events:none;
+}
+#day-card {
+  margin:0; position:absolute; background:transparent;
+  color:inherit; font-size:inherit;
+  --f7-card-expandable-border-radius:calc(25px * var(--zoom));
+}
+#day-card .card-content {overflow:hidden}
+#day-card .day-scale {
+  position:absolute; top:0; left:0; width:402px; height:calc(var(--h) - var(--cut));
+  transform:scale(var(--zoom)); transform-origin:0 0;
+  transition-property:opacity; transition-duration:0s;
+}
+#day-card.card-opening {transition-duration:350ms}
+#day-card.card-opening .card-content {transition-duration:265ms}
+#day-card.card-opening .day-scale {transition-duration:215ms}
+#day-card.card-closing {transition-duration:255ms}
+#day-card.card-closing .card-content {transition-duration:290ms}
+#day-card.card-closing .day-scale {transition-duration:185ms; transition-delay:60ms}

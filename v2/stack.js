@@ -492,158 +492,85 @@ function showStory(route) {
   morning.scrollTop=0;
 }
 
-// Align both the home and calendar covers with the expanded day.
-let storyCover = null;
-function animateStory(animate, homeChange) {
-  const source = homeChange ? homeWidget : storyButtons.get(activeStory);
-  const tile = source.querySelector('.canvas');
-  // Only the uncovered part of a card is a tap target and an animation origin.
-  const originBox = (homeChange ? tile : source).getBoundingClientRect();
-  const nextRow = !homeChange && source.parentElement.nextElementSibling;
-  const bottom = nextRow ? Math.min(originBox.bottom,nextRow.querySelector('.entry').getBoundingClientRect().top) : originBox.bottom;
-  const box = {top:originBox.top, left:originBox.left, right:originBox.right, bottom,
-    height:Math.max(1,bottom-originBox.top),width:originBox.width};
-  const view = morning.getBoundingClientRect();
-  const zoom = view.width / morning.offsetWidth;
-  const unit = view.width / 430;
-  const insets = [box.top-view.top, view.right-box.right, view.bottom-box.bottom, box.left-view.left]
-    .map(v => v/zoom + 'px').join(' ');
-  const crop = 'inset(' + insets + ' round ' + (homeChange ? 20 : 30*unit/zoom) + 'px)';
-  const full = 'inset(0px 0px 0px 0px round 0px)';
-  const scrolled = morning.scrollTop > 12;
-  animate(morning, [
-    {clipPath:crop, opacity:0},
-    {opacity:1, offset:scrolled ? .46 : .018},
-    {clipPath:full, opacity:1}
-  ]);
-  if (scrolled) {
-    // When reading the journal, shrink the current view without jumping to its top.
-    const dx = (box.left+box.width/2-view.left-view.width/2)/zoom;
-    const dy = (box.top+box.height/2-view.top-view.height/2)/zoom;
-    animate(morning.querySelector('.paper-size'), [
-      {transformOrigin:'50% '+(morning.scrollTop+morning.clientHeight/2)+'px',
-       transform:'translate('+dx+'px,'+dy+'px) scale(.54)'},
-      {transformOrigin:'50% '+(morning.scrollTop+morning.clientHeight/2)+'px', transform:'none'}
-    ]);
+// The cards in the scrollable list share one detail view. Give Framework7
+// the tapped cover's visible bounds, including when it is partly offscreen.
+const dayPage = $('#day-page');
+const dayCard = $('#day-card');
+const calendarApp = new Framework7({
+  el: dayPage,
+  theme: 'ios',
+  name: 'Яндекс Я',
+  touch: {activeState:false},
+  card: {
+    backdrop:false, hideNavbarOnOpen:false, hideToolbarOnOpen:false,
+    scrollableEl:'#morning', swipeToClose:true
+  }
+});
+
+function setDayAnchor(panel) {
+  const source = panel === weeks ? storyButtons.get(activeStory)
+    : panel === $('#memory') ? $('.offer.plan') : homeWidget;
+  const page = dayPage.getBoundingClientRect();
+  const rect = source.getBoundingClientRect();
+  const visible = rect.width && rect.height && rect.top < page.bottom && rect.bottom > page.top;
+  const width = visible ? Math.round(rect.width) : Math.round(page.width * .9);
+  const height = visible ? Math.round(rect.height) : Math.round(page.height * .3);
+  Object.assign(dayCard.style, {
+    left: Math.round(visible ? rect.left - page.left : (page.width-width)/2)+'px',
+    top: Math.round(visible ? rect.top - page.top : (page.height-height)/2)+'px',
+    width: width+'px', height: height+'px'
+  });
+}
+
+// Framework7 serializes opens and closes. Preserve a quick second tap or
+// browser Back until the component is ready for the next operation.
+let queuedRoute, dayParent;
+function dayTransitionFinished() {
+  // Leave the source visible and inert beneath the open card. A partial
+  // swipe should reveal the same week, even if the user cancels the gesture.
+  const panel = section(current);
+  for (const el of document.querySelectorAll('.screen')) {
+    el.hidden = el !== panel && !(panel === morning && el === dayParent);
+  }
+  const pending = queuedRoute;
+  queuedRoute = null;
+  if (pending) switchScreen(...pending);
+}
+dayCard.addEventListener('card:opened',dayTransitionFinished);
+dayCard.addEventListener('card:closed',dayTransitionFinished);
+dayCard.addEventListener('card:close',()=>{
+  // A swipe can close the card before our history handler has run.
+  if (stories.has(current)) go('back');
+});
+
+function openDay(panel, animate) {
+  dayPage.inert = false;
+  const alreadyOpen = dayCard.classList.contains('card-opened');
+  if (!alreadyOpen) {
+    dayParent = panel === weeks || panel === $('#home') ? panel
+      : section(history.state?.parent || defaultBack[current]);
+  }
+  if (dayParent && dayParent.hidden) {
+    dayParent.hidden = false;
+    dayParent.inert = true;
+    if (dayParent === weeks) centerDay(storyButtons.get(activeStory));
+  }
+  if (alreadyOpen) return;
+  setDayAnchor(panel || dayParent);
+  calendarApp.card.open(dayCard, animate);
+}
+function closeDay(panel, animate) {
+  dayPage.inert = true;
+  if (dayCard.classList.contains('card-closing')) return;
+  if (!dayCard.classList.contains('card-opened')) {
+    morning.hidden = true;
     return;
   }
-
-  const day = morning.querySelector('.day');
-  const heading = day.querySelector('h1');
-  const label = tile.querySelector('.headline');
-  const start = label.getBoundingClientRect();
-  const x = (box.left-view.left)/unit, y = (box.top-view.top)/unit;
-  // Each line starts on its matching words, even when a single-line cover
-  // wraps to two lines. Never superimpose a second, differently wrapped title.
-  const textBox = (node, i, length) => {
-    const range = document.createRange();
-    range.setStart(node,i);
-    range.setEnd(node,i+length);
-    return range.getBoundingClientRect();
-  };
-  const words = [label.firstChild, label.querySelector('.sub')?.firstChild].filter(Boolean);
-  const lines = [...heading.children].map(line => {
-    const word = line.textContent.toLowerCase();
-    const node = words.find(n => n.data.toLowerCase().includes(word));
-    const a = node ? textBox(node, node.data.toLowerCase().indexOf(word), word.length) : start;
-    const b = textBox(line.firstChild,0,word.length);
-    const dx = (a.left+a.width/2-b.left-b.width/2)/unit;
-    const dy = ((node ? a.top+a.height/2 : a.top-a.height/2)-b.top-b.height/2)/unit;
-    const scale = node ? (a.width/b.width)+','+(a.height/b.height) : .36;
-    const opacity = node ? Number(getComputedStyle(node.parentElement).opacity) : 0;
-    return {line, dx, dy, scale, opacity};
-  });
-  const miniatures = tile.querySelectorAll('.miniatures .note');
-  const stack = tile.querySelector('.miniatures');
-  const stackScale = stack ? stack.getBoundingClientRect().width / stack.offsetWidth / unit : 1;
-  const compact = day.classList.contains('compact-day') ? Number(day.style.getPropertyValue('--note-scale')) : 1;
-  const cardUnit = unit*compact;
-  const fan = [[-.23,.00,-10],[.22,.04,9],[-.12,.10,-4],[.08,.14,5]];
-  const notes = [...day.querySelectorAll('.notes > .note')].map((card,i) => {
-    const mini = miniatures[i];
-    const rect = card.getBoundingClientRect();
-    const [u,v,tilt] = fan[i];
-    const target = getComputedStyle(card).transform;
-    const original = new DOMMatrix(target);
-    const origin = mini ? new DOMMatrix(getComputedStyle(mini).transform).scale(stackScale) :
-      new DOMMatrix().rotate(tilt).scale(.38);
-    const startBox = mini?.getBoundingClientRect();
-    const cx = startBox ? startBox.left+startBox.width/2 : box.left+box.width*(.5+u);
-    const cy = startBox ? startBox.top+startBox.height/2 :
-      Math.max(box.top+box.height*(.5+v), start.bottom+(card.offsetHeight*.19+16)*unit);
-    // Rotate around the real top-left anchor of each miniature.
-    const px = card.offsetWidth/2, py = card.offsetHeight/2;
-    const center = original.transformPoint({x:px,y:py});
-    const tx = (cx-rect.left-rect.width/2)/cardUnit + center.x;
-    const ty = (cy-rect.top-rect.height/2)/cardUnit + center.y;
-    const pose = new DOMMatrix().translate(tx,ty).scale(1/compact).multiply(origin)
-      .translate(-px, -py);
-    return {card, start:pose.toString(), target};
-  });
-
-  // Preserve the original artwork during the handoff. Only the gradient stretches.
-  storyCover = span('opening-cover ' + tile.closest('.period').className);
-  storyCover.setAttribute('aria-hidden','true');
-  const backdrop = span('opening-gradient');
-  backdrop.style.backgroundImage = getComputedStyle(tile).backgroundImage;
-  const art = tile.cloneNode(true);
-  if (!homeChange) {
-    // Match the visible part of the fan instead of sliding it up by the overlap.
-    art.style.setProperty('--tuck',getComputedStyle(tile).getPropertyValue('--tuck'));
-    storyCover.classList.add('from-stack');
-    // Keep each caption, date and piece of artwork in place when the title
-    // leaves the layout. Works for one- and two-line titles alike.
-    const stamp = source.querySelector('.dates');
-    const parts = [...tile.children, stamp];
-    art.append(stamp.cloneNode(true));
-    for (const [i, copy] of Array.from(art.children).entries()) {
-      if (copy.matches('.miniatures,.headline')) continue;
-      const part = parts[i], look = getComputedStyle(part);
-      const boxStyle = copy.style;
-      boxStyle.position = 'absolute';
-      boxStyle.inset = part.offsetTop+'px auto auto '+part.offsetLeft+'px';
-      boxStyle.width = part.offsetWidth+'px';
-      boxStyle.height = part.offsetHeight+'px';
-      for (const key of ['transform','transformOrigin','fontSize','lineHeight','fontWeight','color','opacity']) {
-        boxStyle[key] = look[key];
-      }
-    }
-  }
-  art.querySelector('.miniatures')?.remove();
-  art.querySelector('.headline').remove();
-  art.style.width=box.width/unit+'px';
-  art.style.height=tile.getBoundingClientRect().height/unit+'px';
-  art.style.transformOrigin = 'center';
-  storyCover.append(backdrop,art);
-  day.prepend(storyCover);
-
-  const move = (a,b,z) => 'translate3d('+a+'px,'+b+'px,0) scale('+z+')';
-  animate(backdrop, [
-    {transform:move(x,y,box.width/view.width+','+box.height/view.height), opacity:1},
-    {opacity:0, offset:.86}, {transform:move(0,0,'1,1'), opacity:0}
-  ]);
-  animate(art, [
-    {transform:move(x,y,1), opacity:1}, {opacity:0, offset:.28},
-    {transform:move(x-42,y-56,1.3), opacity:0}
-  ]);
-  for (const {line,dx,dy,scale,opacity} of lines) {
-    animate(line, [
-      {transform:move(dx,dy,scale),opacity},
-      {opacity:1,offset:.55}, {transform:move(0,0,'1,1'),opacity:1}
-    ]);
-  }
-  const fade = [{opacity:0},{opacity:0,offset:.83},{opacity:1}];
-  animate(day.querySelector('.greeting time'),[
-    {transform:move(0,y,.8),opacity:0}, {opacity:0,offset:.53},
-    {transform:move(0,0,1),opacity:1}
-  ]);
-  animate(day.querySelector('.day-links'),fade);
-  animate(morning.querySelector('.collapse'),fade);
-  notes.forEach(({card,start,target},i)=>{
-    const from = {transform:start, opacity:miniatures.length ? 1 : 0};
-    const delay = [.02,.06,0,.1][i]+(miniatures.length ? 0 : .16);
-    animate(card,[from, {...from,offset:delay}, {opacity:1,offset:.61}, {transform:target,opacity:1}]);
-  });
+  // "Вся неделя" may return to a different cover from the one tapped on Home.
+  // Re-measure after restoring scroll or editing a suggestion.
+  setDayAnchor(panel);
+  calendarApp.emit('resize');
+  calendarApp.card.close(dayCard, animate);
 }
 
 function clearTransitions() {
@@ -652,8 +579,6 @@ function clearTransitions() {
     animation.cancel();
   }
   transitions = [];
-  storyCover?.remove();
-  storyCover = null;
 }
 let current;
 let running = [];
@@ -762,18 +687,9 @@ function switchScreen(to, back = false, restore = 0) {
   const from = current;
   const previous = from && section(from);
   const next = section(to);
-  const weekChange = (previous === weeks && next === morning) || (previous === morning && next === weeks);
-  const homeChange = (from==='home' && to==='morning') || (from==='morning' && to==='home');
-  if ((weekChange || homeChange) && !next.hidden && !previous.hidden &&
-      transitions[0]?.effect.target === morning &&
-      transitions[0].playState === 'running' && !lessMotion.matches &&
-      activeStory === (previous === morning ? from : to)) {
-    // A fast second tap should unwind from the frame already on the screen.
-    previous.inert = true;
-    next.inert = false;
-    setTitle(to);
-    if (homeChange) play(next, from);
-    for (const animation of transitions) animation.reverse();
+  if (dayCard.classList.contains('card-opening') ||
+      (dayCard.classList.contains('card-closing') && previous !== morning)) {
+    queuedRoute = [to, back, restore];
     return;
   }
   clearTransitions();
@@ -804,24 +720,25 @@ function switchScreen(to, back = false, restore = 0) {
     selected.focus({preventScroll:true});
     updateJump();
   }
+  const shouldAnimate = !!previous && !lessMotion.matches;
+  if (next === morning) {
+    openDay(previous, shouldAnimate && previous.id !== 'ticket');
+    if (previous?.id !== 'ticket') return;
+  } else if (previous === morning) {
+    if (next.id !== 'ticket') return closeDay(next, shouldAnimate);
+    dayPage.inert = true;
+  }
   if (!previous) return;
-  if (lessMotion.matches || !next.animate) {
+  if (!shouldAnimate || !next.animate) {
     previous.hidden = true;
     return;
   }
-  const moving = (weekChange || homeChange) ? morning : back ? previous : next;
+  const moving = back ? previous : next;
   moving.style.zIndex = '2';
   const timing = {duration: (to === 'home' ? 235 : (to === 'weeks' || from === 'weeks' ? 275 : 345)),
     easing:'ease-in-out', direction:back ? 'reverse' : 'normal'};
   function animate(el, frames) {transitions.push(el.animate(frames, timing))}
-  if (weekChange || homeChange) {
-    const opening = next === morning;
-    timing.duration = opening ? 350 : 255;
-    timing.direction = opening ? 'normal' : 'reverse';
-    timing.easing = opening ? 'cubic-bezier(.24,.08,.23,1)' : 'cubic-bezier(.42,0,.7,.98)';
-    timing.fill = 'both';
-    animateStory(animate, homeChange);
-  } else if (moving.id === 'ticket') {
+  if (moving.id === 'ticket') {
     animate(moving, [{transform:'translateX(100%)'}, {transform:'translateX(0)'}]);
     animate(back ? next : previous, [{transform:'translateX(0)'}, {transform:'translateX(-100%)'}]);
   } else if (['weeks', 'setup'].includes(moving.id) || (back?from:to)==='subscriptions') {
@@ -830,11 +747,7 @@ function switchScreen(to, back = false, restore = 0) {
     animate(moving, [{opacity:0}, {opacity:1}]);
   }
   transitions[0].onfinish = () => {
-    if (weekChange || homeChange) {
-      const underlay=homeChange ? $('#home') : weeks;
-      underlay.hidden = current !== underlay.id;
-      morning.hidden = !stories.has(current);
-    } else if (current === to) previous.hidden = true;
+    if (current === to) previous.hidden = true;
     moving.style.zIndex = '';
     clearTransitions();
   };
@@ -931,8 +844,8 @@ phone.addEventListener('touchend', event => {
   if (!start || event.touches.length) return;
   const dx = event.changedTouches[0].clientX - start.clientX;
   const dy = event.changedTouches[0].clientY - start.clientY;
-  if (atTop && (['weeks','setup','subscriptions'].includes(current) || stories.has(current)) && dy > 75 && dy > Math.abs(dx) * 1.5) go('back');
-  else if ((current==='ticket'||stories.has(current)) && dx > 75 && dx > Math.abs(dy) * 1.5 && start.clientX > 25) go('back');
+  if (atTop && ['weeks','setup','subscriptions'].includes(current) && dy > 75 && dy > Math.abs(dx) * 1.5) go('back');
+  else if ((current==='ticket'||(stories.has(current) && start.clientX > 50 && !dayCard.classList.contains('card-closing'))) && dx > 75 && dx > Math.abs(dy) * 1.5 && start.clientX > 25) go('back');
   start = null;
 }, {passive:true});
 

@@ -8,14 +8,16 @@
   <meta name="description" content="Интерактивный прототип. Яндекс Я, Память, Предложения и Календарь.">
   <title>Яндекс Я</title>
   <link rel="icon" type="image/png" href="../assets/home-App3.png">
+  <link rel="stylesheet" href="vendor/framework7-card.css?v=9.4.0">
   <link rel="stylesheet" href="../style.css?v=2">
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
-  <link rel="stylesheet" href="calendar.css?v=morning-stack1">
-  <link rel="stylesheet" href="stack.css?v=11">
+  <link rel="stylesheet" href="calendar.css?v=morning-stack2">
+  <link rel="stylesheet" href="stack.css?v=12">
   <script defer src="../motion.js"></script>
   <script defer src="stack-events.js?v=1"></script>
-  <script defer src="stack.js?v=9"></script>
+  <script defer src="vendor/framework7-card.js?v=9.4.0"></script>
+  <script defer src="stack.js?v=10"></script>
 </head>
 <body>
   <main id="stage">
@@ -96,24 +98,33 @@
         </div>
       </section>
 
-      <section id="morning" class="screen edition" hidden aria-label="Обзор дня">
-        <div class="paper-size">
-          <div class="pinned">
-            <button class="collapse" data-go="back" aria-label="Свернуть день"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
-          </div>
-          <div class="day">
-            <div class="greeting"><time></time><h1></h1></div>
-            <div class="notes"></div>
-            <div class="day-links">
-              <button class="all-days" data-go="weeks">
-                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
-                  <rect x="2" y="4" width="16" height="14" rx="3.5"/><path d="M2 8h16M6 2v4m8-4v4"/>
-                </svg>Вся неделя
-              </button>
+      <!-- One Framework7 expandable card shares the active day's content. -->
+      <div id="day-page" class="page" inert>
+        <div id="day-card" class="card card-expandable card-tablet-fullscreen">
+          <div class="card-content">
+            <div class="day-scale card-opened-fade-in">
+              <section id="morning" class="screen edition" hidden aria-label="Обзор дня">
+                <div class="paper-size">
+                  <div class="pinned">
+                    <button class="collapse" data-go="back" aria-label="Свернуть день"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+                  </div>
+                  <div class="day">
+                    <div class="greeting"><time></time><h1></h1></div>
+                    <div class="notes"></div>
+                    <div class="day-links">
+                      <button class="all-days" data-go="weeks">
+                        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+                          <rect x="2" y="4" width="16" height="14" rx="3.5"/><path d="M2 8h16M6 2v4m8-4v4"/>
+                        </svg>Вся неделя
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <section id="ticket" class="screen" hidden aria-label="Билет">
         <button class="collapse" data-go="back" aria-label="Свернуть билет"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
