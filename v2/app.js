@@ -312,7 +312,8 @@ function showStory(route) {
   morning.setAttribute('aria-label',s.cover.replace('\n',' '));
   const date=$('.greeting time'), heading=$('.greeting h1');
   date.dateTime=s.date; date.textContent=dayLabel.format(new Date(s.date));
-  heading.textContent=s.heading;
+  heading.replaceChildren(...s.heading.split('\n').map(line=>span('heading-line',line)));
+  heading.setAttribute('aria-label',s.heading.replace('\n',' '));
   const width=Math.max(...s.heading.split('\n').map(l=>l.length));
   const size=route==='morning'?86:Math.min(83,Math.round(590/width));
   heading.style.setProperty('--headline-size',size+'px');
@@ -337,7 +338,7 @@ function animateStory(animate) {
   const scrolled = morning.scrollTop > 12;
   animate(morning, [
     {clipPath:crop, opacity:0},
-    {opacity:1, offset:scrolled ? .46 : .08},
+    {opacity:1, offset:scrolled ? .46 : .018},
     {clipPath:full, opacity:1}
   ]);
   if (scrolled) {
@@ -355,11 +356,28 @@ function animateStory(animate) {
   const day = morning.querySelector('.day');
   const heading = day.querySelector('h1');
   const label = tile.querySelector('.headline');
-  const start = label.getBoundingClientRect(), end = heading.getBoundingClientRect();
+  const start = label.getBoundingClientRect();
   const x = (box.left-view.left)/unit, y = (box.top-view.top)/unit;
-  const dx = (start.left+start.width/2-end.left-end.width/2)/unit;
-  const dy = (start.top+start.height/2-end.top-end.height/2)/unit;
-  const scale = parseFloat(getComputedStyle(label).fontSize)/parseFloat(getComputedStyle(heading).fontSize);
+  // Each line starts on its matching words, even when a single-line cover
+  // wraps to two lines. Never superimpose a second, differently wrapped title.
+  const textBox = (node, i, length) => {
+    const range = document.createRange();
+    range.setStart(node,i);
+    range.setEnd(node,i+length);
+    return range.getBoundingClientRect();
+  };
+  const words = [label.firstChild, label.querySelector('.sub')?.firstChild].filter(Boolean);
+  const lines = [...heading.children].map(line => {
+    const word = line.textContent.toLowerCase();
+    const node = words.find(n => n.data.toLowerCase().includes(word));
+    const a = node ? textBox(node, node.data.toLowerCase().indexOf(word), word.length) : start;
+    const b = textBox(line.firstChild,0,word.length);
+    const dx = (a.left+a.width/2-b.left-b.width/2)/unit;
+    const dy = ((node ? a.top+a.height/2 : a.top-a.height/2)-b.top-b.height/2)/unit;
+    const scale = node ? (a.width/b.width)+','+(a.height/b.height) : .36;
+    const opacity = node ? Number(getComputedStyle(node.parentElement).opacity) : 0;
+    return {line, dx, dy, scale, opacity};
+  });
   const miniatures = tile.querySelectorAll('.miniatures .note');
   const compact = day.classList.contains('compact-day') ? Number(day.style.getPropertyValue('--note-scale')) : 1;
   const cardUnit = unit*compact;
@@ -374,7 +392,8 @@ function animateStory(animate) {
       new DOMMatrix().rotate(tilt).scale(.38);
     const startBox = mini?.getBoundingClientRect();
     const cx = startBox ? startBox.left+startBox.width/2 : box.left+box.width*(.5+u);
-    const cy = startBox ? startBox.top+startBox.height/2 : box.top+box.height*(.5+v);
+    const cy = startBox ? startBox.top+startBox.height/2 :
+      Math.max(box.top+box.height*(.5+v), start.bottom+(card.offsetHeight*.19+16)*unit);
     // Rotate around the real top-left anchor of each miniature.
     const px = card.offsetWidth/2, py = card.offsetHeight/2;
     const center = original.transformPoint({x:px,y:py});
@@ -392,8 +411,8 @@ function animateStory(animate) {
   backdrop.style.backgroundImage = getComputedStyle(tile).backgroundImage;
   const art = tile.cloneNode(true);
   art.querySelector('.miniatures')?.remove();
-  art.style.transformOrigin = (start.left+start.width/2-box.left)/unit+'px '+
-    (start.top+start.height/2-box.top)/unit+'px';
+  art.querySelector('.headline').remove();
+  art.style.transformOrigin = '160px '+(box.height/unit/2)+'px';
   storyCover.append(backdrop,art);
   day.prepend(storyCover);
 
@@ -403,21 +422,26 @@ function animateStory(animate) {
     {opacity:0, offset:.86}, {transform:move(0,0,'1,1'), opacity:0}
   ]);
   animate(art, [
-    {transform:move(x,y,1), opacity:1}, {opacity:0, offset:.36},
-    {transform:move(x-dx,y-dy,1/scale), opacity:0}
+    {transform:move(x,y,1), opacity:1}, {opacity:0, offset:.28},
+    {transform:move(x-42,y-56,1.3), opacity:0}
   ]);
-  animate(heading, [
-    {transform:move(dx,dy,scale), opacity:0}, {opacity:1, offset:.4},
-    {transform:move(0,0,1), opacity:1}
+  for (const {line,dx,dy,scale,opacity} of lines) {
+    animate(line, [
+      {transform:move(dx,dy,scale),opacity},
+      {opacity:1,offset:.55}, {transform:move(0,0,'1,1'),opacity:1}
+    ]);
+  }
+  const fade = [{opacity:0},{opacity:0,offset:.83},{opacity:1}];
+  animate(day.querySelector('.greeting time'),[
+    {transform:move(0,y,.8),opacity:0}, {opacity:0,offset:.53},
+    {transform:move(0,0,1),opacity:1}
   ]);
-  const fade = [{opacity:0},{opacity:0,offset:.46},{opacity:1}];
-  animate(day.querySelector('.greeting time'),fade);
   animate(day.querySelector('.day-links'),fade);
   animate(morning.querySelector('.collapse'),fade);
   notes.forEach(({card,start,target},i)=>{
     const from = {transform:start, opacity:miniatures.length ? 1 : 0};
-    const delay = [.02,.06,0,.1][i];
-    animate(card,[from, {...from,offset:delay}, {opacity:1,offset:.48}, {transform:target,opacity:1}]);
+    const delay = [.02,.06,0,.1][i]+(miniatures.length ? 0 : .16);
+    animate(card,[from, {...from,offset:delay}, {opacity:1,offset:.61}, {transform:target,opacity:1}]);
   });
 }
 

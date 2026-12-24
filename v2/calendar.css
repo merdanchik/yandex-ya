@@ -32,7 +32,11 @@
 #weeks .paper-size {isolation:isolate}
 #weeks .month + .month {padding-top:0}
 #weeks h1 {position:static; font-size:33px; line-height:1.1; font-weight:800; letter-spacing:-.03em}
-.edition .collapse, .space .collapse {top:14px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+.edition .collapse, .space .collapse, #ticket .collapse {top:14px; left:auto; right:0; width:46px; height:44px; opacity:.55}
+#ticket .collapse {
+  zoom:calc(402 / 430); top:calc(54px * 430 / 402 + 14px); right:12px; opacity:.85;
+}
+#ticket .collapse img {filter:brightness(.22)}
 #morning .collapse {opacity:1}
 #morning .collapse img {filter:drop-shadow(0 1px 2px #25152d55)}
 #morning .collapse.on-light img {filter:brightness(.22) drop-shadow(0 1px 2px #fff9)}
@@ -241,6 +245,8 @@
 .observation .feature-art {margin-top:16px; display:flex; height:96px; border-radius:12px}
 .observation .feature-art img {width:34%; position:static}
 .observation img.coast {float:none; width:100px; margin-top:12px}
+
+.greeting .heading-line {display:block; width:max-content; margin-inline:auto}
 
 /* This layer lives only during a week transition. The real cards sit above it. */
 .opening-cover.period, .opening-gradient {

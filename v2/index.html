@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../style.css?v=2">
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
-  <link rel="stylesheet" href="calendar.css?v=week-motion1">
+  <link rel="stylesheet" href="calendar.css?v=week-motion2">
   <script defer src="../motion.js"></script>
   <script defer src="weeks.js?v=weeks14"></script>
-  <script defer src="app.js?v=week-motion1"></script>
+  <script defer src="app.js?v=week-motion2"></script>
 </head>
 <body>
   <main id="stage">
@@ -129,6 +129,7 @@
       </section>
 
       <section id="ticket" class="screen" hidden aria-label="Билет">
+        <button class="collapse" data-go="back" aria-label="Свернуть билет"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
         <h1>Путешествие<span>Из Нью-Йорка<br>в Сан-Франциско</span></h1>
         <div class="matrix-area">
           <div class="board" role="img" aria-label="Вылет в 11:00, NYC — SFO">
