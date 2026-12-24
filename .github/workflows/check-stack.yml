@@ -15,7 +15,7 @@ jobs:
           node <<'TEST'
           const {chromium} = require('playwright-core');
           const assert = require('node:assert/strict');
-          const url = 'https://merdanchik.github.io/yandex-ya/v2/stack.html';
+          const url = 'https://merdanchik.github.io/yandex-ya/v2/';
           async function check(browser,width,height) {
             const mobile=width<600;
             const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
@@ -47,6 +47,22 @@ jobs:
               assert.ok(metrics[1]>=2);
             };
             try {
+              if (width===390) {
+                const alias=await p.goto(url+'stack.html#subscriptions',{waitUntil:'networkidle'});
+                assert.ok(alias.ok());
+                const comparison=await alias.text();
+                assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+                await click('.bands','memory',780);
+                assert.ok(p.url().endsWith('#suggestions'));
+                const live=await p.goto(url+'#subscriptions',{waitUntil:'networkidle'});
+                assert.ok(live.ok());
+                assert.ok((await live.text())===comparison,'V2 and stack.html serve the same document');
+                assert.equal(await p.locator('.space-title').textContent(),'Настрой');
+                await click('.space .collapse','home',420);
+                assert.equal(p.url(),url);
+                console.log('Both entry points verified');
+                await p.goto('about:blank');
+              }
               await p.goto(url,{waitUntil:'networkidle'});
               assert.equal(await p.locator('.home-dock,.edit-dock,.dock .speaker,.dock > img').count(),0);
               assert.equal(await p.locator('.dock > button > img').count(),3);
