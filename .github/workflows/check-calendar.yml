@@ -68,6 +68,7 @@ jobs:
                 await p.waitForTimeout(545);
                 await on('morning');
                 opened.add(p.url());
+                assert.ok(await p.locator('#morning .day').evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')), 'The backdrop should move with the story');
                 const report=await p.locator('#morning').evaluate(el=>{
                   const box=e=>e.getBoundingClientRect();
                   const heading=el.querySelector('h1'), notes=[...el.querySelectorAll('.notes > .note')];
