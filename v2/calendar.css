@@ -197,7 +197,10 @@
 
 /* Home and the service picker. */
 #phone {--brand-x:20px; --brand-y:57px; --face-y:48px}
-.face {top:var(--face-y)}
+.face {top:var(--face-y); bottom:calc(var(--widget-inset) + 195px)}
+#home {--widget-inset:42px}
+#phone.compact #home {--widget-inset:22px}
+#home .widgets {bottom:var(--widget-inset)}
 .face .home-title {left:var(--brand-x); top:calc(var(--brand-y) - var(--face-y))}
 .face .home-title, .memory-brand {width:149px; height:auto}
 .space-title:has(.memory-brand) {

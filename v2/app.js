@@ -5,7 +5,7 @@ const scrollView = $('.scroll');
 const weeks = $('#weeks');
 const morning = $('#morning');
 const screens = ['home','subscriptions', 'memory', 'suggestions', 'weeks', 'morning', 'setup', 'ticket'];
-const defaultBack = {subscriptions:'home',memory:'home', suggestions:'memory', weeks:'home', morning:'weeks', ticket:'weeks', setup:'suggestions'};
+const defaultBack = {subscriptions:'home',memory:'home', suggestions:'memory', weeks:'home', morning:'home', ticket:'weeks', setup:'suggestions'};
 const title = {subscriptions:'Настрой',home:'Яндекс Я', memory:'Память', suggestions:'Предложения', weeks:'Календарь', morning:'Доброе утро', ticket:'Билет', setup:'Настрой'};
 const section = name => document.getElementById(isMemory(name) ? 'memory' : stories.has(name) ? 'morning' : name);
 const asset = name => '../assets/' + name + '.png';
@@ -100,21 +100,16 @@ function syncStatus(name) {
 
 for (const dock of document.querySelectorAll('.dock')) {
   const action = dock.dataset.center;
-  const [icon, wave, caret, name] = {
-    back: ['ticket-Assistant', 'memory-Wave1', 'ticket-Expand', 'Закрыть билет'],
-    memory: ['memory-Assistant2', 'memory-Wave1', 'memory-Expand', 'К началу'],
-    suggestions: ['memory-Assistant1', 'memory-Wave', 'memory-Expand', 'Предложения']
+  const [caret, name] = {
+    back: ['ticket-Expand', 'Закрыть билет'],
+    memory: ['memory-Expand', 'К началу'],
+    suggestions: ['memory-Expand', 'Предложения']
   }[action];
   const button = document.createElement('button');
   button.setAttribute('aria-label', name);
   button.dataset.go = action;
   button.append(picture(caret, 26, 16));
-  const speaker = document.createElement('div');
-  speaker.className = 'speaker';
-  const iconBox = document.createElement('span');
-  iconBox.append(picture(wave, 18, 16));
-  speaker.append(iconBox);
-  dock.append(picture(icon, 70, 70), button, speaker);
+  dock.append(button);
 }
 
 // Demo days use UTC dates, with a stable Monday-to-Sunday view in every time zone.
@@ -580,7 +575,7 @@ let scrolling = 0;
 let transitions = [];
 for(const [route,s] of stories) {
   screens.push(route);
-  defaultBack[route]='weeks';
+  if (route!=='morning') defaultBack[route]='weeks';
   title[route]=s.cover.replace('\n',' ');
 }
 let spaceMode='memory';
@@ -604,7 +599,7 @@ function layout() {
   const h = handset ? height / zoom + cut : 874;
   phone.classList.toggle('compact', compact);
   const dimensions = {'--zoom':zoom, '--cut':cut+'px', '--h':h+'px',
-    '--radius':handset ? '0px' : '58px', '--eyes':Math.min(1, (h - 440) / 433),
+    '--radius':handset ? '0px' : '58px', '--eyes':Math.min(1, (h - 352) / 433),
     '--field':Math.min(1, (h - 464) / 410)};
   for (const [key, val] of Object.entries(dimensions)) phone.style.setProperty(key, val);
   const pageHeight = Math.max(696, (h-cut)*430/402);
@@ -629,7 +624,7 @@ function play(panel, from) {
   running = [];
   if (panel.id === 'home') {
     // Leave navigation available even during the listening animation.
-    running = [...motion($('.eye-area'), 5400), ...motion($('.home-dock'), 5400)];
+    running = motion($('.eye-area'), 5400);
   } else if (panel.id === 'weeks') {
     if (!stories.has(from)) openWeek(activeWeek);
   } else if (panel.id === 'morning') {
@@ -689,13 +684,16 @@ function switchScreen(to, back = false, restore = 0) {
   const previous = from && section(from);
   const next = section(to);
   const weekChange = (previous === weeks && next === morning) || (previous === morning && next === weeks);
-  if (weekChange && !weeks.hidden && transitions[0]?.effect.target === morning &&
+  const homeChange = (from==='home' && to==='morning') || (from==='morning' && to==='home');
+  if ((weekChange || homeChange) && !next.hidden && !previous.hidden &&
+      transitions[0]?.effect.target === morning &&
       transitions[0].playState === 'running' && !lessMotion.matches &&
-      activeStory === (to === 'weeks' ? from : to)) {
+      activeStory === (previous === morning ? from : to)) {
     // A fast second tap should unwind from the frame already on the screen.
     previous.inert = true;
     next.inert = false;
     setTitle(to);
+    if (homeChange) play(next, from);
     for (const animation of transitions) animation.reverse();
     return;
   }
@@ -733,7 +731,7 @@ function switchScreen(to, back = false, restore = 0) {
     previous.hidden = true;
     return;
   }
-  const moving = weekChange ? morning : back ? previous : next;
+  const moving = (weekChange || homeChange) ? morning : back ? previous : next;
   moving.style.zIndex = '2';
   const timing = {duration: (to === 'home' ? 310 : (to === 'weeks' && from === 'home' ? 360 : 380)),
     easing:'ease-in-out', direction:back ? 'reverse' : 'normal'};
@@ -745,12 +743,14 @@ function switchScreen(to, back = false, restore = 0) {
     timing.easing = opening ? 'cubic-bezier(.3,.06,.24,1)' : 'cubic-bezier(.4,0,.68,.94)';
     timing.fill = 'both';
     animateStory(animate);
-  } else if (to==='morning' && from==='home') {
+  } else if (homeChange) {
     const tile=$('.calendar').getBoundingClientRect(), view=morning.getBoundingClientRect();
     const zoom=view.width/morning.offsetWidth;
     const crop=[tile.top-view.top,view.right-tile.right,view.bottom-tile.bottom,tile.left-view.left]
       .map(n=>n/zoom+'px').join(' ');
-    timing.duration=540;
+    timing.direction=to==='home'?'reverse':'normal';
+    timing.duration=to==='home'?400:540;
+    timing.fill='both';
     timing.easing='cubic-bezier(.3,.06,.24,1)';
     animate(morning,[{clipPath:'inset('+crop+' round 20px)'},{clipPath:'inset(0px round 0px)'}]);
     animate($('.day'),[{opacity:.25,transform:'translate(-18%,23%) scale(.6)'},{opacity:1,transform:'none'}]);
@@ -763,8 +763,9 @@ function switchScreen(to, back = false, restore = 0) {
     animate(moving, [{opacity:0}, {opacity:1}]);
   }
   transitions[0].onfinish = () => {
-    if (weekChange) {
-      weeks.hidden = current !== 'weeks';
+    if (weekChange || homeChange) {
+      const underlay=homeChange ? $('#home') : weeks;
+      underlay.hidden = current !== underlay.id;
       morning.hidden = !stories.has(current);
     } else if (current === to) previous.hidden = true;
     moving.style.zIndex = '';
@@ -787,8 +788,8 @@ function visit(name, fromScroll = false) {
   if (stories.has(prev)) history.replaceState({...history.state, y:morning.scrollTop}, '');
   if (prev === 'weeks') history.replaceState({...history.state, viewed:true, y:weeks.scrollTop}, '');
   if (isMemory(prev) && !fromScroll) history.replaceState({...history.state, y:scrollView.scrollTop}, '');
-  // Keep the week in history, without displaying it on the way into Today.
-  if (name==='morning' && (prev==='home'||prev==='suggestions')) {
+  // Only the suggestion flow leads back through the calendar.
+  if (name==='morning' && prev==='suggestions') {
     saveRoute('weeks',prev,false);
     saveRoute(name,'weeks',false);
   } else saveRoute(name,prev,false);
@@ -807,6 +808,12 @@ function returnToParent() {
 function go(name) {
   if (name==='memory' && current==='suggestions') name=spaceMode;
   if (name === 'back' || name === history.state?.parent) return returnToParent();
+  // When opened outside the week, replace the day so Back skips it.
+  if (name==='weeks' && stories.has(current)) {
+    saveRoute('weeks',history.state?.parent ?? null,true);
+    switchScreen('weeks',true);
+    return;
+  }
   if (isMemory(current) && name === defaultBack[current]) {
     saveRoute(name, null, true);
     switchScreen(name, true);

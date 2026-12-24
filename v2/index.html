@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../style.css?v=2">
   <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/morning-glow.png" as="image">
-  <link rel="stylesheet" href="calendar.css?v=days3">
+  <link rel="stylesheet" href="calendar.css?v=days4">
   <script defer src="../motion.js"></script>
   <script defer src="weeks.js?v=days3"></script>
-  <script defer src="app.js?v=days3"></script>
+  <script defer src="app.js?v=days4"></script>
 </head>
 <body>
   <main id="stage">
@@ -48,14 +48,6 @@
             <strong>Настрой</strong>
             <img src="assets/music.png" alt="Яндекс Музыка"><img src="../assets/home-App1.png" alt="">
             <img src="assets/kinopoisk.png" alt="Кинопоиск"><img src="../assets/home-App3.png" alt="">
-          </button>
-        </div>
-        <div class="home-dock">
-          <img class="tool left" src="../assets/home-Tool.png" alt="">
-          <img class="tool right" src="../assets/home-Tool.png" alt="">
-          <img class="symbols" src="../assets/home-Tools.png" alt="">
-          <button class="pill" data-go="memory" aria-label="Открыть память">
-            <img data-track="2229" src="../assets/home-Glow.png" alt="" width="86" height="56">
           </button>
         </div>
       </section>
@@ -113,13 +105,13 @@
       <section id="morning" class="screen edition" hidden aria-label="Обзор дня">
         <div class="paper-size">
           <div class="pinned">
-            <button class="collapse" data-go="back" aria-label="Свернуть день в календарь"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
+            <button class="collapse" data-go="back" aria-label="Свернуть день"><img src="../assets/weeks-Expand.png" width="19" height="12" alt=""></button>
           </div>
           <div class="day">
             <div class="greeting"><time></time><h1></h1></div>
             <div class="notes"></div>
             <div class="day-links">
-              <button class="all-days" data-go="back">
+              <button class="all-days" data-go="weeks">
                 <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
                   <rect x="2" y="4" width="16" height="14" rx="3.5"/><path d="M2 8h16M6 2v4m8-4v4"/>
                 </svg>Вся неделя
@@ -165,11 +157,6 @@
         <h1>Настрой</h1>
         <button class="collapse" data-go="back" aria-label="Закрыть Настрой"><img src="../assets/setup-Expand.png" width="19" height="12" alt=""></button>
         <button class="orbit" aria-label="Повторить анимацию"></button>
-        <div class="edit-dock">
-          <button data-go="back" aria-label="Вернуться к предложению"><img src="../assets/setup-Action.png" alt="" width="22" height="22"></button>
-          <span>Edite</span>
-          <span><img src="../assets/setup-Action1.png" alt="" width="22" height="22"></span>
-        </div>
       </section>
     </article>
     <div role="status" class="sr-only"></div>
