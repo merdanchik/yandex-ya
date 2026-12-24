@@ -187,7 +187,8 @@ jobs:
                 return [control.height,surface.height,control.fontSize,control.fontWeight,getComputedStyle(el.querySelector('svg')).width,surface.backgroundColor];
               });
               console.log('WeekStyle',width,style.join(' '));
-              assert.deepEqual(style.slice(0,5),['58px','46px','17px','540','18px']);
+              // Chrome rounds layout values at fractional zoom levels.
+              [58,46,17,540,18].forEach((v,i)=>assert.ok(Math.abs(parseFloat(style[i])-v)<0.1,style[i]+' vs '+v));
               assert.ok(style[5].includes('0.06'));
               assert.ok(await p.locator('.all-days').evaluate(el=>{
                 const r=el.getBoundingClientRect();
