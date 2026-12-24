@@ -47,7 +47,6 @@ for (const id of pixels) {
   }
   $('#eyes').append(pixel);
 }
-for (let i = 0; i < 37; i++) $('.ruler').append(document.createElement('i'));
 for (let i = 0; i < 8; i++) {
   const band = picture('memory-Band1', 372, 44);
   band.dataset.track = 1798 + i * 2;
@@ -438,6 +437,14 @@ for (const highlight of highlights) {
   }
 }
 $('.months').append(groups);
+
+// Use the day cover in both places, with a square layout on Home.
+const homeWidget=$('.calendar');
+const morningEntry=storyButtons.get('morning');
+const homePreview=span(morningEntry.parentElement.className+' home-preview');
+homePreview.append(cover(stories.get('morning')));
+homeWidget.append(homePreview);
+homeWidget.setAttribute('aria-label',morningEntry.getAttribute('aria-label'));
 const jump=$('.jump-today');
 // Measure in screen coordinates, then convert the offset back to scroll pixels.
 function centerOffset(entry) {
@@ -475,18 +482,18 @@ function showStory(route) {
   morning.scrollTop=0;
 }
 
-// Keep the calendar still underneath the expanding cover. All bounds below
-// come from the rendered layout, including phone zoom and calendar scroll.
+// Align both the home and calendar covers with the expanded day.
 let storyCover = null;
-function animateStory(animate) {
-  const tile = storyButtons.get(activeStory).querySelector('.canvas');
+function animateStory(animate, homeChange) {
+  const source = homeChange ? homeWidget : storyButtons.get(activeStory);
+  const tile = source.querySelector('.canvas');
   const box = tile.getBoundingClientRect();
   const view = morning.getBoundingClientRect();
   const zoom = view.width / morning.offsetWidth;
   const unit = view.width / 430;
   const insets = [box.top-view.top, view.right-box.right, view.bottom-box.bottom, box.left-view.left]
     .map(v => v/zoom + 'px').join(' ');
-  const crop = 'inset(' + insets + ' round ' + (30*unit/zoom) + 'px)';
+  const crop = 'inset(' + insets + ' round ' + (homeChange ? 20 : 30*unit/zoom) + 'px)';
   const full = 'inset(0px 0px 0px 0px round 0px)';
   const scrolled = morning.scrollTop > 12;
   animate(morning, [
@@ -532,6 +539,8 @@ function animateStory(animate) {
     return {line, dx, dy, scale, opacity};
   });
   const miniatures = tile.querySelectorAll('.miniatures .note');
+  const stack = tile.querySelector('.miniatures');
+  const stackScale = stack ? stack.getBoundingClientRect().width / stack.offsetWidth / unit : 1;
   const compact = day.classList.contains('compact-day') ? Number(day.style.getPropertyValue('--note-scale')) : 1;
   const cardUnit = unit*compact;
   const fan = [[-.23,.00,-10],[.22,.04,9],[-.12,.10,-4],[.08,.14,5]];
@@ -541,7 +550,7 @@ function animateStory(animate) {
     const [u,v,tilt] = fan[i];
     const target = getComputedStyle(card).transform;
     const original = new DOMMatrix(target);
-    const origin = mini ? new DOMMatrix(getComputedStyle(mini).transform) :
+    const origin = mini ? new DOMMatrix(getComputedStyle(mini).transform).scale(stackScale) :
       new DOMMatrix().rotate(tilt).scale(.38);
     const startBox = mini?.getBoundingClientRect();
     const cx = startBox ? startBox.left+startBox.width/2 : box.left+box.width*(.5+u);
@@ -565,8 +574,9 @@ function animateStory(animate) {
   const art = tile.cloneNode(true);
   art.querySelector('.miniatures')?.remove();
   art.querySelector('.headline').remove();
+  art.style.width=box.width/unit+'px';
   art.style.height=box.height/unit+'px';
-  art.style.transformOrigin = '160px '+(box.height/unit/2)+'px';
+  art.style.transformOrigin = 'center';
   storyCover.append(backdrop,art);
   day.prepend(storyCover);
 
@@ -777,24 +787,13 @@ function switchScreen(to, back = false, restore = 0) {
   const timing = {duration: (to === 'home' ? 310 : (to === 'weeks' && from === 'home' ? 360 : 380)),
     easing:'ease-in-out', direction:back ? 'reverse' : 'normal'};
   function animate(el, frames) {transitions.push(el.animate(frames, timing))}
-  if (weekChange) {
+  if (weekChange || homeChange) {
     const opening = next === morning;
-    timing.duration = opening ? 640 : 490;
+    timing.duration = homeChange ? (opening ? 540 : 400) : (opening ? 640 : 490);
     timing.direction = opening ? 'normal' : 'reverse';
     timing.easing = opening ? 'cubic-bezier(.3,.06,.24,1)' : 'cubic-bezier(.4,0,.68,.94)';
     timing.fill = 'both';
-    animateStory(animate);
-  } else if (homeChange) {
-    const tile=$('.calendar').getBoundingClientRect(), view=morning.getBoundingClientRect();
-    const zoom=view.width/morning.offsetWidth;
-    const crop=[tile.top-view.top,view.right-tile.right,view.bottom-tile.bottom,tile.left-view.left]
-      .map(n=>n/zoom+'px').join(' ');
-    timing.direction=to==='home'?'reverse':'normal';
-    timing.duration=to==='home'?400:540;
-    timing.fill='both';
-    timing.easing='cubic-bezier(.3,.06,.24,1)';
-    animate(morning,[{clipPath:'inset('+crop+' round 20px)'},{clipPath:'inset(0px round 0px)'}]);
-    animate($('.day'),[{opacity:.25,transform:'translate(-18%,23%) scale(.6)'},{opacity:1,transform:'none'}]);
+    animateStory(animate, homeChange);
   } else if (moving.id === 'ticket') {
     animate(moving, [{transform:'translateX(100%)'}, {transform:'translateX(0)'}]);
     animate(back ? next : previous, [{transform:'translateX(0)'}, {transform:'translateX(-100%)'}]);

@@ -338,7 +338,18 @@
 .day-links {position:absolute; left:24px; right:24px; bottom:25px; display:flex; justify-content:center}
 .day-links button {height:46px; color:#513e4d; letter-spacing:-.025em; font-weight:650; font-size:17px}
 .all-days {display:flex; align-items:center; gap:8px; padding-inline:16px}
-.calendar small {font-size:13px; color:#fffb}
+/* Compact version of the same cover shown in the calendar. */
+.widgets .calendar {background:none; overflow:hidden}
+.calendar .home-preview {position:absolute; inset:0; border-radius:inherit; pointer-events:none}
+.home-preview {font-family:CalendarInter,-apple-system,Arial,sans-serif; font-optical-sizing:none; color:#fff}
+.home-preview .canvas {height:100%; border-radius:inherit}
+.home-preview .headline {left:12px; top:12px; font-size:26px; line-height:.97; letter-spacing:-.045em}
+.home-preview .studio-label {left:12px; top:70px; font-size:13px; font-weight:550; letter-spacing:-.025em}
+.period.home-preview .canvas time {
+  top:15px; right:12px; left:auto; font-size:14px; font-weight:550;
+  line-height:1.1; color:#fff; font-variant-numeric:tabular-nums; letter-spacing:-.035em;
+}
+.home-preview .miniatures {inset:64px auto auto 5px; width:350px; transform-origin:top left; transform:scale(.52)}
 .tone-dawn .thought .note-title {font-size:41px; letter-spacing:-.055em; line-height:1.05}
 .tone-dawn .thought .caption {font-size:17px; font-weight:640; line-height:1.1; color:#211b20; letter-spacing:-.02em}
 .tone-dawn .thought {left:35px; top:306px; width:193px}
