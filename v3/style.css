@@ -114,6 +114,7 @@ h2{font-size:clamp(24px,7.5cqw,32px);line-height:1.06;margin:24px 0 10px;letter-
 dialog p{font-size:18px;line-height:1.35;margin:0 0 12px;letter-spacing:-.023em}
 #actions button,#actions a{display:inline-block;color:#244ae3;text-decoration:none;font-weight:585;font-size:18px;padding:14px 24px 6px 0}
 #subject:focus{outline:none}
+#phone:has(.picker[open]) #tune :is(.services,.up){opacity:0}
 .picker small{display:none}
 .picker h2{margin:0 30px 10px 0;font-size:min(7.4cqw,31px)}
 .picker p{color:#575559;font-size:clamp(16px,4.4cqw,18px);max-width:32ch;text-wrap:balance}
