@@ -30,9 +30,9 @@ jobs:
             const wait=ms=>p.waitForTimeout(ms);
             const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
             try{
-              await p.goto(url+'?v=5232b1a78'); await p.waitForSelector('.entry');
+              await p.goto(url+'?v=c26fbd81b'); await p.waitForSelector('.entry');
               await p.evaluate(()=>document.fonts.ready);
-              const source=await p.evaluate(()=>fetch('boards.js?v=5232b1a78').then(r=>r.text()));
+              const source=await p.evaluate(()=>fetch('boards.js?v=c26fbd81b').then(r=>r.text()));
               assert.ok(source.includes('COLS = 14, ROWS = 16'),'expected the latest snowflake animation');
               
               assert.equal(await p.locator('.entry').count(),7);
@@ -75,36 +75,57 @@ jobs:
                 
                 
               }
-              await tap('#home .tune');await wait(300);await match('#wave');await tap('[data-extra]');await wait(300);
-              const picker=p.locator('#detail.picker[open]');
-              assert.equal(await picker.count(),1);
-              assert.equal(await picker.locator('h2').textContent(),'Настрой подписку');
-              assert.equal(await p.evaluate(()=>document.activeElement.id),'subject');
-              assert.deepEqual(await picker.locator('.choice').allTextContents(),['Книги','Диск','Алиса']);
-              await p.waitForFunction(()=>[...document.querySelectorAll('.choice img')].every(img=>img.complete&&img.naturalWidth>0));
-              assert.equal(await p.locator('#tune .up').evaluate(el=>getComputedStyle(el).opacity),'0');
-              await shot('picker');
-              for(let i=1;i<=3;i++)await tap('.choice:nth-child('+i+')');
-              assert.equal(await picker.locator('[aria-pressed=true]').count(),3);
-              if(width===390)await shot('checked');
-              await tap('#detail .down');await wait(220);
-              assert.equal(await p.locator('.services [data-service]:visible').count(),5);
-              assert.equal(await p.locator('.services button:visible').count(),6);
-              assert.equal(await p.locator('#tune .up').evaluate(el=>getComputedStyle(el).opacity),'1');
-              if(width===390)await shot('all');
+              await tap('#home .tune');await wait(300);await match('#wave');
+              const slots=async expected=>{
+                const state=await p.locator('.services button:visible').evaluateAll(bs=>bs.map(b=>b.dataset.service||b.textContent));
+                assert.equal(state.length,3);
+                assert.deepEqual(state,expected);
+                assert.equal(await p.locator('#selection img').count(),state.filter(id=>id!=='+').length);
+                assert.equal(await p.locator('#detail[open]').count(),0);
+              };
+              const pick=async (pos,choices)=>{
+                await tap('.services button:nth-child('+pos+')');await wait(290);
+                const picker=p.locator('#detail.picker[open]');
+                assert.equal(await picker.count(),1);
+                assert.equal(await picker.locator('h2').textContent(),'Настрой подписку');
+                assert.equal(await p.evaluate(()=>document.activeElement.id),'subject');
+                assert.deepEqual(await picker.locator('.choice').allTextContents(),choices);
+                await p.waitForFunction(()=>[...document.querySelectorAll('.choice img')].every(img=>img.complete&&img.naturalWidth>0));
+              };
+              await slots(['music','kinopoisk','+']);
+              await pick(3,['Книги','Диск','Алиса']);
+              if(width===390)await shot('picker');
+              await tap('.choice:text-is("Книги")');
+              await slots(['music','kinopoisk','books']);
+              await shot('full');
+              await pick(2,['Диск','Алиса']);
+              if(width===390)await shot('replace');
+              await tap('.choice:text-is("Диск")');
+              await slots(['music','disk','books']);
+              await pick(1,['Кинопоиск','Алиса']);
+              await p.keyboard.press('Escape');
+              await slots(['music','disk','books']);
+              await pick(1,['Кинопоиск','Алиса']);
+              await tap('.choice:text-is("Алиса")');
+              await slots(['alice','disk','books']);
               await tap('#tune .down');await wait(320);await match('#eyes');
-              assert.equal(await p.locator('#selection img:visible').count(),5);
-              if(width===390||width===360)await shot('chosen');
-              await tap('.tune');await wait(250);await tap('[data-extra]');await wait(250);
-              assert.equal(await picker.locator('[aria-pressed=true]').count(),3);
-              await tap('.choice:nth-child(2)');
-              await p.keyboard.press('Escape');await wait(150);
-              assert.equal(await p.locator('.services [data-service=disk]:visible').count(),0);
-              await tap('[data-service=books]');await tap('[data-service=alice]');
-              await tap('[data-service=music]');await tap('[data-service=music]');
-              assert.equal(await p.locator('.services button:visible').count(),3);
-              assert.equal(await p.locator('.services [aria-pressed=true]').count(),2);
-              console.log('PASS picker',width,height);
+              assert.deepEqual(await p.locator('#selection img').evaluateAll(xs=>xs.map(x=>x.getAttribute('src'))),['assets/alice.svg','assets/disk.svg','assets/books.svg']);
+              if(width===390)await shot('chosen');
+              await tap('.tune');await wait(250);
+              await slots(['alice','disk','books']);
+              for(let i=3;i>=1;i--){
+                await tap('.services button:nth-child('+i+')');await wait(260);
+                await tap('.remove');
+              }
+              await slots(['+','+','+']);
+              await pick(2,['Музыка','Кинопоиск','Книги','Диск','Алиса']);
+              if(width===360)await shot('empty');
+              await tap('.choice:text-is("Кинопоиск")');
+              await slots(['+','kinopoisk','+']);
+              await pick(1,['Музыка','Книги','Диск','Алиса']);
+              await tap('.choice:text-is("Музыка")');
+              await slots(['music','kinopoisk','+']);
+              console.log('PASS slots',width,height);
               await tap('#tune .down');await wait(300);await match('#eyes');
               assert.ok(await tick()>0);
               await tap('.links button:last-child');await wait(300);
