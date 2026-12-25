@@ -30,9 +30,9 @@ jobs:
             const wait=ms=>p.waitForTimeout(ms);
             const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
             try{
-              await p.goto(url+'?v=c41b678a9'); await p.waitForSelector('.entry');
+              await p.goto(url+'?v=5232b1a78'); await p.waitForSelector('.entry');
               await p.evaluate(()=>document.fonts.ready);
-              const source=await p.evaluate(()=>fetch('boards.js?v=c41b678a9').then(r=>r.text()));
+              const source=await p.evaluate(()=>fetch('boards.js?v=5232b1a78').then(r=>r.text()));
               assert.ok(source.includes('COLS = 14, ROWS = 16'),'expected the latest snowflake animation');
               
               assert.equal(await p.locator('.entry').count(),7);
@@ -82,6 +82,7 @@ jobs:
               assert.equal(await p.evaluate(()=>document.activeElement.id),'subject');
               assert.deepEqual(await picker.locator('.choice').allTextContents(),['Книги','Диск','Алиса']);
               await p.waitForFunction(()=>[...document.querySelectorAll('.choice img')].every(img=>img.complete&&img.naturalWidth>0));
+              assert.equal(await p.locator('#tune .up').evaluate(el=>getComputedStyle(el).opacity),'0');
               await shot('picker');
               for(let i=1;i<=3;i++)await tap('.choice:nth-child('+i+')');
               assert.equal(await picker.locator('[aria-pressed=true]').count(),3);
@@ -89,7 +90,8 @@ jobs:
               await tap('#detail .down');await wait(220);
               assert.equal(await p.locator('.services [data-service]:visible').count(),5);
               assert.equal(await p.locator('.services button:visible').count(),6);
-              await shot('all');
+              assert.equal(await p.locator('#tune .up').evaluate(el=>getComputedStyle(el).opacity),'1');
+              if(width===390)await shot('all');
               await tap('#tune .down');await wait(320);await match('#eyes');
               assert.equal(await p.locator('#selection img:visible').count(),5);
               if(width===390||width===360)await shot('chosen');
