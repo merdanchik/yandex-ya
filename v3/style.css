@@ -12,9 +12,9 @@ button:focus-visible{outline:2px solid #ffdb1c;outline-offset:2px}
 }
 section{position:relative;height:100%;--head:min(18cqw,8.8cqh);--row:calc((99cqh - var(--head))/7);--s:min(21.8cqw,var(--row)*.81);--left:4.85cqw;--m:min(94cqw,46cqh);--bar:min(18cqw,9.2cqh);--gap:clamp(5px,calc(13cqh - 23cqw),3.1cqh);letter-spacing:-.04em}
 header{display:flex;align-items:center;justify-content:space-between;padding:0 3cqw 0 var(--left);height:var(--head)}
-h1{margin:0;font-size:min(7.9cqw,4.15cqh);font-weight:655;letter-spacing:-.052em}
+h1{margin:0;font-size:min(7.9cqw,4.15cqh);font-weight:655;letter-spacing:-.042em}
 .down,.up{display:grid;place-items:center;width:44px;height:44px;color:#a2a2a4}
-.down:after,.up:after,i{content:"";display:inline-block;width:3cqw;height:3cqw;border:solid currentColor;border-width:0 .67cqw .67cqw 0;transform:translateY(-.55cqw) rotate(45deg);border-radius:1px}
+.down:after,.up:after,i{content:"";display:inline-block;width:3cqw;height:3cqw;border:solid currentColor;border-width:0 .79cqw .79cqw 0;transform:translateY(-.55cqw) rotate(45deg);border-radius:1px}
 .up:after,.tune i{transform:translateY(.8cqw) rotate(225deg)}
 .entry{height:var(--row);display:flex;flex-direction:column;justify-content:center;text-align:left;align-items:flex-start;gap:min(1.35cqw,.65cqh);padding-left:calc(var(--left) + var(--s) + 5.3cqw);width:100%;border-radius:4cqw}
 .entry small,.entry b{display:block;white-space:nowrap}
@@ -67,7 +67,7 @@ h1{margin:0;font-size:min(7.9cqw,4.15cqh);font-weight:655;letter-spacing:-.052em
 .people img+img{margin-left:-2cqw}
 #eyes{top:var(--head);left:calc(50% - min(46.5cqw,19.7cqh));width:min(93cqw,39.4cqh)}
 .hello,.links{position:absolute;left:4.7cqw;right:4.7cqw}
-.hello{top:49cqh;font-size:min(11.7cqw,6cqh);font-weight:455;line-height:1.05;letter-spacing:-.075em}
+.hello{top:49cqh;font-size:min(11.7cqw,6cqh);font-weight:455;line-height:1.05;letter-spacing:-.058em}
 .links{top:55.5cqh;display:flex;justify-content:space-between;color:#aaa;font-size:min(4.45cqw,2.4cqh)}
 .links button{height:4.5cqh;letter-spacing:-.03em}
 .links i{width:1.8cqw;height:1.8cqw;border-width:0 .49cqw .49cqw 0;transform:translateY(-.3cqw) rotate(-45deg)}

@@ -60,7 +60,7 @@ function updateDay(i,enter){
   cards(pile,i);
   if(animate()){
     gsap.from(pile.children,{yPercent:enter?23:9,xPercent:enter?0:(i>current?10:-10),
-      opacity:0,scale:.95,duration:.29,stagger:.034,delay:enter?.09:0,ease:'power3.out'});
+      opacity:0,scale:.95,duration:.29,stagger:.034,delay:enter ? .09 : 0,ease:'power3.out'});
   }
   document.title=d.title+' · Яндекс Я';
 }
@@ -97,18 +97,17 @@ function calendar(i,prev,initial){
   });
   const others=panels.filter(p=>p!==hero);
   if(moving){
-    const time=open?.44:.34;
+    const time=open ? .44 : .34;
     transition=Flip.from(state,{duration:time,scale:true,ease:open?'power3.inOut':'power2.inOut',simple:true,
       onComplete:()=>{if(!open) day.hidden=true;hero.style.zIndex=open?2:0}});
     gsap.fromTo([week,...others],{opacity:open?1:0},{opacity:open?0:1,duration:.16,delay:open?0:.13});
-    gsap.fromTo(day,{opacity:open?0:1},{opacity:open?1:0,duration:.15,delay:open?.08:0});
+    gsap.fromTo(day,{opacity:open?0:1},{opacity:open?1:0,duration:.15,delay:open ? .08 : 0});
     if(open) gsap.from(dates.children,{opacity:0,y:9,stagger:.015,duration:.22,delay:.14,ease:'power2.out'});
   } else {
     gsap.set([week,...others],{opacity:open?0:1});
     day.hidden=!open;
     if(switching&&animate())gsap.fromTo(hero,{opacity:0,scale:.96},{opacity:1,scale:1,duration:.23,ease:'power2.out',clearProps:'transform'});
   }
-  if(open)panels[i].style.opacity=1;
   if(lastKey && !initial)(open?keys[i]:row[Math.max(0,prev)])?.focus({preventScroll:true});
 }
 function home(){
