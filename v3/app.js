@@ -195,11 +195,21 @@ const services=[
 ];
 const slots=[services[0],services[1],null];
 const slotButtons=slots.map((_,index)=>{
-  const button=items($('.services'),'button','');
+  const slot=items($('.services'),'div','service-slot');
+  const button=items(slot,'button','service-tile');
   button.setAttribute('aria-haspopup','dialog');
   button.onclick=()=>pickService(index);
-  return button;
+  const minus=items(slot,'button','service-minus');
+  minus.onclick=()=>{
+    setSlot(index,null);
+    if(lastKey)button.focus({preventScroll:true});
+  };
+  return {button,minus};
 });
+function setSlot(index,service){
+  slots[index]=service;
+  showServices();
+}
 function serviceLogo(service){
   const img=new Image();
   img.src='assets/'+service.file;
@@ -210,13 +220,16 @@ function showServices(){
   const selection=$('#selection');
   selection.replaceChildren();
   slots.forEach((service,index)=>{
-    const button=slotButtons[index];
+    const {button,minus}=slotButtons[index];
+    minus.hidden=!service;
     button.setAttribute('aria-label',service?service.name:'Добавить сервис');
     if(service){
+      minus.setAttribute('aria-label','Убрать '+(service.object||service.name));
       button.dataset.service=service.file.split('.')[0];
       button.replaceChildren(serviceLogo(service));
       selection.append(serviceLogo(service));
     }else{
+      minus.removeAttribute('aria-label');
       delete button.dataset.service;
       button.textContent='+';
     }
@@ -231,8 +244,7 @@ function pickService(index){
   const actions=$('#actions');
   actions.dataset.count=available.length;
   function choose(service){
-    slots[index]=service;
-    showServices();
+    setSlot(index,service);
     dialog.close();
   }
   for(const service of available){

@@ -95,7 +95,12 @@ h1{margin:0;font-size:min(7.9cqw,4.15cqh);font-weight:655;letter-spacing:-.042em
 #selection img{height:100%;border-radius:50%}
 .tune i{color:#aaa;margin-left:3cqw}
 .services{position:absolute;top:calc(var(--board-end) + 6cqh);display:flex;justify-content:center;left:calc(50% - var(--board-width)/2);width:var(--board-width)}
-.services button{flex:1;min-width:0;max-width:32.7%;aspect-ratio:1;font-size:min(10cqw,4.9cqh);font-weight:540;background:#222;border-radius:24%;display:grid;place-items:center}
+.service-slot{position:relative;flex:1;min-width:0;max-width:32.7%;aspect-ratio:1}
+.service-tile{width:100%;height:100%;font-size:min(10cqw,4.9cqh);font-weight:540;background:#222;border-radius:24%;display:grid;place-items:center}
+.service-minus{position:absolute;z-index:2;top:9%;left:11%;translate:-50% -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.service-minus:before,.service-minus:after{content:"";grid-area:1/1}
+.service-minus:before{width:22px;height:22px;background:#f4f4f5;border-radius:50%;box-shadow:0 1px 4px #0003}
+.service-minus:after{width:11px;height:2px;border-radius:1px;background:#161616}
 .services [data-service=music]{background:#ffdc09;rotate:-6deg}
 .services [data-service=kinopoisk]{background:#ff600c;rotate:5deg;z-index:1}
 .services [data-service=books]{background:#ffae87;rotate:-4deg}
