@@ -1,0 +1,71 @@
+name: Check V3 dot calendar
+on:
+  push:
+    branches: [browser-check]
+    paths: ['.github/workflows/check-v3.yml']
+permissions: {}
+jobs:
+  v3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Exercise the published week and its shared element transition
+        run: |
+          npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.0
+          node <<'TEST'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          const url='https://merdanchik.github.io/yandex-ya/v3/';
+          async function check(b,width,height){
+            const mobile=width<600;
+            const p=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile});
+            p.setDefaultTimeout(4000);
+            let err=[];
+            p.on('pageerror',e=>{console.log('ERROR',e.stack);err.push(e.message)});
+            p.on('response',r=>{if(r.status()>=400&& !r.url().includes('favicon'))console.log('STATUS',r.status(),r.url())});
+            const shot=async label=>{
+              const img=await p.locator('#phone').screenshot({type:'jpeg',quality:82});
+              for(const part of img.toString('base64').match(/.{1,3500}/g))console.log('V3:'+label+width+'='+part);
+            };
+            const tap=async s=>{const e=p.locator(s);if(mobile)await e.tap();else await e.click()};
+            const wait=ms=>p.waitForTimeout(ms);
+            const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
+            try{
+              await p.goto(url+'?v=e66adfd6'); await p.waitForSelector('.entry');
+              await p.evaluate(()=>document.fonts.ready);
+              await shot('week');
+              assert.equal(await p.locator('.entry').count(),7);
+              const centers=await Promise.all([0,1,2,3,4,5,6].map(rect));
+              await tap('#week .entry:nth-child(2)');await wait(125);
+              const mid=await rect(1);await wait(445);
+              const full=await rect(1);console.log('open',width,centers[1].width,mid.width,full.width);
+              assert.ok(full.width>centers[1].width*2.5);
+              if(width!==1280)await shot('snow');
+              await tap('#dates button:nth-child(3)');await wait(400);await shot('coffee');
+              await tap('#day .cover');await p.waitForSelector('dialog[open]');await tap('#detail button.down');
+              await tap('#back');await wait(120);
+              const midBack=await rect(2);await wait(330);
+              console.log('close',width,midBack.width,await rect(2));
+              assert.ok(Math.abs((await rect(2)).x-centers[2].x)<1);
+              await tap('#week .entry:last-child');await wait(92);await tap('#back');await wait(540);
+              assert.equal(await p.locator('#day').isVisible(),false);
+              assert.ok(Math.abs((await rect(6)).y-centers[6].y)<1);
+              await tap('#back');await wait(300);
+              if(width===390)await shot('home');
+              await tap('.links button:last-child');await wait(300);
+              await p.emulateMedia({reducedMotion:'reduce'});
+              for(let i=1;i<=7;i++){
+                await tap('#week .entry:nth-child('+i+')');await wait(50);
+                assert.equal(await p.locator('.big').count(),1);
+                assert.ok((await rect(i-1)).width>centers[0].width*2);
+                await tap('#back');await wait(60);
+              }
+              assert.deepEqual(err,[]); console.log('PASS',width,height);
+            }catch(e){console.log('FAILED',width,e.message);if(await p.locator('#phone').count())await shot('fail');throw e}
+            finally{await p.close()}
+          }
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',headless:true});
+            try{const res=await Promise.allSettled([[390,844],[360,640],[1280,800]].map(([w,h])=>check(b,w,h))); for(const r of res)if(r.status==='rejected')throw r.reason}
+            finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          TEST
