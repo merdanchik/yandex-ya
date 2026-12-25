@@ -30,9 +30,9 @@ jobs:
             const wait=ms=>p.waitForTimeout(ms);
             const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
             try{
-              await p.goto(url+'?v=c26fbd81b'); await p.waitForSelector('.entry');
+              await p.goto(url+'?v=95e0659a1'); await p.waitForSelector('.entry');
               await p.evaluate(()=>document.fonts.ready);
-              const source=await p.evaluate(()=>fetch('boards.js?v=c26fbd81b').then(r=>r.text()));
+              const source=await p.evaluate(()=>fetch('boards.js?v=95e0659a1').then(r=>r.text()));
               assert.ok(source.includes('COLS = 14, ROWS = 16'),'expected the latest snowflake animation');
               
               assert.equal(await p.locator('.entry').count(),7);
@@ -77,14 +77,16 @@ jobs:
               }
               await tap('#home .tune');await wait(300);await match('#wave');
               const slots=async expected=>{
-                const state=await p.locator('.services button:visible').evaluateAll(bs=>bs.map(b=>b.dataset.service||b.textContent));
+                const state=await p.locator('.services .service-tile:visible').evaluateAll(bs=>bs.map(b=>b.dataset.service||b.textContent));
                 assert.equal(state.length,3);
                 assert.deepEqual(state,expected);
+                const badges=await p.locator('.service-minus').evaluateAll(bs=>bs.map(b=>!b.hidden));
+                assert.deepEqual(badges,state.map(id=>id!=='+'));
                 assert.equal(await p.locator('#selection img').count(),state.filter(id=>id!=='+').length);
                 assert.equal(await p.locator('#detail[open]').count(),0);
               };
               const pick=async (pos,choices)=>{
-                await tap('.services button:nth-child('+pos+')');await wait(290);
+                await tap('.service-slot:nth-child('+pos+') .service-tile');await wait(290);
                 const picker=p.locator('#detail.picker[open]');
                 assert.equal(await picker.count(),1);
                 assert.equal(await picker.locator('h2').textContent(),'Настрой подписку');
@@ -98,6 +100,23 @@ jobs:
               await tap('.choice:text-is("Книги")');
               await slots(['music','kinopoisk','books']);
               await shot('full');
+              const minus=p.getByRole('button',{name:'Убрать Кинопоиск'});
+              const box=await minus.boundingBox();
+              assert.ok(box.width>=44&&box.height>=44);
+              const tile=await p.locator('.service-tile').first().boundingBox();
+              assert.ok(Math.abs(tile.height-tile.width)<1);
+              await p.evaluate(()=>{
+                window.opens=0;
+                const original=HTMLDialogElement.prototype.showModal;
+                HTMLDialogElement.prototype.showModal=function(){window.opens++;return original.call(this)};
+              });
+              await tap('.service-slot:nth-child(2) .service-minus');
+              await slots(['music','+','books']);
+              assert.equal(await p.evaluate(()=>window.opens),0);
+              if(width===390)await shot('cleared');
+              await pick(2,['Кинопоиск','Диск','Алиса']);
+              await tap('.choice:text-is("Кинопоиск")');
+              await slots(['music','kinopoisk','books']);
               await pick(2,['Диск','Алиса']);
               if(width===390)await shot('replace');
               await tap('.choice:text-is("Диск")');
@@ -113,9 +132,15 @@ jobs:
               if(width===390)await shot('chosen');
               await tap('.tune');await wait(250);
               await slots(['alice','disk','books']);
-              for(let i=3;i>=1;i--){
-                await tap('.services button:nth-child('+i+')');await wait(260);
-                await tap('.remove');
+              await tap('.service-slot:nth-child(3) .service-minus');
+              await slots(['alice','disk','+']);
+              await tap('.service-slot:nth-child(2) .service-minus');
+              await slots(['alice','+','+']);
+              if(mobile)await tap('.service-slot:first-child .service-minus');
+              else {
+                await p.locator('.service-slot:first-child .service-minus').focus();
+                await p.keyboard.press('Enter');
+                assert.ok(await p.locator('.service-slot:first-child .service-tile:focus').count());
               }
               await slots(['+','+','+']);
               await pick(2,['Музыка','Кинопоиск','Книги','Диск','Алиса']);
