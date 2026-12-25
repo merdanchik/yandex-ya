@@ -30,8 +30,10 @@ jobs:
             const wait=ms=>p.waitForTimeout(ms);
             const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
             try{
-              await p.goto(url+'?v=e66adfd6'); await p.waitForSelector('.entry');
+              await p.goto(url+'?v=8df8d60b'); await p.waitForSelector('.entry');
               await p.evaluate(()=>document.fonts.ready);
+              const source=await p.evaluate(()=>fetch('boards.js?v=8df8d60bb5').then(r=>r.text()));
+              assert.ok(source.includes('Light travels'),'expected the latest snowflake animation');
               await shot('week');
               assert.equal(await p.locator('.entry').count(),7);
               const centers=await Promise.all([0,1,2,3,4,5,6].map(rect));
@@ -48,6 +50,10 @@ jobs:
               assert.ok(Math.abs((await rect(2)).x-centers[2].x)<1);
               await tap('#week .entry:last-child');await wait(92);await tap('#back');await wait(540);
               assert.equal(await p.locator('#day').isVisible(),false);
+              assert.ok(Math.abs((await rect(6)).y-centers[6].y)<1);
+              await tap('#week .entry:last-child');await wait(460);
+              if(width===390)await shot('sunday');
+              await p.goBack();await wait(480);
               assert.ok(Math.abs((await rect(6)).y-centers[6].y)<1);
               await tap('#back');await wait(300);
               if(width===390)await shot('home');
