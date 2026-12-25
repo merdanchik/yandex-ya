@@ -1,9 +1,10 @@
 import { DotMatrix, encodeIcon } from './vendor/DotMatrix.js';
 
-// 13 visible cells of DotMatrix's 16 square format, common origin for every color.
+// Shared geometry for all full screens. The week uses a miniature of the same panel.
 DotMatrix.PIXEL_SIZE = 32;
 DotMatrix.GAP = 5;
-const N = 13, center = 6;
+export const COLS = 14, ROWS = 16;
+const center = 6;
 const polar = (x,y) => {
   const a=Math.abs(x-center), b=Math.abs(y-center);
   return [Math.max(a,b),Math.min(a,b)];
@@ -116,7 +117,7 @@ const inks = [
 ];
 export function matrix(host, draw) {
   const layers={};
-  for (let y=0;y<N;y++) for (let x=0;x<N;x++) {
+  for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++) {
     const key=draw(x,y);
     if(key && key!=='.') (layers[key] ??= Array(256).fill(0))[y*16+x]=1;
   }
@@ -128,17 +129,25 @@ export function matrix(host, draw) {
     host.appendChild(layer);
   }
 }
+// Keep the existing 13-cell artwork centered on an even grid. Reflect
+// through the central seam so both halves of the crystal remain identical.
+function artwork(host,draw){
+  matrix(host,(x,y)=>{
+    if(y===0||y===ROWS-1)return null;
+    return draw(x>center?x-1:x,y>center+1?y-2:y-1);
+  });
+}
 export function board(host,index) {
   const glyph=glyphs[index];
   const paint=(x,y)=>typeof glyph==='function'?glyph(x,y):glyph[y][x];
   const color=(x,y)=>inks[index][paint(x,y)];
   const first=itemsLayer(host);
-  matrix(first,(x,y)=>index===2 && y<4 ? null:color(x,y));
+  artwork(first,(x,y)=>index===2 && y<4 ? null:color(x,y));
   const loop=gsap.timeline({repeat:-1,paused:true});
   if(index===2) {
     const frames=Array.from({length:4},(_,k)=>{
       const layer=itemsLayer(host);
-      matrix(layer,(x,y)=> y<4 && y>0 &&
+      artwork(layer,(x,y)=> y<4 && y>0 &&
         [4,7].includes(x+[0,1,0,-1][(y+k)%4]) ? '#fff':null);
       return layer;
     });
@@ -151,7 +160,7 @@ export function board(host,index) {
     // Light travels along all eight arms together. No changes to the silhouette.
     const rings=[2,3,4,5].map(radius=>{
       const layer=itemsLayer(host);
-      matrix(layer,(x,y)=>polar(x,y)[0]===radius && snow(x,y)==='b'?'#fff':null);
+      artwork(layer,(x,y)=>polar(x,y)[0]===radius && snow(x,y)==='b'?'#fff':null);
       return layer;
     });
     gsap.set(rings,{opacity:0});

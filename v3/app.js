@@ -1,7 +1,11 @@
-import {board,matrix} from './boards.js';
+import {board,matrix,COLS,ROWS} from './boards.js?grid=14x16';
+import {mountEyes} from './eyes.js';
+
 import {days,photos} from './days.js';
 gsap.registerPlugin(Flip);
 const $=s=>document.querySelector(s);
+$('#phone').style.setProperty('--cols',COLS);
+$('#phone').style.setProperty('--rows',ROWS);
 const week=$('#week'), day=$('#day'), back=$('#back'), dates=$('#dates'), dialog=$('#detail');
 const weekdays=['пн','вт','ср','чт','пт','сб','вс'];
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +71,7 @@ function updateDay(i,enter){
 function refreshLoops(){
   const visible=animate()&&!document.hidden&&!dialog.open;
   loops.forEach((loop,i)=>loop.paused(!(visible && (current===i || (page==='weeks' && i===2)))));
-  eyeLoop?.paused(!visible||page!=='home');
+  eyeLoop?.(visible&&page==='home',quiet.matches||page!=='home');
   waveLoop?.paused(!visible||page!=='tune');
 }
 document.addEventListener('visibilitychange',refreshLoops);
@@ -112,17 +116,14 @@ function calendar(i,prev,initial){
 }
 function home(){
   if(eyeLoop)return;
-  const eyes=$('#eyes');
-  matrix(eyes,(x,y)=>[2,3,4,8,9,10].includes(x)&&y===5 || [1,5,7,11].includes(x)&&y===6 ? '#ffdc04':null);
-  eyeLoop=gsap.timeline({repeat:-1,paused:true,repeatDelay:3.4})
-    .to(eyes.firstChild,{opacity:.1,duration:.09,delay:.6}).to(eyes.firstChild,{opacity:1,duration:.17});
+  eyeLoop=mountEyes($('#eyes'),COLS,ROWS);
   cards($('#home .pile'),2,true);
 }
 function tune(){
   if(waveLoop)return;
   const wave=$('#wave');
-  for(let j=0;j<13;j++)matrix(wave,(x,y)=>y===j?'#fff':null);
-  waveLoop=gsap.timeline({repeat:-1,paused:true}).to(wave.children,{opacity:.05,stagger:{each:.12,yoyo:true,repeat:1},duration:.68,ease:'sine.inOut'});
+  for(let j=0;j<ROWS;j++)matrix(wave,(x,y)=>y===j?'#fff':null);
+  waveLoop=gsap.timeline({repeat:-1,paused:true}).to(wave.children,{opacity:.05,stagger:{each:1.44/(ROWS-1),yoyo:true,repeat:1},duration:.68,ease:'sine.inOut'});
 }
 function render(){
   let hash=location.hash.slice(1)||'weeks';
