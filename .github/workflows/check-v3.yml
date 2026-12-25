@@ -30,19 +30,19 @@ jobs:
             const wait=ms=>p.waitForTimeout(ms);
             const rect=async i=>p.locator('#panels .led').nth(i).boundingBox();
             try{
-              await p.goto(url+'?v=8df8d60b'); await p.waitForSelector('.entry');
+              await p.goto(url+'?v=c41b678a9'); await p.waitForSelector('.entry');
               await p.evaluate(()=>document.fonts.ready);
-              const source=await p.evaluate(()=>fetch('boards.js?v=2b9a9250e').then(r=>r.text()));
+              const source=await p.evaluate(()=>fetch('boards.js?v=c41b678a9').then(r=>r.text()));
               assert.ok(source.includes('COLS = 14, ROWS = 16'),'expected the latest snowflake animation');
-              await shot('week');
+              
               assert.equal(await p.locator('.entry').count(),7);
               const centers=await Promise.all([0,1,2,3,4,5,6].map(rect));
               await tap('#week .entry:nth-child(2)');await wait(125);
               const mid=await rect(1);await wait(445);
               const full=await rect(1);console.log('open',width,centers[1].width,mid.width,full.width);
               assert.ok(Math.abs(full.width/full.height-14/16)<.001);assert.ok(full.width>centers[1].width*2.5);
-              if(width!==1280)await shot('snow');
-              await tap('#dates button:nth-child(3)');await wait(400);await shot('coffee');
+              
+              await tap('#dates button:nth-child(3)');await wait(400);
               await tap('#day .cover');await p.waitForSelector('dialog[open]');await tap('#detail button.down');
               await tap('#back');await wait(120);
               const midBack=await rect(2);await wait(330);
@@ -52,7 +52,7 @@ jobs:
               assert.equal(await p.locator('#day').isVisible(),false);
               assert.ok(Math.abs((await rect(6)).y-centers[6].y)<1);
               await tap('#week .entry:last-child');await wait(460);
-              if(width===390)await shot('sunday');
+              
               await p.goBack();await wait(480);
               assert.ok(Math.abs((await rect(6)).y-centers[6].y)<1);
               await tap('#back');await wait(300);
@@ -64,7 +64,7 @@ jobs:
               await match('#eyes');
               const tick=()=>p.locator('#eyes span').first().evaluate(el=>el.getAnimations()[0].currentTime);
               const start=await tick();await wait(120);assert.ok((await tick())>start);
-              await shot('home');
+              
               for(const [phase,count] of [[0,40],[.125,8],[.45,14],[.72,10],[.93,40],[1.45,14]]){
                 const n=await p.evaluate(phase=>{
                   const cells=[...document.querySelectorAll('#eyes span')];
@@ -72,10 +72,37 @@ jobs:
                   return cells.filter(el=>+getComputedStyle(el).opacity>.5).length;
                 },phase);
                 assert.equal(n,count,'phase '+phase);
-                if(width===390&&phase===.45)await shot('two');
-                if(width===390&&phase===.72)await shot('one');
+                
+                
               }
-              await tap('#home .tune');await wait(300);await match('#wave');if(width!==1280)await shot('tune');
+              await tap('#home .tune');await wait(300);await match('#wave');await tap('[data-extra]');await wait(300);
+              const picker=p.locator('#detail.picker[open]');
+              assert.equal(await picker.count(),1);
+              assert.equal(await picker.locator('h2').textContent(),'Настрой подписку');
+              assert.equal(await p.evaluate(()=>document.activeElement.id),'subject');
+              assert.deepEqual(await picker.locator('.choice').allTextContents(),['Книги','Диск','Алиса']);
+              await p.waitForFunction(()=>[...document.querySelectorAll('.choice img')].every(img=>img.complete&&img.naturalWidth>0));
+              await shot('picker');
+              for(let i=1;i<=3;i++)await tap('.choice:nth-child('+i+')');
+              assert.equal(await picker.locator('[aria-pressed=true]').count(),3);
+              if(width===390)await shot('checked');
+              await tap('#detail .down');await wait(220);
+              assert.equal(await p.locator('.services [data-service]:visible').count(),5);
+              assert.equal(await p.locator('.services button:visible').count(),6);
+              await shot('all');
+              await tap('#tune .down');await wait(320);await match('#eyes');
+              assert.equal(await p.locator('#selection img:visible').count(),5);
+              if(width===390||width===360)await shot('chosen');
+              await tap('.tune');await wait(250);await tap('[data-extra]');await wait(250);
+              assert.equal(await picker.locator('[aria-pressed=true]').count(),3);
+              await tap('.choice:nth-child(2)');
+              await p.keyboard.press('Escape');await wait(150);
+              assert.equal(await p.locator('.services [data-service=disk]:visible').count(),0);
+              await tap('[data-service=books]');await tap('[data-service=alice]');
+              await tap('[data-service=music]');await tap('[data-service=music]');
+              assert.equal(await p.locator('.services button:visible').count(),3);
+              assert.equal(await p.locator('.services [aria-pressed=true]').count(),2);
+              console.log('PASS picker',width,height);
               await tap('#tune .down');await wait(300);await match('#eyes');
               assert.ok(await tick()>0);
               await tap('.links button:last-child');await wait(300);
