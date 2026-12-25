@@ -186,47 +186,63 @@ document.addEventListener('click',e=>{
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
   }
 });
-const addService=$('[data-extra]');
 const services=[
-  ['Музыка','music.png'],['Кинопоиск','kinopoisk.png'],
-  ['Книги','books.svg'],['Диск','disk.svg'],['Алиса','alice.svg']
-].map(([name,file],index)=>{
-  const button=document.createElement('button');
-  const logo=new Image();
-  logo.src='assets/'+file;
-  logo.alt='';
-  button.append(logo);
-  button.setAttribute('aria-label',name);
-  button.dataset.service=file.split('.')[0];
-  addService.before(button);
-  const badge=logo.cloneNode();
-  $('#selection').append(badge);
-  const service={name,button,logo,badge,optional:index>=2};
-  setService(service,!service.optional);
-  button.onclick=()=>{
-    setService(service,!service.active);
-    if(button.hidden)addService.focus({preventScroll:true});
-  };
-  return service;
+  {name:'Музыка',object:'Музыку',file:'music.png'},
+  {name:'Кинопоиск',file:'kinopoisk.png'},
+  {name:'Книги',file:'books.svg'},
+  {name:'Диск',file:'disk.svg'},
+  {name:'Алиса',object:'Алису',file:'alice.svg'}
+];
+const slots=[services[0],services[1],null];
+const slotButtons=slots.map((_,index)=>{
+  const button=items($('.services'),'button','');
+  button.setAttribute('aria-haspopup','dialog');
+  button.onclick=()=>pickService(index);
+  return button;
 });
-function setService(service,active){
-  service.active=active;
-  service.badge.hidden=!active;
-  service.button.hidden=!active&&service.optional;
-  service.button.setAttribute('aria-pressed',active);
+function serviceLogo(service){
+  const img=new Image();
+  img.src='assets/'+service.file;
+  img.alt='';
+  return img;
 }
-addService.onclick=()=>{
-  sheet('','Настрой подписку','Выбери, что нужно сейчас. Набор сервисов можно менять.');
-  for(const service of services.filter(s=>s.optional)){
-    const choice=items($('#actions'),'button','choice',service.name);
-    choice.prepend(service.logo.cloneNode());
-    choice.setAttribute('aria-pressed',service.active);
-    choice.onclick=()=>{
-      setService(service,!service.active);
-      choice.setAttribute('aria-pressed',service.active);
-    };
+function showServices(){
+  const selection=$('#selection');
+  selection.replaceChildren();
+  slots.forEach((service,index)=>{
+    const button=slotButtons[index];
+    button.setAttribute('aria-label',service?service.name:'Добавить сервис');
+    if(service){
+      button.dataset.service=service.file.split('.')[0];
+      button.replaceChildren(serviceLogo(service));
+      selection.append(serviceLogo(service));
+    }else{
+      delete button.dataset.service;
+      button.textContent='+';
+    }
+  });
+}
+function pickService(index){
+  const current=slots[index];
+  const available=services.filter(service=>!slots.includes(service));
+  sheet('','Настрой подписку',current
+    ?'Чем заменить '+(current.object||current.name)+'?'
+    :'Выбери до трёх сервисов. Набор можно менять.');
+  const actions=$('#actions');
+  actions.dataset.count=available.length;
+  function choose(service){
+    slots[index]=service;
+    showServices();
+    dialog.close();
   }
-};
+  for(const service of available){
+    const choice=items(actions,'button','choice',service.name);
+    choice.prepend(serviceLogo(service));
+    choice.onclick=()=>choose(service);
+  }
+  if(current)items(actions,'button','remove','Убрать из подписки').onclick=()=>choose(null);
+}
+showServices();
 window.addEventListener('popstate',render);
 window.addEventListener('hashchange',render);
 window.addEventListener('pointerdown',()=>lastKey=false);
