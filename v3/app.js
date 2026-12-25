@@ -155,6 +155,7 @@ function close(){
 }
 dialog.onclose=refreshLoops;
 function sheet(label,title,text){
+  dialog.classList.toggle('picker',!label);
   $('#detail small').textContent=label;
   $('#subject').textContent=title;
   $('#detail p').textContent=text;
@@ -185,14 +186,47 @@ document.addEventListener('click',e=>{
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
   }
 });
-$('.services').addEventListener('click',e=>{
-  const b=e.target.closest('button');
-  if(!b)return;
-  if(b.hasAttribute('data-extra')){
-    sheet('Настрой','Сервисы','Выбери, что ещё показывать в карточках дня.');
-    for(const name of ['Книги','Карты'])items($('#actions'),'button','',name).onclick=()=>{b.textContent=name[0];b.setAttribute('aria-label',name);dialog.close()};
-  }else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+const addService=$('[data-extra]');
+const services=[
+  ['Музыка','music.png'],['Кинопоиск','kinopoisk.png'],
+  ['Книги','books.svg'],['Диск','disk.svg'],['Алиса','alice.svg']
+].map(([name,file],index)=>{
+  const button=document.createElement('button');
+  const logo=new Image();
+  logo.src='assets/'+file;
+  logo.alt='';
+  button.append(logo);
+  button.setAttribute('aria-label',name);
+  button.dataset.service=file.split('.')[0];
+  addService.before(button);
+  const badge=logo.cloneNode();
+  $('#selection').append(badge);
+  const service={name,button,logo,badge,optional:index>=2};
+  setService(service,!service.optional);
+  button.onclick=()=>{
+    setService(service,!service.active);
+    if(button.hidden)addService.focus({preventScroll:true});
+  };
+  return service;
 });
+function setService(service,active){
+  service.active=active;
+  service.badge.hidden=!active;
+  service.button.hidden=!active&&service.optional;
+  service.button.setAttribute('aria-pressed',active);
+}
+addService.onclick=()=>{
+  sheet('','Настрой подписку','Выбери, что нужно сейчас. Набор сервисов можно менять.');
+  for(const service of services.filter(s=>s.optional)){
+    const choice=items($('#actions'),'button','choice',service.name);
+    choice.prepend(service.logo.cloneNode());
+    choice.setAttribute('aria-pressed',service.active);
+    choice.onclick=()=>{
+      setService(service,!service.active);
+      choice.setAttribute('aria-pressed',service.active);
+    };
+  }
+};
 window.addEventListener('popstate',render);
 window.addEventListener('hashchange',render);
 window.addEventListener('pointerdown',()=>lastKey=false);

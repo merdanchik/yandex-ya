@@ -1,0 +1,39 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_4_2678)">
+<g clip-path="url(#clip1_4_2678)">
+<path d="M0 24C0 10.7452 10.7452 0 24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24Z" fill="#89A7FF"/>
+<mask id="mask0_4_2678" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="5" y="10" width="39" height="27">
+<path d="M18.0127 12.0542C22.1388 10.1095 26.768 10.6223 29.9984 12.6833C36.1321 11.942 41.1637 13.404 42.6648 16.5888C44.9338 21.4032 38.2756 28.3302 28.2598 33.0509C18.244 37.7716 8.66333 38.4983 6.39417 33.6838C4.96306 30.6473 6.78257 26.1322 10.8341 22.0268C11.1902 18.1214 13.768 14.0549 18.0127 12.0542Z" fill="#146CFD"/>
+</mask>
+<g mask="url(#mask0_4_2678)">
+<path d="M18.0127 12.0542C22.1388 10.1095 26.768 10.6223 29.9984 12.6833C36.1321 11.942 41.1637 13.404 42.6648 16.5888C44.9338 21.4032 38.2756 28.3302 28.2598 33.0509C18.244 37.7716 8.66333 38.4983 6.39417 33.6838C4.96306 30.6473 6.78257 26.1322 10.8341 22.0268C11.1902 18.1214 13.768 14.0549 18.0127 12.0542Z" fill="#005EF8"/>
+<g filter="url(#filter0_f_4_2678)">
+<path d="M43.1094 17.4154C38.4458 21.0257 14.7425 24.7121 12.8382 31.1759C9.96002 40.9451 8.35177 39.911 11.8107 45.1761C2.02724 42.3811 -1.98579 30.6904 6.20295 22.9513C9.69433 20.3566 33.2676 9.41896 43.1094 17.4154Z" fill="#003DA0"/>
+</g>
+<path d="M43.3538 17.9202C45.2413 21.9248 38.3141 28.3412 28.2698 33.0754C18.2254 37.8095 8.86751 39.0687 6.98005 35.0641C5.0926 31.0596 11.3903 23.3077 21.4347 18.5736C31.479 13.8394 41.4664 13.9157 43.3538 17.9202Z" fill="#005EFA"/>
+<g filter="url(#filter1_f_4_2678)">
+<path d="M34.9813 24.6775C35.8204 26.4578 32.4364 29.4537 27.5956 31.7353C22.7548 34.0169 18.2902 34.7202 17.4512 32.9399C16.6121 31.1597 19.7162 27.57 24.557 25.2884C29.3978 23.0068 34.1422 22.8972 34.9813 24.6775Z" fill="white" fill-opacity="0.73"/>
+</g>
+<path d="M34.7722 24.553C35.5743 26.2547 32.1665 29.2001 27.3257 31.4817C22.4849 33.7633 18.0441 34.5171 17.242 32.8154C16.44 31.1136 19.5803 27.6007 24.4211 25.3191C29.2619 23.0375 33.9701 22.8512 34.7722 24.553Z" fill="white"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_4_2678" x="-2.55672" y="10.183" width="50.0216" height="39.3488" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2.17777" result="effect1_foregroundBlur_4_2678"/>
+</filter>
+<filter id="filter1_f_4_2678" x="15.4992" y="21.6325" width="21.4254" height="14.1261" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.907621" result="effect1_foregroundBlur_4_2678"/>
+</filter>
+<clipPath id="clip0_4_2678">
+<rect width="48" height="48" fill="white"/>
+</clipPath>
+<clipPath id="clip1_4_2678">
+<rect width="48" height="48" fill="white"/>
+</clipPath>
+</defs>
+</svg>

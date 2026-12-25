@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#000000">
 <title>Яндекс Я · 23–29 ноября</title>
 <link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?grid=14x16">
+<link rel="stylesheet" href="style.css?v=services-1">
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/Flip.min.js"></script>
-<script type="module" src="app.js?grid=14x16"></script>
+<script type="module" src="app.js?v=services-1"></script>
 </head>
 <body>
 <main id="phone">
@@ -28,21 +28,19 @@
     <div class="hello">Доброе утро</div>
     <div class="links"><button data-to="day-25">Весь день <i></i></button><button data-to="weeks">Вся неделя <i></i></button></div>
     <div class="pile"></div>
-    <button class="tune" data-to="tune">Настрой<img src="assets/music.png" alt=""><img src="assets/kinopoisk.png" alt=""><i></i></button>
+    <button class="tune" data-to="tune">Настрой<span id="selection"></span><i></i></button>
   </section>
   <section id="tune" hidden>
     <header><h1>Настрой</h1><button class="down" data-close aria-label="На главную"></button></header>
     <div class="led" id="wave"></div>
     <div class="services">
-      <button aria-label="Музыка" aria-pressed="true"><img src="assets/music.png" alt=""></button>
-      <button aria-label="Кинопоиск" aria-pressed="true"><img src="assets/kinopoisk.png" alt=""></button>
-      <button aria-label="Добавить сервис" data-extra>+</button>
+      <button aria-label="Добавить сервис" data-extra aria-haspopup="dialog">+</button>
     </div>
     <button class="up" data-close aria-label="На главную"></button>
   </section>
   <dialog id="detail" aria-labelledby="subject">
     <button class="down" aria-label="Свернуть" data-close></button><small></small>
-    <h2 id="subject"></h2><p></p><div id="actions"></div>
+    <h2 id="subject" tabindex="-1" autofocus></h2><p></p><div id="actions"></div>
   </dialog>
 </main>
 </body></html>
